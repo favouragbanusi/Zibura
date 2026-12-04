@@ -25,11 +25,28 @@ const SWAPS = [
   ["Join the Zibura waitlist for first word on the capsule collection.", "Join the Zibura waitlist for first word on The Link."]
 ];
 
+// Photo slots. Save a photo in the repo with the slot name (for example link-01.jpg) and it replaces the placeholder on the next build.
+const SHOTS = {
+  "link-01": ["Portrait, 4:5", "A woman walking through the city with The Link on her shoulder. Golden hour, full length, deep navy and warm tones."],
+  "link-02": ["Portrait, 4:5", "A man carrying The Link on his shoulder, relaxed stride, street or doorway, warm light."],
+  "link-03": ["Landscape, 3:2", "Friends laughing around a dinner table. The Link sits on the table or a chair. Candlelight, warm tones."],
+  "link-04": ["Portrait, 4:5", "Close up of hands putting phone, keys, gloss and an invite into The Link. Soft window light."],
+  "link-05": ["Portrait, 4:5", "A wedding guest in celebration clothes with The Link, mid laugh or mid dance. Gold and navy in frame."],
+  "link-06": ["Landscape, 3:2", "Two friends hugging at a reunion, The Link on one shoulder. Airport, station or front door."],
+  "link-07": ["Square, 1:1", "Close up of The Link strap and gold rings against a shoulder and a jacket or dress. Skin, fabric and gold."],
+  "link-08": ["Landscape, 16:9", "Four or five friends side by side, arms linked, styled in navy, gold and warm neutrals. The Link in the middle."]
+};
+function ph(id, alt) {
+  const s = SHOTS[id] || ["", ""];
+  return `<div class="lh-ph" role="img" aria-label="${alt.replace(/"/g, "&quot;")}"><i aria-hidden="true"></i><b>Photo ${id.slice(-2)}</b><span>${s[0]}</span><em>${s[1]}</em></div>`;
+}
+
 function install(ctx) {
-  const { T, TR, esc, write, layout, photo, waitlistForm, subscribeForm, fs: _fs, dist, find, BUILD_V, sale, bag } = ctx;
+  const { T, TR, esc, write, layout, photo, waitlistForm, subscribeForm, dist, find, BUILD_V, sale, bag } = ctx;
 
   write("assets/launch.css", fs.readFileSync(find("launch.css")));
 
+  const slot = (id, alt) => photo(id, alt) || ph(id, alt);
   const img = (name, alt, eager) => {
     let h = photo(name, alt);
     if (eager) h = h.replace(' loading="lazy"', ' fetchpriority="high"');
@@ -39,49 +56,104 @@ function install(ctx) {
   const joinBtn = (cls) => `<a class="btn${cls ? " " + cls : ""}" href="/waitlist/">${T("launch.join", "Join the waitlist")}</a>`;
 
   // ---------- Launch home ----------
-  const home = `<main>
+  const SVG = (p) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const LINES = [T("launch.m1", "Good things happen when we link."), T("launch.m2", "You're The Link."), T("launch.m3", "Grab your Link."), T("launch.m4", "Everybody needs a link."), T("launch.m5", "Wherever you go, your Link goes.")];
+  const marq = LINES.map((l) => `<span>${l}</span><i aria-hidden="true"></i>`).join("");
+  const TYPES = [
+    ["The Planner", "You have already picked the date.", "We're linking Saturday.", "Charger, reservation."],
+    ["The Introducer", "You love saying, \u201cYou two should meet.\u201d", "Let me link you.", "Cards, pen."],
+    ["The Quiet One", "You remember the little things.", "Home safe? Stay linked.", "Birthday note, earphones."],
+    ["The Host", "Everyone ends up at your place.", "Link at mine.", "Spare keys, hand cream."],
+    ["The Hype", "You share your friend's work first.", "Go see this. Link in my bio.", "Flyers, gloss."],
+    ["The Finder", "You always know a place.", "I'll send you the link.", "Receipts, shades."],
+    ["The New Face", "You arrive curious and leave with friends.", "New city, new links.", "Camera, mints."]
+  ];
+  const typeCards = TYPES.map((t, i) => `<button type="button" class="mini lh-type" aria-expanded="false" data-reveal style="transition-delay:${i * 40}ms"><span class="mn">${esc(T("launch.t" + (i + 1) + "-n", t[0]))}</span><span class="mx" aria-hidden="true"></span><span class="md"><span>${esc(T("launch.t" + (i + 1) + "-a", t[1]))}<br><em>\u201c${esc(T("launch.t" + (i + 1) + "-b", t[2]))}\u201d</em><br><small>${T("launch.in-link", "In your Link:")} ${esc(T("launch.t" + (i + 1) + "-c", t[3]))}</small></span></span></button>`).join("");
+  const hs = [
+    ["link-01", "Blink. Something's linking.", T("launch.alt-walk", "A woman walking with The Link on her shoulder"), 1],
+    ["zi-hobo-3", "Two gold rings. That's the link.", T("launch.alt-rings", "Gold links joining the strap to the bag")],
+    ["link-03", "Love at first link.", T("launch.alt-dinner", "Friends laughing at dinner with The Link on the table"), 1],
+    ["zi-hobo-2", "Found: your link.", T("launch.alt-clasp", "The gold Z on the deep navy bag")],
+    ["link-05", "Link up.", T("launch.alt-wedding", "A wedding guest dancing with The Link"), 1],
+    ["zi-hobo-1", "Wherever you go, your Link goes.", T("launch.alt-main", "The Link, a deep navy bag with gold links and a gold Z")]
+  ];
+  const hsCards = hs.map((c, i) => `      <figure class="hs-card${i % 2 ? " low" : ""}">${c[3] ? slot(c[0], c[2]) : img(c[0], c[2])}<figcaption>${esc(T("launch.hs" + (i + 1), c[1]))}</figcaption></figure>`).join("\n");
+  const home = `<main class="lh-home">
 <section class="lh-hero" aria-labelledby="lh-title">
   <div class="lh-hero-copy">
     <p class="lh-tag">${T("launch.tag", "New from Zibura")}</p>
     <h1 id="lh-title" class="lh-title">${T("launch.hero-title", "You're The Link.")}</h1>
-    <p class="lh-lede">${T("launch.hero-lede", "The Link is a deep navy bag with gold links and a gold Z. Join the waitlist to shop first.")}</p>
-    <div class="cta-pair">${joinBtn("")}<a class="btn line" href="/bag/">${T("launch.see-bag", "See The Link")}</a></div>
+    <p class="lh-lede">${T("launch.hero-lede", "Meet The Link, a deep navy shoulder bag with gold links and our Z. Join the waitlist to shop first.")}</p>
+    <div class="cta-pair">${joinBtn("")}<a class="btn ghost-light" href="/bag/">${T("launch.see-bag", "See The Link")}</a></div>
+    <div class="lh-count" data-jn-count data-date="${TR("join.count-date", "2027-04-18")}" role="timer" aria-label="${esc(TR("launch.count-label", "Countdown to the shop opening on April 18, 2027"))}">
+      <p class="lh-count-k">${T("launch.count-k", "The shop opens in")}</p>
+      <div class="mu-count-row lh-count-row">
+        <div><b data-u="d">00</b><span>${T("join.count-days", "Days")}</span></div>
+        <div><b data-u="h">00</b><span>${T("join.count-hours", "Hours")}</span></div>
+        <div><b data-u="m">00</b><span>${T("join.count-minutes", "Minutes")}</span></div>
+        <div><b data-u="s">00</b><span>${T("join.count-seconds", "Seconds")}</span></div>
+      </div>
+      <p class="mu-count-done" hidden>${T("join.count-done", "The doors are open.")}</p>
+    </div>
   </div>
-  <figure class="lh-hero-fig">${img("zi-hobo-1", T("launch.alt-main", "The Link, a deep navy bag with gold links and a gold Z"), true)}</figure>
+  <figure class="lh-hero-fig">${img("zi-hobo-1", T("launch.alt-main", "The Link, a deep navy bag with gold links and a gold Z"), true)}<figcaption class="lh-sticker">${T("launch.sticker", "Waitlist members shop first")}</figcaption></figure>
 </section>
 
-<section class="section lh-intro"><div class="wrap lh-narrow" data-reveal>
-  <p class="lh-big">${T("launch.intro", "Good things happen when we link.")}</p>
-  <p>${T("launch.intro-2", "Zibura is a lifestyle brand built around personal expression. Zi Republic is its country, and anyone may apply to join.")}</p>
+<div class="lh-marq" aria-hidden="true"><div class="lh-marq-track">${marq}${marq}${marq}${marq}</div></div>
+
+<section class="section lh-statement"><div class="wrap lh-narrow">
+  <p class="scrollwords" data-scrollwords>${T("launch.statement", "You start the plan, make the introduction and keep your people close. Good things happen when we link. You're The Link.")}</p>
 </div></section>
 
-<section class="section lh-details" id="details"><div class="wrap">
-  <h2 class="display h2" data-reveal>${T("launch.details-title", "Take a closer look.")}</h2>
-  <div class="lh-trio">
-    <figure data-reveal><div class="lh-ph">${img("zi-hobo-2", T("launch.alt-clasp", "The gold Z on the deep navy bag"))}</div><figcaption><b>${T("launch.d1-h", "The gold Z")}</b><span>${T("launch.d1-t", "Our Z sits at the centre of the bag.")}</span></figcaption></figure>
-    <figure data-reveal><div class="lh-ph">${img("zi-hobo-3", T("launch.alt-rings", "Gold links joining the strap to the bag"))}</div><figcaption><b>${T("launch.d2-h", "Gold links")}</b><span>${T("launch.d2-t", "Two gold rings join the handle to the bag. They are the link.")}</span></figcaption></figure>
-    <figure data-reveal><div class="lh-ph">${img("zi-hobo-4", T("launch.alt-grain", "The pebbled finish of the deep navy bag"))}</div><figcaption><b>${T("launch.d3-h", "Pebbled finish")}</b><span>${T("launch.d3-t", "Fine contrast stitching follows the curved seams.")}</span></figcaption></figure>
+<section class="hscroll" data-hscroll aria-label="${esc(TR("launch.hs-label", "The Link up close"))}">
+  <div class="hs-pin">
+    <div class="wrap hs-head"><h2>${T("launch.hs-title", "Meet The Link")}</h2><p>${T("launch.hs-sub", "Deep navy. Gold links. Our Z.")}</p></div>
+    <div class="hs-track">
+${hsCards}
+      <a class="hs-end" href="/waitlist/"><span>${T("launch.hs-end", "Join the waitlist")}</span></a>
+    </div>
+    <div class="hs-bar" aria-hidden="true"><i></i></div>
+  </div>
+</section>
+
+<section class="section lh-types" id="which-link"><div class="wrap">
+  <div class="mini-head" data-reveal><h2 class="display h2">${T("launch.types-title", "Which link are you?")}</h2><p>${T("launch.types-sub", "Everybody needs a link. Tap yours.")}</p></div>
+  <div class="mini-grid lh-type-grid">${typeCards}</div>
+  <p class="lh-center" data-reveal>${joinBtn("")}</p>
+</div></section>
+
+<section class="section lh-story" id="stories"><div class="wrap">
+  <h2 class="display h2" data-reveal>${T("launch.story-title", "Phone, keys, gloss and the invite go in.")}</h2>
+  <div class="lh-story-grid">
+    <figure data-reveal>${slot("link-04", T("launch.alt-pack", "Hands packing The Link"))}<figcaption>${T("launch.story-1", "Pack it.")}</figcaption></figure>
+    <figure data-reveal>${slot("link-02", T("launch.alt-man", "A man carrying The Link"))}<figcaption>${T("launch.story-2", "Carry it.")}</figcaption></figure>
+    <figure data-reveal>${slot("link-06", T("launch.alt-reunion", "Friends hugging at a reunion"))}<figcaption>${T("launch.story-3", "Link up.")}</figcaption></figure>
   </div>
 </div></section>
 
-<section class="section lh-steps"><div class="wrap">
-  <h2 class="display h2" data-reveal>${T("launch.how-title", "How it works")}</h2>
-  <ol class="lh-ol">
-    <li data-reveal><b>${T("launch.s1-h", "Join the waitlist")}</b><span>${T("launch.s1-t", "Add your name and email. It takes a minute.")}</span></li>
-    <li data-reveal><b>${T("launch.s2-h", "Hear first")}</b><span>${T("launch.s2-t", "Waitlist members shop first. We email you when it opens.")}</span></li>
-    <li data-reveal><b>${T("launch.s3-h", "Grab your Link")}</b><span>${T("launch.s3-t", "The shop opens April 18, 2027.")}</span></li>
-  </ol>
+<section class="section lh-details-sec" id="details"><div class="wrap lh-split">
+  <figure class="lh-wide" data-reveal>${img("zi-hobo-8", T("launch.alt-base", "The Link resting on a stone ledge"))}</figure>
+  <div data-reveal>
+    <h2 class="display h2">${T("launch.pack-title", "Deep navy. Gold links. Our Z.")}</h2>
+    <p class="lh-lede">${T("launch.pack-text", "Carry it to work, dinner, the wedding and that plan you finally made. Wherever you go, your Link goes.")}</p>
+    <ul class="lh-facts">
+      <li><b>${T("launch.f1-h", "Deep navy")}</b><span>${T("launch.f1-t", "A pebbled finish and a soft, rounded body.")}</span></li>
+      <li><b>${T("launch.f2-h", "Two gold rings")}</b><span>${T("launch.f2-t", "The handle folds over into the gold links.")}</span></li>
+      <li><b>${T("launch.f3-h", "Our Z")}</b><span>${T("launch.f3-t", "A sculpted gold Z sits at the centre.")}</span></li>
+    </ul>
+  </div>
 </div></section>
 
 <section class="section navy-band lh-republic"><div class="wrap split">
-  <div data-reveal><h2 class="display h2">${T("launch.rep-title", "Zi Republic is the Zibura country.")}</h2></div>
-  <div data-reveal><p class="big">${T("launch.rep-text", "Zi Republic has its own charter and calendar. Anyone may apply to join.")}</p>
-    <div class="cta-pair"><a class="btn light" href="/brand/">${T("launch.rep-btn", "Read about Zi Republic")}</a><a class="btn ghost-light" href="/zi-card/">${T("launch.rep-apply", "Apply for Zi Residency")}</a></div></div>
+  <div data-reveal>${ctx.flipCard ? ctx.flipCard() : ""}</div>
+  <div data-reveal><h2 class="display">${T("launch.rep-title", "Zi Republic is the Zibura country.")}</h2>
+    <p class="lead">${T("launch.rep-text", "Anyone may apply. Apply and receive your Zi Card.")}</p>
+    <p class="cta-pair" style="margin-top:32px"><a class="btn light" href="/zi-card/">${T("launch.rep-apply", "Apply for Zi Residency")}</a><a class="btn ghost-light" href="/brand/">${T("launch.rep-btn", "Read about Zi Republic")}</a></p></div>
 </div></section>
 
 <section class="section lh-wl" id="waitlist"><div class="wrap lh-narrow">
   <h2 class="display h2" data-reveal>${T("launch.wl-title", "Grab your Link.")}</h2>
-  <p data-reveal>${T("launch.wl-text", "Join the waitlist and we will email you when The Link goes on sale.")}</p>
+  <p data-reveal>${T("launch.wl-text", "Join the waitlist and we will email you when The Link goes on sale. Waitlist members shop first.")}</p>
   <div class="lh-form" data-reveal>${waitlistForm("lh")}</div>
 </div></section>
 </main>`;
@@ -139,26 +211,6 @@ ${sale ? "" : `<section class="section lh-wl" id="waitlist"><div class="wrap lh-
     body: bagPage
   }));
 
-  // ---------- Launch waitlist page ----------
-  const wl = `<main class="lh-wl-page">
-<section class="wrap lh-wl-grid">
-  <figure class="lh-wl-fig">${img("zi-hobo-1", T("launch.alt-main", "The Link, a deep navy bag with gold links and a gold Z"), true)}</figure>
-  <div>
-    <p class="lh-tag">${T("launch.tag", "New from Zibura")}</p>
-    <h1 class="lh-title sm">${T("waitlist.launch-title", "Join the waitlist.")}</h1>
-    <p class="lh-lede">${T("waitlist.launch-lede", "Be first to grab your Link. Waitlist members shop first.")}</p>
-    <div class="lh-form">${waitlistForm("wl")}</div>
-    <p class="small">${T("waitlist.launch-note", "You can also get the Zi Memo, the Zibura newsletter, with news from Zibura and Zi Republic.")}</p>
-  </div>
-</section>
-</main>
-<script src="/assets/waitlist.js?v=${BUILD_V}" defer></script>`;
-  write("waitlist/index.html", layout({
-    title: TR("waitlist.launch-meta-title", "Join the Zibura waitlist | The Link"),
-    description: TR("waitlist.meta-description", "Join the Zibura waitlist for first word on The Link."),
-    page: "waitlist",
-    body: wl
-  }));
 }
 
 // Navigation, drawer, notice and footer for launch mode. layout() calls these in place of the full site versions.
@@ -216,4 +268,4 @@ function chrome(ctx) {
   return { notice, nav, cta, drawer, footer };
 }
 
-module.exports = { HIDDEN, SWAPS, install, chrome };
+module.exports = { HIDDEN, SWAPS, SHOTS, ph, install, chrome };

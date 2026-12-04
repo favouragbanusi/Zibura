@@ -1007,19 +1007,20 @@ write(
 // Waitlist (stands alone, no site header or footer, for Instagram and other links)
 const WL_TILES = ["collection-1-1", "collection-1-2", "collection-1-3", "collection-1-4", "collection-1-5", "collection-1-6", "explore-5", "explore-2"];
 const WL_ALTS = ["Zi Republic frame 1", "Zi Republic frame 2", "Zi Republic frame 3", "Zi Republic frame 4", "Zi Republic frame 5", "Zi Republic frame 6", "Zi Republic frame 7", "Zi Republic frame 8"];
-const wlSky = findImage("waitlist-sky") || findImage("hero-3") || findImage("hero");
+const wlSky = LAUNCH ? findImage("zi-hobo-1") : (findImage("waitlist-sky") || findImage("hero-3") || findImage("hero"));
 if (wlSky) write(`assets/waitlist-sky.${wlSky.ext}`, fs.readFileSync(wlSky.file));
 const ICON_IG = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg>`;
 const ICON_TT = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.2a3.7 3.7 0 11-3.7-3.7"/><path d="M14 3c.4 2.6 2 4.2 5 4.4"/></svg>`;
 function waitlistPage() {
-  const tiles = WL_TILES.map((n, i) => {
+  const tilesList = LAUNCH ? ["link-08", "zi-hobo-2", "link-01", "zi-hobo-7", "zi-hobo-1", "link-05", "zi-hobo-3", "link-03"] : WL_TILES;
+  const tiles = tilesList.map((n, i) => {
     const hit = findImage(n);
     if (hit) write(`assets/media/${n}.${hit.ext}`, fs.readFileSync(hit.file));
-    return `<div class="mu-tile mu-t${i + 1}">${hit ? `<img src="/assets/media/${n}.${hit.ext}" alt="${esc(WL_ALTS[i])}" loading="lazy" draggable="false">` : `<div class="ph-empty"></div>`}</div>`;
+    return `<div class="mu-tile mu-t${i + 1}">${hit ? `<img src="/assets/media/${n}.${hit.ext}" alt="${esc(LAUNCH ? "The Link, a deep navy bag with gold links and a gold Z" : WL_ALTS[i])}" loading="lazy" draggable="false">` : `${LAUNCH && /^link-/.test(n) ? require("./launch.js").ph(n, "Photo placeholder") : '<div class="ph-empty"></div>'}`}</div>`;
   }).join("");
   return bare({
-    title: TR("waitlist.meta-title", "Zibura | Coming soon"),
-    description: TR("waitlist.meta-description", "Zi Republic is about to open its borders. Join the Zibura waitlist for first word on the capsule collection."),
+    title: LAUNCH ? TR("waitlist.launch-meta-title", "Join the Zibura waitlist | The Link") : TR("waitlist.meta-title", "Zibura | Coming soon"),
+    description: LAUNCH ? TR("waitlist.launch-meta-description", "Join the Zibura waitlist to shop The Link first. The shop opens April 18, 2027.") : TR("waitlist.meta-description", "Zi Republic is about to open its borders. Join the Zibura waitlist for first word on the capsule collection."),
     page: "waitlist",
     body: `<div class="mu">
 <header class="mu-top">
@@ -1033,7 +1034,7 @@ function waitlistPage() {
 <section class="mu-hero" id="top">
   <div class="mu-sky">${wlSky ? `<img src="/assets/waitlist-sky.${wlSky.ext}" alt="" fetchpriority="high">` : ""}</div>
   <div class="mu-hero-in">
-    <h1 class="mu-h1 mu-in" style="--d:.5s">${T("waitlist.headline", "Zi Republic is about to open its borders&hellip;")}</h1>
+    <h1 class="mu-h1 mu-in" style="--d:.5s">${LAUNCH ? T("waitlist.launch-headline", "Good things happen when we link.") : T("waitlist.headline", "Zi Republic is about to open its borders&hellip;")}</h1>
     <div class="mu-count mu-in" style="--d:.8s" data-jn-count data-date="${TR("join.count-date", "2027-04-18")}" role="timer" aria-label="${esc(TR("join.count-label", "Countdown to 18 April 2027"))}">
       <div class="mu-count-row">
         <div><b data-u="d">00</b><span>${T("join.count-days", "Days")}</span></div><i>:</i>
@@ -1053,7 +1054,7 @@ function waitlistPage() {
     <div class="mu-grid" aria-hidden="false">${tiles}</div>
     <div class="mu-core">
       <img class="mu-mark" src="/assets/logo-wordmark-navy.png" alt="Zibura" width="636" height="120">
-      <p class="mu-tag">${T("waitlist.tagline", "Be the first through the door when the capsule collection opens.")}</p>
+      <p class="mu-tag">${LAUNCH ? T("waitlist.launch-tagline", "Join the waitlist. Waitlist members shop The Link first.") : T("waitlist.tagline", "Be the first through the door when the capsule collection opens.")}</p>
       <form class="mu-mail" novalidate data-mu-mail>
         <label class="sr" for="mu-email">${T("forms.email", "Email")}</label>
         <input id="mu-email" type="email" name="email" autocomplete="email" placeholder="${esc(TR("waitlist.placeholder", "your@email.com"))}" required>
@@ -1749,7 +1750,8 @@ function bare({ title, description, page, body }) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Public+Sans:wght@400;500;600&family=Lexend:wght@400;500;600&family=Noto+Serif:ital,wght@0,400;1,400&family=Noto+Sans:wght@300;400;500&display=swap">
-<link rel="stylesheet" href="/assets/styles.css?v=${BUILD_V}">
+<link rel="stylesheet" href="/assets/styles.css?v=${BUILD_V}">${LAUNCH ? `
+<link rel="stylesheet" href="/assets/launch.css?v=${BUILD_V}">` : ""}
 <script>document.documentElement.className = "js";</script>
 </head>
 <body data-page="${page}">
@@ -1794,7 +1796,7 @@ write("colors.json", JSON.stringify(COLORS));
 let LAUNCH_REDIRECTS = [];
 if (LAUNCH) {
   const L = require("./launch.js");
-  L.install({ T, TR, esc, write, layout, photo, waitlistForm, subscribeForm, dist, find, BUILD_V, sale: LAUNCH_SALE, bag: products[0], priceText: "" });
+  L.install({ T, TR, esc, write, layout, photo, waitlistForm, subscribeForm, flipCard, dist, find, BUILD_V, sale: LAUNCH_SALE, bag: products[0], priceText: "" });
   // Built in wording that mentioned the capsule collection now names the bag.
   (function swap(dir) {
     for (const n of fs.readdirSync(dir, { withFileTypes: true })) {
