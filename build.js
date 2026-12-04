@@ -32,6 +32,16 @@ const products = fromSheet("pieces.json") || JSON.parse(fs.readFileSync(find("pr
 // Currencies without a price column use an indicative rate from the USD price. Set exact prices in the sheet with price_EUR, price_AUD, price_AED and price_ZAR.
 const EXTRA_RATES = { EUR: 0.63, AUD: 1.02, AED: 2.59, ZAR: 11.63 }; // per 1 CAD, only used when the sheet has no price
 products.forEach((p) => { Object.keys(EXTRA_RATES).forEach((c) => { if (!(p.prices[c] > 0)) p.prices[c] = Math.round(p.prices.CAD * EXTRA_RATES[c]); }); });
+// Launch mode (Visibility tab: site.launch-mode = yes) shows the one bag site. Without that row the full site builds as before.
+const LAUNCH = process.env.LAUNCH_MODE ? process.env.LAUNCH_MODE === "1" : VIS["site.launch-mode"] === true;
+const LAUNCH_SALE = process.env.LAUNCH_SALE ? process.env.LAUNCH_SALE === "1" : VIS["site.launch-sale"] === true;
+const ALL_PRODUCTS = products.slice();
+const LAUNCH_BAG = { slug: "the-link", name: "The Link", category: "Bags", type: "Shoulder", description: "The Link is a deep navy shoulder bag with a soft curve, gold links and our Z at the centre.", prices: { CAD: 0, USD: 0, GBP: 0, NGN: 0, EUR: 0, AUD: 0, AED: 0, ZAR: 0 }, colors: ["Navy"], sizes: ["One size"], audience: ["Women", "Men"], material: "Pebbled finish", inStock: true, isNew: true, collection: "Launch", capsule: "Launch" };
+if (LAUNCH) {
+  const bag = products.find((p) => p.slug === "the-link") || LAUNCH_BAG;
+  products.splice(0, products.length, bag);
+  ["page.explore", "page.looks", "page.style-compass", "page.shop"].forEach((k) => { VIS[k] = false; });
+}
 
 function esc(s) {
   return String(s)
@@ -273,7 +283,20 @@ ${c.types.map((t) => `      <a href="/shop/?category=${encodeURIComponent(c.name
 
 const SOCIAL = `<a class="soc" href="${LINKS.instagram || "https://www.instagram.com/thezibura/"}" target="_blank" rel="noopener" aria-label="Zibura on Instagram"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg><span>${T("forms.instagram", "Instagram")}</span></a><a class="soc" href="${LINKS.tiktok || "https://www.tiktok.com/@thezibura"}" target="_blank" rel="noopener" aria-label="Zibura on TikTok"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.2a3.7 3.7 0 11-3.7-3.7"/><path d="M14 3c.4 2.6 2 4.2 5 4.4"/></svg><span>${T("forms.tiktok", "TikTok")}</span></a>`;
 
-function layout({ title, description, page, body }) {
+const LAUNCH_CHROME = LAUNCH ? require("./launch.js").chrome({ T, TR, esc, get SOCIAL() { return SOCIAL; }, sale: LAUNCH_SALE, bag: products[0] }) : null;
+function layout(args) {
+  const h = layoutFull(args);
+  if (!LAUNCH) return h;
+  const c = LAUNCH_CHROME;
+  return h
+    .replace(/<div class="notice">[\s\S]*?<\/div>/, () => c.notice)
+    .replace(/<nav class="nav" aria-label="Main">[\s\S]*?<\/nav>/, () => c.nav)
+    .replace(/<a class="btn nav-cta"[^>]*>[\s\S]*?<\/a>/, () => c.cta)
+    .replace(/<div class="drawer-in">[\s\S]*?\n  <\/div>\n<\/div>/, () => c.drawer + "\n</div>")
+    .replace(/<div class="f-hero">[\s\S]*?(?=\n    <div class="legal-row">)/, () => c.footer)
+    .replace(/(<link rel="stylesheet" href="\/assets\/styles\.css\?v=[^"]*">)/, (m) => m + `\n<link rel="stylesheet" href="/assets/launch.css?v=${BUILD_V}">`);
+}
+function layoutFull({ title, description, page, body }) {
   return `<!doctype html>
 <html lang="en-CA">
 <head>
@@ -1702,7 +1725,7 @@ ${LOOKS.map(lookDetail).join("\n")}
     </nav>
   </div>
 </main>
-<script>window.LOOK_NAMES=${JSON.stringify(LOOKS.map((l) => l.name))};</script>
+<script type="application/json" id="look-names">${JSON.stringify(LOOKS.map((l) => l.name)).replace(/</g, "\\u003c")}</script>
 <script src="/assets/looks.js?v=${BUILD_V}" defer></script>`
 }));
 
@@ -1768,6 +1791,29 @@ write("catalog.json", JSON.stringify(products.map((p) => ({ ...p, photos: [1, 2]
 write("taxonomy.json", JSON.stringify(TAX));
 write("colors.json", JSON.stringify(COLORS));
 
+let LAUNCH_REDIRECTS = [];
+if (LAUNCH) {
+  const L = require("./launch.js");
+  L.install({ T, TR, esc, write, layout, photo, waitlistForm, subscribeForm, dist, find, BUILD_V, sale: LAUNCH_SALE, bag: products[0], priceText: "" });
+  // Built in wording that mentioned the capsule collection now names the bag.
+  (function swap(dir) {
+    for (const n of fs.readdirSync(dir, { withFileTypes: true })) {
+      const f = path.join(dir, n.name);
+      if (n.isDirectory()) { if (n.name !== "assets") swap(f); continue; }
+      if (!/\.html$/.test(n.name)) continue;
+      let h = fs.readFileSync(f, "utf8"); const b = h;
+      L.SWAPS.forEach(([a, z]) => { h = h.split(a).join(z); });
+      if (h !== b) fs.writeFileSync(f, h);
+    }
+  })(dist);
+  // Hidden pages send visitors to a live page with a temporary (302) redirect, so search engines keep the originals on record.
+  LAUNCH_REDIRECTS = [
+    ...L.HIDDEN.map((h) => `${h.from} ${h.to} 302`),
+    "/explore/* /brand/ 302",
+    ...ALL_PRODUCTS.filter((p) => LAUNCH_SALE ? p.slug !== products[0].slug : true).map((p) => `/product/${p.slug}/ /bag/ 302`)
+  ];
+  if (!LAUNCH_SALE) fs.rmSync(path.join(dist, "product", products[0].slug), { recursive: true, force: true });
+}
 write("_redirects", [
   "/piece/* /product/:splat 301",
   "/province/ /style-compass/ 301",
@@ -1776,7 +1822,8 @@ write("_redirects", [
   "/explore/signal-1/arc-2/ /explore/collection-1/ 301",
   "/explore/signal-1/ /explore/collection-1/ 301",
   "/join /waitlist/ 301",
-  "/join/ /waitlist/ 301"
+  "/join/ /waitlist/ 301",
+  ...LAUNCH_REDIRECTS
 ].join("\n") + "\n");
 write(
   "404.html",
@@ -1794,7 +1841,7 @@ write(
 
 // Visibility: remove hidden pages and sections, and every link to them, from the finished site.
 (function applyVisibility() {
-  const PAGES = { looks: "/looks/", explore: "/explore/", brand: "/brand/", note: "/note/", "style-compass": "/style-compass/", "zi-card": "/zi-card/", contact: "/contact/" };
+  const PAGES = { shop: "/shop/", looks: "/looks/", explore: "/explore/", brand: "/brand/", note: "/note/", "style-compass": "/style-compass/", "zi-card": "/zi-card/", contact: "/contact/" };
   const ANCHORS = { "brand.calendar": "/brand/#calendar" };
   const hiddenPages = Object.keys(PAGES).filter((k) => isHidden("page." + k));
   const hiddenSections = Object.keys(VIS).filter((k) => !/^page\./.test(k) && VIS[k] === false);
@@ -1844,11 +1891,12 @@ write(
   })(dist);
   urls.sort();
   write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>https://zibura.com${u}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>`).join("\n")}\n</urlset>\n`);
-  write("_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(self)\n\n/assets/*\n  Cache-Control: public, max-age=86400\n\n/*.html\n  Cache-Control: public, max-age=0, must-revalidate\n");
+  write("_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(self)\n  Strict-Transport-Security: max-age=31536000\n\n/assets/*\n  Cache-Control: public, max-age=86400\n\n/*.html\n  Cache-Control: public, max-age=0, must-revalidate\n");
   write("site.webmanifest", JSON.stringify({ name: "Zibura", short_name: "Zibura", start_url: "/", display: "standalone", background_color: "#ffffff", theme_color: "#111c44", icons: [{ src: "/assets/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/assets/icon-512.png", sizes: "512x512", type: "image/png" }] }, null, 2));
   write("favicon.ico", fs.readFileSync(find("favicon.ico")));
   write("robots.txt", "User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\nDisallow: /reset/\nDisallow: /thanks/\n\nSitemap: https://zibura.com/sitemap.xml\n");
   write("llms.txt", ("# Zibura\n\n> Zibura is a fashion and lifestyle brand. The site at zibura.com holds the shop, Zi Looks, the Archive and the Zi Republic residency.\n\n- [Shop](https://zibura.com/shop/)\n- [Zi Looks](https://zibura.com/looks/)\n- [Archive](https://zibura.com/explore/)\n- [Sitemap](https://zibura.com/sitemap.xml)\n").split("\n").filter((l) => !HIDDEN_PREFIXES.some((p) => l.includes("https://zibura.com" + p))).join("\n"));
+  if (LAUNCH) write("llms.txt", "# Zibura\n\n> Zibura is a lifestyle brand built around personal expression. The site at zibura.com presents The Link, a deep navy shoulder bag, and the Zi Republic residency.\n\n- [The Link](https://zibura.com/bag/)\n- [Zi Republic](https://zibura.com/brand/)\n- [Sitemap](https://zibura.com/sitemap.xml)\n");
 })();
 
 console.log("Built " + products.length + " products into dist/");

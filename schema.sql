@@ -121,3 +121,9 @@ CREATE TABLE IF NOT EXISTS password_resets (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS password_resets_user ON password_resets (user_id);
+
+CREATE TABLE IF NOT EXISTS rate_limits (
+  k TEXT PRIMARY KEY,
+  n INTEGER NOT NULL,
+  reset_at INTEGER NOT NULL
+);

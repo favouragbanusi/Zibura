@@ -6,7 +6,7 @@
   var view = root.querySelector("[data-lk-view]"), label = root.querySelector("[data-lk-label]"), pos = root.querySelector("[data-lk-pos]");
   var cursor = root.querySelector("[data-lk-cursor]");
   var details = Array.prototype.slice.call(view.querySelectorAll(".lk-detail"));
-  var names = window.LOOK_NAMES || [], N = details.length;
+  var names = []; try { names = JSON.parse(document.getElementById("look-names").textContent); } catch (e) {} var N = details.length;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var fine = window.matchMedia("(pointer: fine)").matches;
   var FACTOR = { far: 0.35, back: 0.6, mid: 1, near: 1.7 };

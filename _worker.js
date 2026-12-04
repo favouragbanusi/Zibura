@@ -10,6 +10,55 @@ function json(data, status = 200, extra = {}) {
   });
 }
 
+
+// ---------- Security helpers: headers, rate limits, safe comparison, upload checks ----------
+const CSP = "default-src 'self'; script-src 'self' 'sha256-N9v3EnPaUyp6HvI/g75KoK11mUw7quk1fPSwEhREnaU=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests";
+function secure(res) {
+  const h = new Headers(res.headers);
+  h.set("x-content-type-options", "nosniff");
+  h.set("referrer-policy", "strict-origin-when-cross-origin");
+  h.set("x-frame-options", "SAMEORIGIN");
+  h.set("permissions-policy", "camera=(), microphone=(), geolocation=(), payment=(self)");
+  h.set("strict-transport-security", "max-age=31536000");
+  if (!h.has("content-security-policy")) h.set("content-security-policy", CSP);
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+}
+function safeEqual(a, b) {
+  a = String(a); b = String(b);
+  let d = a.length ^ b.length;
+  const n = Math.max(a.length, b.length);
+  for (let i = 0; i < n; i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return d === 0;
+}
+function imageKind(buf) {
+  const b = new Uint8Array(buf.slice(0, 12));
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "image/png";
+  if (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return "image/webp";
+  return "";
+}
+const IMAGE_HEADERS = { "content-security-policy": "default-src 'none'; sandbox" };
+const clientIp = (request) => request.headers.get("cf-connecting-ip") || "unknown";
+// Rate limits live in the D1 table rate_limits (see security-update.sql). Until that table exists, limits stay off and the site works as before.
+async function rateCount(env, key, windowSec, add) {
+  if (!env.DB) return 0;
+  const now = Date.now();
+  try {
+    if (add) {
+      const row = await env.DB.prepare("INSERT INTO rate_limits (k, n, reset_at) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN reset_at < ? THEN 1 ELSE n + 1 END, reset_at = CASE WHEN reset_at < ? THEN ? ELSE reset_at END RETURNING n")
+        .bind(key, now + windowSec * 1000, now, now, now + windowSec * 1000).first();
+      if (Math.random() < 0.02) await env.DB.prepare("DELETE FROM rate_limits WHERE reset_at < ?").bind(now).run();
+      return row ? row.n : 0;
+    }
+    const row = await env.DB.prepare("SELECT n, reset_at FROM rate_limits WHERE k = ?").bind(key).first();
+    return row && row.reset_at >= now ? row.n : 0;
+  } catch (e) { return 0; }
+}
+async function tooMany(env, request, name, max, windowSec) {
+  const n = await rateCount(env, name + ":" + clientIp(request), windowSec, true);
+  return n > max ? json({ error: "Too many attempts. Please wait a few minutes and try again." }, 429, { "retry-after": String(windowSec) }) : null;
+}
+
 function region(request) {
   const country = (request.cf && request.cf.country) || "";
   const currency = CURRENCY_BY_COUNTRY[country] || "USD";
@@ -49,6 +98,7 @@ async function createSession(env, origin, lines, currency) {
 }
 
 async function checkout(request, env) {
+  const limited = await tooMany(env, request, "checkout", 30, 600); if (limited) return limited;
   if (!env.STRIPE_SECRET_KEY) {
     return json({ error: "Checkout is being set up. Please check back soon." }, 500);
   }
@@ -73,6 +123,7 @@ async function checkout(request, env) {
 
   const lines = [];
   for (const item of items) {
+    if (!item || typeof item !== "object") return json({ error: "A product in your cart is no longer available." }, 400);
     const piece = bySlug.get(item.slug);
     if (!piece || !piece.colors.includes(item.color) || (piece.sizes.length ? !piece.sizes.includes(item.size) : false)) {
       return json({ error: "A product in your cart is no longer available." }, 400);
@@ -114,9 +165,15 @@ async function confirmOrder(request, env) {
   if (!s || s.payment_status !== "paid") return json({ ok: false });
   const sd = s.shipping_details || (s.collected_information && s.collected_information.shipping_details) || null;
   const ship = sd ? JSON.stringify({ name: sd.name, address: sd.address }) : "";
-  await env.DB.prepare("UPDATE orders SET status = 'paid', total = ?, currency = ?, ship_json = ?, email = ? WHERE stripe_session = ?")
-    .bind(s.amount_total || 0, String(s.currency || "usd").toUpperCase(), ship, (s.customer_details && s.customer_details.email) || "", id).run();
-  const row = await env.DB.prepare("SELECT id FROM orders WHERE stripe_session = ?").bind(id).first();
+  const who = await currentUser(request, env);
+  if (who) {
+    await env.DB.prepare("UPDATE orders SET status = 'paid', total = ?, currency = ?, ship_json = ?, email = ? WHERE stripe_session = ? AND user_id = ?")
+      .bind(s.amount_total || 0, String(s.currency || "usd").toUpperCase(), ship, (s.customer_details && s.customer_details.email) || "", id, who.id).run();
+  } else {
+    await env.DB.prepare("UPDATE orders SET status = 'paid', total = ?, currency = ?, ship_json = ?, email = ? WHERE stripe_session = ?")
+      .bind(s.amount_total || 0, String(s.currency || "usd").toUpperCase(), ship, (s.customer_details && s.customer_details.email) || "", id).run();
+  }
+  const row = await (who ? env.DB.prepare("SELECT id FROM orders WHERE stripe_session = ? AND user_id = ?").bind(id, who.id) : env.DB.prepare("SELECT id FROM orders WHERE stripe_session = ?").bind(id)).first();
   return json({ ok: true, number: row ? orderNo(row.id) : "" });
 }
 const orderNo = (id) => "ZR-" + String(1000 + id);
@@ -172,6 +229,7 @@ async function saveProfile(request, env) {
 
 async function avatarPost(request, env) {
   const off = needDb(env); if (off) return off;
+  const limited = await tooMany(env, request, "upload", 20, 3600); if (limited) return limited;
   if (!env.PHOTOS) return json({ error: "Photo storage is being set up." }, 503);
   const user = await currentUser(request, env);
   if (!user) return json({ error: "Please sign in first." }, 401);
@@ -180,7 +238,10 @@ async function avatarPost(request, env) {
   if (!file || typeof file === "string" || file.size < 500 || file.size > 2 * 1024 * 1024) return json({ error: "Please choose a photo under 2 MB." }, 400);
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return json({ error: "Please choose a JPG, PNG, or WebP photo." }, 400);
   const key = "avatars/" + user.id;
-  await env.PHOTOS.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } });
+  const bytes = await file.arrayBuffer();
+  const kind = imageKind(bytes);
+  if (!kind) return json({ error: "Please choose a JPG, PNG, or WebP photo." }, 400);
+  await env.PHOTOS.put(key, bytes, { httpMetadata: { contentType: kind } });
   await env.DB.prepare("INSERT INTO profiles (user_id, avatar_key, updated_at) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET avatar_key = excluded.avatar_key, updated_at = excluded.updated_at")
     .bind(user.id, key, new Date().toISOString()).run();
   return json({ ok: true });
@@ -190,7 +251,7 @@ async function avatarGet(request, env) {
   if (!user || !env.PHOTOS) return new Response("Not found", { status: 404 });
   const obj = await env.PHOTOS.get("avatars/" + user.id);
   if (!obj) return new Response("Not found", { status: 404 });
-  return new Response(obj.body, { headers: { "content-type": obj.httpMetadata?.contentType || "image/jpeg", "cache-control": "private, max-age=60" } });
+  return new Response(obj.body, { headers: { "content-type": obj.httpMetadata?.contentType || "image/jpeg", "cache-control": "private, max-age=60", ...IMAGE_HEADERS } });
 }
 
 async function addressPost(request, env) {
@@ -235,15 +296,18 @@ async function savedPost(request, env) {
 
 async function passwordPost(request, env) {
   const off = needDb(env); if (off) return off;
+  const limited = await tooMany(env, request, "password", 10, 900); if (limited) return limited;
   const user = await currentUser(request, env);
   if (!user) return json({ error: "Please sign in first." }, 401);
   let b; try { b = await request.json(); } catch (e) { return json({ error: "The form could not be read." }, 400); }
   const row = await env.DB.prepare("SELECT salt, pass_hash FROM users WHERE id = ?").bind(user.id).first();
-  if (!row || (await hashPassword(String(b.current || ""), row.salt)) !== row.pass_hash) return json({ error: "Your current password does not match." }, 403);
+  if (!row || !safeEqual(await hashPassword(String(b.current || ""), row.salt), row.pass_hash)) return json({ error: "Your current password does not match." }, 403);
   const next = String(b.next || "");
   if (next.length < 8 || next.length > 200) return json({ error: "Your new password needs at least 8 characters." }, 400);
   const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
   await env.DB.prepare("UPDATE users SET salt = ?, pass_hash = ? WHERE id = ?").bind(salt, await hashPassword(next, salt), user.id).run();
+  // Other devices sign out after a password change. This device stays signed in.
+  await env.DB.prepare("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?").bind(user.id, await sha256(cookieValue(request, "zs"))).run();
   return json({ ok: true });
 }
 
@@ -259,6 +323,7 @@ async function sendMail(env, to, subject, html) {
 }
 async function forgotPassword(request, env) {
   const off = needDb(env); if (off) return off;
+  const limited = await tooMany(env, request, "forgot", 5, 3600); if (limited) return limited;
   let b; try { b = await request.json(); } catch (e) { return json({ error: "The form could not be read." }, 400); }
   const email = clean(b.email, 160).toLowerCase();
   const done = json({ ok: true });
@@ -277,6 +342,7 @@ async function forgotPassword(request, env) {
 }
 async function resetPassword(request, env) {
   const off = needDb(env); if (off) return off;
+  const limited = await tooMany(env, request, "reset", 10, 3600); if (limited) return limited;
   let b; try { b = await request.json(); } catch (e) { return json({ error: "The form could not be read." }, 400); }
   const password = String(b.password || "");
   if (password.length < 8 || password.length > 200) return json({ error: "Your new password needs at least 8 characters." }, 400);
@@ -294,8 +360,9 @@ async function deleteAccount(request, env) {
   const user = await currentUser(request, env);
   if (!user) return json({ error: "Please sign in first." }, 401);
   let b; try { b = await request.json(); } catch (e) { return json({ error: "The form could not be read." }, 400); }
+  const limited = await tooMany(env, request, "password", 10, 900); if (limited) return limited;
   const row = await env.DB.prepare("SELECT salt, pass_hash FROM users WHERE id = ?").bind(user.id).first();
-  if (!row || (await hashPassword(String(b.password || ""), row.salt)) !== row.pass_hash) return json({ error: "Your password does not match." }, 403);
+  if (!row || !safeEqual(await hashPassword(String(b.password || ""), row.salt), row.pass_hash)) return json({ error: "Your password does not match." }, 403);
   for (const t of ["sessions", "applications", "profiles", "addresses", "saved", "orders", "password_resets"]) {
     await env.DB.prepare("DELETE FROM " + t + " WHERE user_id = ?").bind(user.id).run();
   }
@@ -309,6 +376,7 @@ async function waitlist(request, env) {
   if (!env.DB) {
     return json({ error: "The waitlist is being set up. Please check back soon." }, 503);
   }
+  const limited = await tooMany(env, request, "waitlist", 10, 3600); if (limited) return limited;
   let body;
   try {
     body = await request.json();
@@ -355,6 +423,7 @@ async function waitlist(request, env) {
 
 async function subscribe(request, env) {
   if (!env.DB) return json({ error: "Sign up is being set up. Please check back soon." }, 503);
+  const limited = await tooMany(env, request, "subscribe", 10, 3600); if (limited) return limited;
   let body;
   try { body = await request.json(); } catch (e) { return json({ error: "The form could not be read." }, 400); }
   if (body.website) return json({ ok: true });
@@ -398,6 +467,7 @@ async function ratingsGet(env) {
 
 async function reviewPost(request, env) {
   if (!env.DB) return json({ error: "Reviews are being set up. Please check back soon." }, 503);
+  const limited = await tooMany(env, request, "review", 5, 3600); if (limited) return limited;
   let body;
   try { body = await request.json(); } catch (e) { return json({ error: "The review could not be read." }, 400); }
   if (body.website) return json({ ok: true });
@@ -462,6 +532,7 @@ const emailOk = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
 
 async function signup(request, env) {
   const off = needDb(env); if (off) return off;
+  const limited = await tooMany(env, request, "signup", 5, 3600); if (limited) return limited;
   let b; try { b = await request.json(); } catch (e) { return json({ error: "The form could not be read." }, 400); }
   const email = clean(b.email, 160).toLowerCase();
   const first = clean(b.first, 60), last = clean(b.last, 60);
@@ -485,11 +556,15 @@ async function login(request, env) {
   const off = needDb(env); if (off) return off;
   let b; try { b = await request.json(); } catch (e) { return json({ error: "The form could not be read." }, 400); }
   const email = clean(b.email, 160).toLowerCase();
+  const ip = clientIp(request);
+  if ((await rateCount(env, "login-ip:" + ip, 900, true)) > 40 || (await rateCount(env, "login:" + ip + ":" + (await sha256(email)).slice(0, 16), 900, true)) > 8) {
+    return json({ error: "Too many attempts. Please wait a few minutes and try again." }, 429, { "retry-after": "900" });
+  }
   const u = await env.DB.prepare("SELECT id, salt, pass_hash FROM users WHERE email = ?").bind(email).first();
   const bad = json({ error: "The email or password is incorrect. Try again or reset your password." }, 401);
-  if (!u) return bad;
-  const hash = await hashPassword(String(b.password || ""), u.salt);
-  if (hash !== u.pass_hash) return bad;
+  // The same work runs whether or not the email exists, so response time does not reveal which emails have accounts.
+  const hash = await hashPassword(String(b.password || ""), u ? u.salt : "00".repeat(16));
+  if (!u || !safeEqual(hash, u.pass_hash)) return bad;
   return json({ ok: true }, 200, { "set-cookie": await startSession(env, u.id) });
 }
 
@@ -526,6 +601,7 @@ async function me(request, env) {
 
 async function apply(request, env) {
   const off = needDb(env); if (off) return off;
+  const limited = await tooMany(env, request, "upload", 20, 3600); if (limited) return limited;
   if (!env.PHOTOS) return json({ error: "Applications are being set up. Please check back soon." }, 503);
   if (env.APPLICATIONS_OPEN === "false") return json({ error: "Applications are paused right now." }, 403);
   const user = await currentUser(request, env);
@@ -542,7 +618,10 @@ async function apply(request, env) {
   const existing = await env.DB.prepare("SELECT status FROM applications WHERE user_id = ?").bind(user.id).first();
   if (existing && existing.status === "approved") return json({ error: "Your Zi Residency application is already approved." }, 409);
   const key = "photos/" + user.id;
-  await env.PHOTOS.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } });
+  const bytes = await file.arrayBuffer();
+  const kind = imageKind(bytes);
+  if (!kind) return json({ error: "Please upload a JPG, PNG, or WebP photo." }, 400);
+  await env.PHOTOS.put(key, bytes, { httpMetadata: { contentType: kind } });
   const now = new Date().toISOString();
   if (existing) {
     await env.DB.prepare("UPDATE applications SET status = 'pending', name = ?, photo_key = ?, submitted_at = ?, decided_at = NULL WHERE user_id = ?")
@@ -565,18 +644,26 @@ async function ownPhoto(request, env) {
   if (!user || !env.PHOTOS) return new Response("Not found", { status: 404 });
   const obj = await env.PHOTOS.get("photos/" + user.id);
   if (!obj) return new Response("Not found", { status: 404 });
-  return new Response(obj.body, { headers: { "content-type": obj.httpMetadata?.contentType || "image/jpeg", "cache-control": "private, max-age=300" } });
+  return new Response(obj.body, { headers: { "content-type": obj.httpMetadata?.contentType || "image/jpeg", "cache-control": "private, max-age=300", ...IMAGE_HEADERS } });
 }
 
 // ---------- Admin (the Ministry of Republic Administration) ----------
 function isAdmin(request, env) {
   const key = request.headers.get("x-admin-key") || "";
-  return !!env.ADMIN_KEY && key.length > 0 && key === env.ADMIN_KEY;
+  return !!env.ADMIN_KEY && key.length > 0 && safeEqual(key, env.ADMIN_KEY);
+}
+// After 10 wrong keys from one address, that address is locked out for 15 minutes.
+async function adminGate(request, env) {
+  const k = "admin:" + clientIp(request);
+  if ((await rateCount(env, k, 900, false)) >= 10) return json({ error: "Too many attempts. Try again in 15 minutes." }, 429, { "retry-after": "900" });
+  if (isAdmin(request, env)) return null;
+  await rateCount(env, k, 900, true);
+  return json({ error: "Not authorized." }, 401);
 }
 const base36 = (n) => n.toString(36).toUpperCase().padStart(6, "0");
 
 async function adminList(request, env) {
-  if (!isAdmin(request, env)) return json({ error: "Not authorized." }, 401);
+  const gate = await adminGate(request, env); if (gate) return gate;
   const status = new URL(request.url).searchParams.get("status") || "pending";
   const rows = await env.DB.prepare(
     "SELECT a.id, a.status, a.name, a.submitted_at, a.decided_at, a.card_id, u.email, u.first, u.last FROM applications a JOIN users u ON u.id = a.user_id WHERE a.status = ? ORDER BY a.submitted_at ASC LIMIT 200"
@@ -584,16 +671,16 @@ async function adminList(request, env) {
   return json({ applications: rows.results || [] }, 200, { "cache-control": "no-store" });
 }
 async function adminPhoto(request, env) {
-  if (!isAdmin(request, env)) return new Response("Not authorized", { status: 401 });
+  const gate = await adminGate(request, env); if (gate) return gate;
   const id = parseInt(new URL(request.url).searchParams.get("id"), 10);
   const row = await env.DB.prepare("SELECT photo_key FROM applications WHERE id = ?").bind(id).first();
   if (!row) return new Response("Not found", { status: 404 });
   const obj = await env.PHOTOS.get(row.photo_key);
   if (!obj) return new Response("Not found", { status: 404 });
-  return new Response(obj.body, { headers: { "content-type": obj.httpMetadata?.contentType || "image/jpeg", "cache-control": "no-store" } });
+  return new Response(obj.body, { headers: { "content-type": obj.httpMetadata?.contentType || "image/jpeg", "cache-control": "no-store", ...IMAGE_HEADERS } });
 }
 async function adminDecide(request, env) {
-  if (!isAdmin(request, env)) return json({ error: "Not authorized." }, 401);
+  const gate = await adminGate(request, env); if (gate) return gate;
   let b; try { b = await request.json(); } catch (e) { return json({ error: "Bad request." }, 400); }
   const id = parseInt(b.id, 10);
   const app = await env.DB.prepare("SELECT id, status FROM applications WHERE id = ?").bind(id).first();
@@ -640,7 +727,7 @@ async function approveApplication(env, id, when) {
 }
 
 async function adminReset(request, env) {
-  if (!isAdmin(request, env)) return json({ error: "Not authorized." }, 401);
+  const gate = await adminGate(request, env); if (gate) return gate;
   let b; try { b = await request.json(); } catch (e) { return json({ error: "Bad request." }, 400); }
   const email = clean(b.email, 160).toLowerCase();
   const password = String(b.password || "");
@@ -653,9 +740,21 @@ async function adminReset(request, env) {
   return json({ ok: true });
 }
 
-export default {
-  async fetch(request, env) {
+async function route(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/api/") && request.method !== "GET" && request.method !== "HEAD") {
+      // Requests from other websites are refused, and request bodies are capped so nobody can send huge payloads.
+      const origin = request.headers.get("origin");
+      if (origin) { let same = false; try { same = new URL(origin).host === url.host; } catch (e) {} if (!same) return json({ error: "This request was blocked." }, 403); }
+      const multipart = /multipart\/form-data/i.test(request.headers.get("content-type") || "");
+      if (!multipart) {
+        const text = await request.text();
+        if (text.length > 65536) return json({ error: "That request is too large." }, 413);
+        request = new Request(request.url, { method: request.method, headers: request.headers, body: text });
+      } else if (parseInt(request.headers.get("content-length") || "0", 10) > 4 * 1024 * 1024) {
+        return json({ error: "That upload is too large." }, 413);
+      }
+    }
     if (url.pathname === "/api/region" && request.method === "GET") {
       return region(request);
     }
@@ -697,5 +796,12 @@ export default {
     const stable = /\.(jpg|jpeg|png|webp|mp4|webm|woff2?)$/i.test(url.pathname);
     headers.set("cache-control", versioned ? "public, max-age=31536000, immutable" : stable ? "public, max-age=3600, must-revalidate" : "no-cache");
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
+export default {
+  async fetch(request, env) {
+    let res;
+    try { res = await route(request, env); }
+    catch (e) { res = json({ error: "Something went wrong on our side. Try again in a moment." }, 500); }
+    return secure(res);
   }
 };

@@ -6,7 +6,7 @@
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function esc(s) {
-    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
   function load(key, fallback) {
@@ -1540,7 +1540,7 @@
       // Style
       var quizHtml = '<div id="quiz" class="quiz" data-quiz hidden><div class="q-bar"><span id="q-step"></span><div class="q-track"><i id="q-fill"></i></div></div><h2 class="display q-title" id="q-title" tabindex="-1"></h2><div class="q-opts" id="q-opts"></div></div><div id="result" class="result" hidden></div>';
       if (st) {
-        var bars = (st.shares || []).map(function (s) { return '<div class="r-bar"><span>' + esc(legName(s.n)) + '</span><div><i style="width:' + Math.max(s.pct, 2) + '%"></i></div><b>' + s.pct + "%</b></div>"; }).join("");
+        var bars = (st.shares || []).map(function (s) { return '<div class="r-bar"><span>' + esc(legName(s.n)) + '</span><div><i style="width:' + Math.max(Number(s.pct) || 0, 2) + '%"></i></div><b>' + (Number(s.pct) || 0) + "%</b></div>"; }).join("");
         panel("style").innerHTML = '<h2 class="display h2">Your Style Compass</h2><div id="sty-sum"><div class="box"><p class="r-big">' + esc(st.style) + '.</p><p class="prose">Taken ' + fmtDate(st.at) + '. A Style Compass describes your preferences. It does not affect your Zi Residency or Zitizenship.</p><div class="r-bars">' + bars + '</div></div><p><button type="button" class="btn line" id="start-quiz">Retake the Style Compass</button></p></div>' + quizHtml;
       } else panel("style").innerHTML = '<h2 class="display h2">Your Style Compass</h2><div id="sty-sum">' + empty("Eighteen questions match you to one of ten style leanings.", "", "") + '<p><button type="button" class="btn" id="start-quiz">Take the Style Compass</button></p></div>' + quizHtml;
       var sq = document.getElementById("start-quiz");

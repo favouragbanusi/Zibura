@@ -1,0 +1,68 @@
+/* Launch mode pages: the one bag site. Uses the same tokens as styles.css. */
+.lh-tag { display: inline-block; font-size: var(--t-xs); letter-spacing: .08em; background: var(--honey-t); border: 1px solid var(--tint-line); color: var(--navy); border-radius: 6px 28px 28px 28px; padding: 8px 16px; margin: 0 0 var(--s-2); }
+.lh-title { font-family: var(--serif); font-weight: 500; font-size: var(--t-d); line-height: .95; letter-spacing: -.04em; color: var(--navy); margin: 0 0 var(--s-2); text-wrap: balance; }
+.lh-title.sm { font-size: var(--t-h1); }
+.lh-lede { font-size: var(--t-lg); line-height: 1.4; max-width: 28em; color: var(--navy); margin: 0 0 var(--s-3); }
+.lh-big { font-family: var(--serif); font-size: var(--t-h3); line-height: 1.15; letter-spacing: -.02em; max-width: 24em; margin: 0 0 var(--s-2); }
+.lh-narrow { max-width: 820px; }
+
+/* Hero: copy on the left, the bag on the right. One column on phones, same order. */
+.lh-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: calc(100vh - var(--hdr, 112px)); min-height: calc(100svh - var(--hdr, 112px)); background: var(--honey-t); }
+.lh-hero-copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: var(--s-5) var(--gutter); }
+.lh-hero-fig { margin: 0; position: relative; overflow: hidden; background: #d9b9a6; }
+.lh-hero-fig img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.js .lh-hero-copy > * { animation: lhIn .6s cubic-bezier(.2, .7, .1, 1) both; }
+.js .lh-hero-copy > *:nth-child(2) { animation-delay: .06s; }
+.js .lh-hero-copy > *:nth-child(3) { animation-delay: .12s; }
+.js .lh-hero-copy > *:nth-child(4) { animation-delay: .18s; }
+@keyframes lhIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (max-width: 860px) {
+  .lh-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .lh-hero-fig { aspect-ratio: 4 / 5; order: -1; }
+  .lh-hero-copy { padding: var(--s-4) var(--gutter) var(--s-5); }
+  .lh-title { font-size: clamp(46px, 14vw, 84px); }
+}
+
+/* Close up details */
+.lh-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); margin-top: var(--s-4); }
+.lh-trio figure { margin: 0; display: grid; gap: var(--s-2); align-content: start; }
+.lh-ph { aspect-ratio: 1; overflow: hidden; border-radius: 6px 56px 56px 56px; background: var(--navy); }
+.lh-ph img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.2, .7, .1, 1); }
+.lh-trio figure:hover .lh-ph img { transform: scale(1.04); }
+.lh-trio figcaption { display: grid; gap: 6px; font-size: var(--t-sm); line-height: 1.5; }
+.lh-trio figcaption b { font-family: var(--serif); font-weight: 500; font-size: var(--t-lg); }
+@media (max-width: 860px) { .lh-trio { grid-template-columns: minmax(0, 1fr); } .lh-ph { aspect-ratio: 4 / 3; } }
+
+/* Steps */
+.lh-steps { background: var(--honey-t); }
+.lh-ol { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); counter-reset: lh; }
+.lh-ol li { counter-increment: lh; background: var(--white); border: 1px solid var(--tint-line); border-radius: 6px 56px 56px 56px; padding: var(--s-3); display: grid; gap: 8px; align-content: start; }
+.lh-ol li::before { content: counter(lh); font-family: var(--serif); font-size: var(--t-h3); line-height: 1; color: var(--navy); }
+.lh-ol li b { font-family: var(--serif); font-weight: 500; font-size: var(--t-lg); }
+.lh-ol li span { font-size: var(--t-sm); line-height: 1.5; }
+@media (max-width: 860px) { .lh-ol { grid-template-columns: minmax(0, 1fr); } }
+
+/* Waitlist band */
+.lh-wl .lh-form { margin-top: var(--s-3); background: var(--white); border: 1px solid var(--tint-line); border-radius: 6px 56px 56px 56px; padding: clamp(20px, 3vw, 40px); }
+.lh-wl-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); align-items: center; padding-top: var(--s-4); padding-bottom: var(--s-5); }
+.lh-wl-fig { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 6px 56px 56px 56px; background: #d9b9a6; }
+.lh-wl-fig img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lh-wl-grid .lh-form { margin: var(--s-3) 0; }
+@media (max-width: 860px) { .lh-wl-grid { grid-template-columns: minmax(0, 1fr); } .lh-wl-fig { aspect-ratio: 4 / 3; } }
+
+/* Bag page */
+.lh-bag .crumbs { padding-left: var(--gutter); }
+.lh-bag-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); align-items: start; padding-top: var(--s-2); padding-bottom: var(--s-5); }
+.lh-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.lh-gallery figure { margin: 0; aspect-ratio: 1; overflow: hidden; border-radius: 6px 28px 28px 28px; background: var(--navy); }
+.lh-gallery figure img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lh-gallery .lh-g-main { grid-column: 1 / -1; aspect-ratio: 1 / 1.1; border-radius: 6px 56px 56px 56px; background: #d9b9a6; }
+.lh-info { position: sticky; top: calc(var(--hdr, 112px) + 16px); }
+.lh-dl { margin: var(--s-4) 0 var(--s-3); display: grid; }
+.lh-dl > div { display: flex; justify-content: space-between; gap: var(--s-2); padding: 14px 0; border-top: 1px solid var(--line); font-size: var(--t-sm); }
+.lh-dl dt { color: var(--ink-soft); }
+.lh-dl dd { margin: 0; text-align: right; }
+.lh-faq { margin-top: var(--s-2); }
+@media (max-width: 860px) { .lh-bag-grid { grid-template-columns: minmax(0, 1fr); } .lh-info { position: static; } }
+@media (prefers-reduced-motion: reduce) { .js .lh-hero-copy > * { animation: none; } .lh-ph img { transition: none; } }
+.lh-line { font-family: var(--serif); font-size: var(--t-lg); margin: 0 0 var(--s-3); color: var(--navy); }
