@@ -70,125 +70,144 @@ function install(ctx) {
       </div>
       <p class="mu-count-done" hidden>${T("join.count-done", "The doors are open.")}</p>
     </div>`;
-  const TYPES = [
-    ["The Planner", "You have already picked the date.", "We're linking Saturday.", "Charger, reservation."],
-    ["The Introducer", "You love saying, “You two should meet.”", "Let me link you.", "Cards, pen."],
-    ["The Quiet One", "You remember the little things.", "Home safe? Stay linked.", "Birthday note, earphones."],
-    ["The Host", "Everyone ends up at your place.", "Link at mine.", "Spare keys, hand cream."],
-    ["The Hype", "You share your friend's work first.", "Go see this. Link in my bio.", "Flyers, gloss."],
-    ["The Finder", "You always know a place.", "I'll send you the link.", "Receipts, shades."],
-    ["The New Face", "You arrive curious and leave with friends.", "New city, new links.", "Camera, mints."]
-  ];
-  const typeTabs = TYPES.map((t, i) => `<button type="button" class="lx-tab${i ? "" : " on"}" role="tab" aria-selected="${i ? "false" : "true"}" aria-controls="lx-tp-${i}" id="lx-tb-${i}" data-type="${i}">${esc(T("launch.t" + (i + 1) + "-n", t[0]))}</button>`).join("");
-  const typePanels = TYPES.map((t, i) => `<div class="lx-tpanel" role="tabpanel" id="lx-tp-${i}" aria-labelledby="lx-tb-${i}"${i ? " hidden" : ""}>
-      <p class="lx-quote">“${esc(T("launch.t" + (i + 1) + "-b", t[2]))}”</p>
-      <p class="lx-tdesc">${esc(T("launch.t" + (i + 1) + "-a", t[1]))}</p>
-      <p class="lx-tpack"><span>${T("launch.in-link", "In your Link:")}</span> ${esc(T("launch.t" + (i + 1) + "-c", t[3]))}</p>
-    </div>`).join("");
   const specs = `<dl class="lx-specs">
       <div><dt>${T("bag.dl-colour", "Colour")}</dt><dd>${T("bag.colour", "Deep navy")}</dd></div>
       <div><dt>${T("bag.dl-material", "Finish")}</dt><dd>${T("bag.material", "Pebbled finish")}</dd></div>
       <div><dt>${T("bag.dl-hardware", "Hardware")}</dt><dd>${T("bag.hardware", "Two gold rings and a gold Z")}</dd></div>
       <div><dt>${T("bag.dl-style", "Style")}</dt><dd>${T("bag.style", "Soft, rounded shoulder bag")}</dd></div>
     </dl>`;
-  const ALT_MAIN = T("launch.alt-main", "The Link, a deep navy bag with gold links and a gold Z");
+  const ALT_MAIN = T("launch.alt-main", "The Link, a deep navy bag with gold links and a gold Z, on a marble cafe table");
+  const eager = (h) => h.replace(' loading="lazy"', "");
+  const pos = (h, p, m) => h.replace("<img ", `<img style="--op:${p}${m ? ";--opm:" + m : ""}" `);
   const VIEWS = [
-    ["Front", "zi-hobo-1", ALT_MAIN, 0],
-    ["On the table", "link-bag", T("launch.alt-table", "The Link on a cafe table"), 0],
-    ["Gold Z", "zi-hobo-2", T("launch.alt-clasp", "The gold Z on the deep navy bag"), 0],
-    ["Gold links", "zi-hobo-3", T("launch.alt-rings", "Gold links joining the strap to the bag"), 0],
-    ["Finish", "zi-hobo-4", T("launch.alt-grain", "The pebbled finish of the deep navy bag"), 0]
+    ["Front", "lk-front", ALT_MAIN],
+    ["Back", "lk-back", T("launch.alt-back", "The back of The Link, deep navy with a soft pebbled finish")],
+    ["Side", "lk-side", T("launch.alt-side", "The Link from the side, showing its soft curve and the gold ring on the handle")],
+    ["Gold rings", "lk-rings", T("launch.alt-rings", "Two gold rings joining the handle to the deep navy bag")],
+    ["At the cafe", "lk-seated", T("launch.alt-seated", "A woman at a cafe table with The Link on the chair beside her")]
   ];
-  const viewer = (eager) => `<div class="lx-viewer" data-viewer>
-    <div class="lx-stage">${VIEWS.map((v, i) => `<figure class="lx-view${i ? "" : " on"}" data-view="${i}" aria-label="${esc(v[0])}">${v[3] ? slot(v[1], v[2]) : (eager && i === 0 ? img(v[1], v[2], true) : img(v[1], v[2]))}</figure>`).join("")}
+  const viewer = () => `<div class="lx-viewer" data-viewer>
+    <div class="lx-stage">${VIEWS.map((v, i) => `<figure class="lx-view${i ? "" : " on"}" data-view="${i}" aria-label="${esc(v[0])}">${i === 0 ? img(v[1], v[2], true) : img(v[1], v[2])}</figure>`).join("")}
       <button type="button" class="lx-arrow prev" aria-label="Previous view" data-view-step="-1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button type="button" class="lx-arrow next" aria-label="Next view" data-view-step="1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <div class="lx-thumbs" role="tablist" aria-label="${esc(TR("launch.views-label", "Views of The Link"))}">${VIEWS.map((v, i) => `<button type="button" role="tab" class="lx-thumb${i ? "" : " on"}" aria-selected="${i ? "false" : "true"}" data-view-btn="${i}">${esc(v[0])}</button>`).join("")}</div>
+    <div class="lx-thumbs" role="tablist" aria-label="${esc(TR("launch.views-label", "Views of The Link"))}">${VIEWS.map((v, i) => `<button type="button" role="tab" class="lx-thumb${i ? "" : " on"}" aria-selected="${i ? "false" : "true"}" aria-label="${esc(v[0])}" data-view-btn="${i}">${photo(["lk-front", "lk-back", "lk-t4", "lk-t2", "lk-t1"][i], "")}</button>`).join("")}</div>
   </div>`;
-  const chain = `<div class="lx-chain" aria-hidden="true"><svg viewBox="0 0 120 56" width="120" height="56" fill="none" stroke="#c9a24a" stroke-width="2.5"><rect class="r1" x="8" y="8" width="64" height="40" rx="20"/><rect class="r2" x="48" y="8" width="64" height="40" rx="20"/></svg></div>`;
-  const home = `<main class="lx">
-<section class="lx-hero" aria-labelledby="lx-title">
-  <figure class="lx-hero-fig">${slot("link-01", T("launch.alt-walk", "A woman at a cafe table with The Link on her shoulder")).replace(' loading="lazy"', ' fetchpriority="high"')}</figure>
-  <div class="lx-hero-copy">
-    <p class="lx-kicker">${T("launch.tag", "New from Zibura")}</p>
-    <h1 id="lx-title" class="lx-hero-h1"><span>${T("launch.hero-a", "You’re")}</span> <span>${T("launch.hero-b", "The Link.")}</span></h1>
-    <p class="lx-hero-lede">${T("launch.hero-lede", "Our first bag, made for every link up. Deep navy, two gold links and our Z.")}</p>
-    <div class="lx-actions"><a class="lx-btn gold" href="/waitlist/">${T("launch.join", "Join the waitlist")}</a><a class="lx-link light" href="#the-link">${T("launch.see-bag", "See The Link")}</a></div>
+
+  const SAY = ["Come, there’s someone you should meet.", "Come through.", "Home safe?", "This is you.", "Let me link you.", "We’re linking Saturday.", "Pass me my Link.", "Good things happen when we link."];
+  const sayList = SAY.map((s, i) => `<li>${esc(T("launch.say" + (i + 1), s))}</li><li class="gl"></li>`).join("");
+  const ticker = `<div class="ticker" aria-hidden="true"><div class="track" data-ticker="-1"><ul>${sayList}</ul><ul>${sayList}</ul></div></div>`;
+
+  const detail = (k, h, p, name, alt, op) => `<div class="lx-detail">
+      <figure class="lx-detail-fig" data-drift>${pos(img(name, alt), op || "50% 40%")}</figure>
+      <div class="lx-detail-copy" data-reveal><p class="lx-k">${k}</p><h3 class="lx-h3">${h}</h3><p class="lx-body">${p}</p></div>
+    </div>`;
+  const build = () => `<section class="lx-sec lx-build" id="craft"><div class="lx-wrap">
+  <div class="lx-build-head" data-reveal>
+    <h2 class="lx-h2">${T("launch.craft-title", "How we built The Link.")}</h2>
+    <p class="lx-lede">${T("launch.craft-sub", "We started with the moment you reach out and asked what a bag should do there. It should sit softly on your shoulder and look right in every room.")}</p>
   </div>
-  <div class="lx-hero-bar"><p>${T("launch.count-k", "The shop opens April 18, 2027")}</p>${count("lx-count")}</div>
-</section>
+  ${detail(T("launch.d1k", "The rings"), T("launch.d1", "Two gold rings join the handle to the bag."), T("launch.d1t", "The handle folds over and passes through two gold rings. They are the link, and they give the bag its name."), "lk-rings", T("launch.alt-rings", "Two gold rings joining the handle to the deep navy bag"), "50% 35%")}
+  ${detail(T("launch.d2k", "The handle"), T("launch.d2", "Carry it in your hand or on your shoulder."), T("launch.d2t", "The handle folds over into the gold rings, so the bag sits softly both ways."), "lk-handle", T("launch.alt-handle", "A hand holding the folded handle of The Link"), "50% 30%")}
+  ${detail(T("launch.d3k", "The finish"), T("launch.d3", "Deep navy, with curved seams."), T("launch.d3t", "A pebbled finish, curved seams and fine contrast stitching. Our Z sits at the centre in sculpted gold."), "lk-side", T("launch.alt-side", "The Link from the side, showing its soft curve"), "50% 50%")}
+</div></section>`;
 
-<section class="lx-story" id="why"><div class="lx-wrap lx-story-in">
-  <div class="lx-story-head"><p class="lx-kicker dark" data-reveal>${T("launch.why-k", "Why we made it")}</p>
-  <h2 class="lx-h2" data-reveal>${T("launch.why-title", "It all starts with a message.")}</h2></div>
-  <div class="lx-story-body" data-reveal>
-    <p>${T("launch.why-1", "Before the plan, there was a text. Before the friendship, there was an introduction.")}</p>
-    <p>${T("launch.why-2", "Every one of those starts with somebody reaching out. We made The Link to go with that person.")}</p>
-    <p>${T("launch.why-3", "It goes to the meeting, the dinner, the wedding and the plan you finally made.")}</p>
+  const MOMENTS = [
+    ["lk-man", "50% 6%", "62% 6%", T("launch.m1", "“Come, there’s someone you should meet.”"), T("launch.alt-man", "A man in a brown jacket with The Link on his shoulder")],
+    ["lk-seated", "50% 32%", "28% 55%", T("launch.m2", "The group chat becomes a Saturday."), T("launch.alt-seated", "A woman at a cafe table with The Link on the chair beside her"), 1],
+    ["lk-shoulder", "50% 28%", "55% 75%", T("launch.m3", "“Home safe?”"), T("launch.alt-shoulder", "A woman looking back over her shoulder, holding The Link by its handle"), 1],
+    ["lk-street", "50% 30%", "50% 30%", T("launch.m4", "“This is you.”"), T("launch.alt-street", "A man in a brown jacket carrying The Link on the street")],
+    ["lk-hero", "50% 60%", "50% 60%", T("launch.m5", "“Come through.” A seat is saved for you."), ALT_MAIN, 1]
+  ];
+  const moments = `<section class="hscroll" data-hscroll aria-label="${esc(TR("launch.moments-label", "Link moments"))}">
+  <div class="hs-pin">
+    <div class="wrap hs-head"><h2>${T("launch.moments-title", "Link moments")}</h2><p>${T("launch.moments-sub", "Where The Link goes.")}</p></div>
+    <div class="hs-track">
+      ${MOMENTS.map((m) => `<figure class="hs-card${m[5] ? " up r" : ""}">${pos(eager(img(m[0], m[4])), m[1], m[2])}<figcaption>${m[3]}</figcaption></figure>`).join("\n      ")}
+      <a class="hs-end" href="/waitlist/"><span>${T("launch.moments-end", "Join the waitlist")}</span></a>
+    </div>
+    <div class="hs-bar" aria-hidden="true"><i></i></div>
   </div>
-</div></section>
+</section>`;
 
-<section class="lx-product" id="the-link"><div class="lx-wrap lx-product-in">
-  ${viewer(true)}
-  <div class="lx-product-copy">
-    <p class="lx-kicker dark">${T("launch.name-k", "The name")}</p>
-    <h2 class="lx-h2">${T("launch.pack-title", "“Pass me my Link.”")}</h2>
-    <p class="lx-lede">${T("launch.pack-text", "Phone, keys, gloss and the invite go in. Off to the meeting, then dinner. Back home with a new number and a story.")}</p>
-    ${specs}
-    <div class="lx-actions"><a class="lx-btn" href="/waitlist/">${T("launch.join", "Join the waitlist")}</a><a class="lx-link" href="/bag/">${T("launch.details", "All the details")}</a></div>
-  </div>
-</div></section>
-
-
-<section class="lx-craft" id="craft"><div class="lx-wrap">
-  <div class="lx-scenes-head"><h2 class="lx-h2">${T("launch.craft-title", "The two gold rings are the link.")}</h2><p class="lx-lede">${T("launch.craft-sub", "The handle folds over into two gold rings. That is where the name comes from.")}</p></div>
-  <div class="lx-craft-grid">
-    <figure class="c1">${img("zi-hobo-3", T("launch.alt-rings", "Gold links joining the strap to the bag"))}<figcaption><b>${T("launch.d1", "Two gold rings")}</b><span>${T("launch.d1t", "Where the handle meets the bag.")}</span></figcaption></figure>
-    <figure class="c2">${img("zi-hobo-2", T("launch.alt-clasp", "The gold Z on the deep navy bag"))}<figcaption><b>${T("launch.d2", "Our Z")}</b><span>${T("launch.d2t", "Sculpted in gold, at the centre.")}</span></figcaption></figure>
-    <figure class="c3">${img("zi-hobo-4", T("launch.alt-grain", "The pebbled finish of the deep navy bag"))}<figcaption><b>${T("launch.d3", "Pebbled finish")}</b><span>${T("launch.d3t", "Soft, rounded and deep navy.")}</span></figcaption></figure>
-  </div>
-</div></section>
-
-<section class="lx-tale"><div class="lx-wrap">
-  <p class="lx-kicker dark" data-reveal>${T("launch.man-k", "Every good moment has a link")}</p>
-  <div class="lx-tale-grid">
-    <p class="t1" data-reveal>${T("launch.tale1", "It starts with a message. Someone says, “Come, there’s someone you should meet.” A few months later, those two are building something together.")}</p>
-    <figure class="f1" data-reveal>${img("link-01-face", T("launch.alt-face", "A woman at a cafe table, resting her chin on her hand"))}</figure>
-    <p class="t2" data-reveal>${T("launch.tale2", "Maybe you link loudly, with a group chat and a dress code. Maybe you link softly, with a “Home safe?” Either way, you remember the birthday, save the seat and send the address with “Come through.”")}</p>
-    <figure class="f2" data-reveal>${img("link-01-hand", T("launch.alt-hand", "Gold bracelets on a woman's wrist"))}</figure>
-    <p class="t3" data-reveal>${T("launch.tale3", "You send your friend the job post with “This is you.” You go to the wedding for the couple and leave knowing the cousins, the DJ and who made that outfit.")}</p>
-    <p class="t4" data-reveal>${T("launch.man6", "That someone is you.")}</p>
-    <p class="t5" data-reveal>${T("launch.man-after", "One link becomes a friendship. One friendship becomes your people.")}</p>
-  </div>
-</div></section>
-
-<section class="lx-moment">
-  <p class="lx-moment-line" data-reveal>${T("launch.statement", "Good things happen when we link.")}</p>
-</section>
-
-
-
-
-
-<section class="lx-steps" id="how"><div class="lx-wrap lx-steps-in">
-  <div class="lx-steps-head"><h2 class="lx-h2">${T("launch.steps-title", "Waitlist members shop first.")}</h2><p class="lx-lede">${T("launch.steps-sub", "The shop opens April 18, 2027.")}</p><div class="lx-actions"><a class="lx-btn" href="/waitlist/">${T("launch.join", "Join the waitlist")}</a></div></div>
-  <ol class="lx-steplist">
-    <li><b>1</b><span>${T("launch.step1", "Join the waitlist with your email.")}</span></li>
-    <li><b>2</b><span>${T("launch.step2", "We email you when The Link goes on sale.")}</span></li>
-    <li><b>3</b><span>${T("launch.step3", "Shop before everyone else.")}</span></li>
-  </ol>
-</div></section>
-
-${chain}
-
-<section class="lx-close" id="waitlist"><div class="lx-wrap lx-close-in">
-  <div class="lx-close-copy">
+  const closeBlock = (id, share) => `<section class="lx-sec lx-close" id="waitlist"><div class="lx-wrap lx-close-in">
+  <div class="lx-close-copy" data-reveal>
     <h2 class="lx-h2">${T("launch.wl-title", "Grab your Link.")}</h2>
     <p class="lx-lede">${T("launch.wl-text", "Join the waitlist and we will email you when The Link goes on sale. Waitlist members shop first.")}</p>
   </div>
-  <div class="lx-form">${waitlistForm("lx")}<p class="lx-share"><span>${T("launch.share-t", "Someone came to mind?")}</span> <button type="button" class="lx-link" data-share>${T("launch.share-b", "Send them this link")}</button></p></div>
+  <div class="lx-form" data-reveal>${waitlistForm(id)}${share ? `<p class="lx-share"><span>${T("launch.share-t", "Someone came to mind?")}</span> <button type="button" data-share>${T("launch.share-b", "Send them this link")}</button></p>` : ""}</div>
+</div></section>`;
+
+  const home = `<main class="lx">
+<section class="lx-hero" aria-labelledby="lx-title"><div class="lx-wrap lx-hero-in">
+  <div class="lx-hero-copy">
+    <p class="lx-k">${T("launch.tag", "New from Zibura")}</p>
+    <h1 id="lx-title" class="lx-h1"><span>${T("launch.hero-a", "You’re")}</span><span>${T("launch.hero-b", "The Link.")}</span></h1>
+    <p class="lx-lede">${T("launch.hero-lede", "Our first bag, made for every link up. Deep navy, two gold links and our Z.")}</p>
+    <div class="lx-actions"><a class="btn" href="/waitlist/">${T("launch.join", "Join the waitlist")}</a><a class="btn line" href="#the-link">${T("launch.see-bag", "See The Link")}</a></div>
+    <div class="lx-open"><p>${T("launch.count-k", "The shop opens April 18, 2027")}</p>${count("lx-count")}</div>
+  </div>
+  <figure class="lx-hero-fig" data-drift>${slot("lk-cover", T("launch.alt-cover", "A woman at a cafe table with The Link beside her, resting her chin on her hand")).replace(' loading="lazy"', ' fetchpriority="high"')}</figure>
 </div></section>
+
+${ticker}
+
+<section class="section statement collage-sec" id="why">
+  <div class="wrap collage-wrap">
+    <div class="collage" aria-hidden="true">
+      <figure class="cl a" data-parallax="0.22">${photo("lk-t3", "")}</figure>
+      <figure class="cl b" data-parallax="-0.18">${photo("lk-t5", "")}</figure>
+      <figure class="cl c" data-parallax="0.32">${photo("lk-t2", "")}</figure>
+    </div>
+    <p class="lx-k">${T("launch.why-k", "Why we made it")}</p>
+    <p class="scrollwords" data-scrollwords>${T("launch.why-text", "Good things start when somebody reaches out. A message goes out and a plan begins. We made The Link to go with that person.")}</p>
+  </div>
+</section>
+
+<section class="lx-product" id="the-link"><div class="lx-wrap lx-product-in">
+  ${viewer()}
+  <div class="lx-product-copy" data-reveal>
+    <p class="lx-k">${T("launch.name-k", "The name")}</p>
+    <h2 class="lx-h2">${T("launch.pack-title", "“Pass me my Link.”")}</h2>
+    <p class="lx-lede">${T("launch.pack-text", "Phone, keys, gloss and the invite go in. Off to the meeting, then dinner. Back home with a new number and a story.")}</p>
+    ${specs}
+    <div class="lx-actions"><a class="btn" href="/waitlist/">${T("launch.join", "Join the waitlist")}</a><a class="btn line" href="/bag/">${T("launch.details", "All the details")}</a></div>
+  </div>
+</div></section>
+
+${build()}
+
+${moments}
+
+<section class="lx-sec lx-youwrap"><div class="lx-wrap">
+  <p class="lx-k" data-reveal>${T("launch.man-k", "What it means")}</p>
+  <div class="lx-you">
+    <p class="p1" data-reveal>${T("launch.tale1", "Maybe you link loudly, with a group chat and a dress code. Maybe you link softly, with a “Home safe?”")}</p>
+    <figure class="f1" data-parallax="0.10"><div class="lx-fig">${photo("lk-t7", T("launch.alt-man", "A man in a brown jacket with The Link on his shoulder"))}</div></figure>
+    <figure class="f2" data-parallax="-0.08"><div class="lx-fig">${photo("lk-t8", T("launch.alt-gaze", "A woman at a cafe table with The Link beside her"))}</div></figure>
+    <p class="p2" data-reveal>${T("launch.tale2", "Either way, you remember the birthday, save the seat and send the address with “Come through.”")}</p>
+    <p class="p3" data-reveal>${T("launch.tale3", "You send your friend the job post with “This is you.” You go to the wedding for the couple and leave knowing the cousins, the DJ and who made that outfit.")}</p>
+    <figure class="f3" data-parallax="0.12"><div class="lx-fig tall">${photo("lk-walk", T("launch.alt-walk", "A woman walking down the street with The Link in her hand"))}</div></figure>
+    <div class="final" data-reveal><p class="lx-h1">${T("launch.man6", "That someone is you.")}</p><p class="after">${T("launch.man-after", "One link becomes a friendship. One friendship becomes your people.")}</p></div>
+  </div>
+</div></section>
+
+<section class="navy-band lx-moment"><div class="lx-wrap lx-moment-in" data-reveal>
+  <p class="lx-h1">${T("launch.statement", "Good things happen when we link.")}</p>
+  <p>${T("launch.moment-sub", "Waitlist members shop The Link first.")}</p>
+  <a class="btn light" href="/waitlist/">${T("launch.join", "Join the waitlist")}</a>
+</div></section>
+
+<section class="lx-sec lx-steps" id="how"><div class="lx-wrap lx-steps-in">
+  <div class="lx-steps-head" data-reveal><h2 class="lx-h2">${T("launch.steps-title", "Waitlist members shop first.")}</h2><p class="lx-lede">${T("launch.steps-sub", "The shop opens April 18, 2027.")}</p></div>
+  <ol class="lx-steplist" data-reveal>
+    <li><span>${T("launch.step1", "Join the waitlist with your email.")}</span></li>
+    <li><span>${T("launch.step2", "We email you when The Link goes on sale.")}</span></li>
+    <li><span>${T("launch.step3", "Shop before everyone else.")}</span></li>
+  </ol>
+</div></section>
+
+${closeBlock("lx", true)}
 </main>
 <script src="/assets/lx.js?v=${BUILD_V}" defer></script>`;
   write("index.html", layout({
@@ -201,18 +220,18 @@ ${chain}
   // ---------- The bag page ----------
   const price = ctx.priceText;
   const action = sale
-    ? `<a class="lx-btn" href="/product/${esc(bag.slug)}/">${T("launch.buy", "Grab your Link")}</a>`
-    : `<a class="lx-btn" href="#waitlist">${T("launch.join", "Join the waitlist")}</a>`;
+    ? `<a class="btn" href="/product/${esc(bag.slug)}/">${T("launch.buy", "Grab your Link")}</a>`
+    : `<a class="btn" href="#waitlist">${T("launch.join", "Join the waitlist")}</a>`;
   const bagPage = `<main class="lx lx-bagpage">
 <div class="lx-wrap">${ctx.crumbs([["Home", "/"], [esc(NAME)]])}</div>
 <section class="lx-wrap lx-bag-grid">
-  ${viewer(true)}
+  ${viewer()}
   <div class="lx-info">
-    <p class="lx-kicker dark">${sale ? T("launch.status-sale", "On sale now") : T("launch.status-cs", "Coming soon")}</p>
+    <p class="lx-k">${sale ? T("launch.status-sale", "On sale now") : T("launch.status-cs", "Coming soon")}</p>
     <h1 class="lx-h1 sm">${esc(NAME)}</h1>
     ${price ? `<p class="lx-price">${price}</p>` : ""}
     <p class="lx-lede">${T("bag.lede", "The Link is a deep navy shoulder bag with a soft curve, gold links and our Z at the centre.")}</p>
-    ${sale ? "" : `<div class="lx-buybox"><p class="lx-buy-price"><span>${T("launch.price-l", "Price")}</span> ${T("launch.price-cs", "Coming soon")}</p><p class="lx-buy-date">${T("launch.count-k", "The shop opens April 18, 2027")}</p><button type="button" class="lx-btn off" disabled>${T("launch.cs-btn", "Coming soon")}</button></div>`}
+    ${sale ? "" : `<div class="lx-buybox"><p class="lx-buy-price"><span>${T("launch.price-l", "Price")}</span>${T("launch.price-cs", "Coming soon")}</p><p class="lx-buy-date">${T("launch.count-k", "The shop opens April 18, 2027")}</p><button type="button" class="btn" disabled>${T("launch.cs-btn", "Coming soon")}</button></div>`}
     <div class="lx-actions">${action}</div>
     ${specs}
     <div class="lx-faq">
@@ -222,18 +241,8 @@ ${chain}
     </div>
   </div>
 </section>
-<section class="lx-craft" id="craft"><div class="lx-wrap">
-  <div class="lx-scenes-head"><h2 class="lx-h2">${T("launch.craft-title", "The two gold rings are the link.")}</h2><p class="lx-lede">${T("launch.craft-sub", "The handle folds over into two gold rings. That is where the name comes from.")}</p></div>
-  <div class="lx-craft-grid">
-    <figure class="c1">${img("zi-hobo-3", T("launch.alt-rings", "Gold links joining the strap to the bag"))}<figcaption><b>${T("launch.d1", "Two gold rings")}</b><span>${T("launch.d1t", "Where the handle meets the bag.")}</span></figcaption></figure>
-    <figure class="c2">${img("zi-hobo-2", T("launch.alt-clasp", "The gold Z on the deep navy bag"))}<figcaption><b>${T("launch.d2", "Our Z")}</b><span>${T("launch.d2t", "Sculpted in gold, at the centre.")}</span></figcaption></figure>
-    <figure class="c3">${img("zi-hobo-4", T("launch.alt-grain", "The pebbled finish of the deep navy bag"))}<figcaption><b>${T("launch.d3", "Pebbled finish")}</b><span>${T("launch.d3t", "Soft, rounded and deep navy.")}</span></figcaption></figure>
-  </div>
-</div></section>
-${sale ? "" : `<section class="lx-close" id="waitlist"><div class="lx-wrap lx-close-in">
-  <div class="lx-close-copy"><h2 class="lx-h2">${T("launch.wl-title", "Grab your Link.")}</h2><p class="lx-lede">${T("launch.wl-text", "Join the waitlist and we will email you when The Link goes on sale. Waitlist members shop first.")}</p></div>
-  <div class="lx-form">${waitlistForm("lb")}</div>
-</div></section>`}
+${build()}
+${sale ? "" : closeBlock("lb", false)}
 </main>
 <script src="/assets/lx.js?v=${BUILD_V}" defer></script>`;
   write("bag/index.html", layout({
@@ -301,46 +310,4 @@ function chrome(ctx) {
   return { notice, nav, cta, drawer, footer };
 }
 
-function waitlistBody(ctx) {
-  const { T, TR, esc, slot, img, count, ICON_IG, ICON_TT, LINKS, arrivalCard, crumbs, BUILD_V, ALT_MAIN } = ctx;
-  return `<div class="mu lw">
-<main class="lw-split">
-  <figure class="lw-fig">${slot("link-01", T("launch.alt-walk", "A woman at a cafe table with The Link on her shoulder")).replace(' loading="lazy"', ' fetchpriority="high"')}
-    <a class="lw-logo" href="/" aria-label="Zibura home"><img src="/assets/logo-wordmark-sky.png" alt="Zibura" width="636" height="120"></a>
-  </figure>
-  <div class="lw-panel">
-    <nav class="lw-soc" aria-label="Social">
-      <a href="${LINKS.instagram || "https://www.instagram.com/thezibura/"}" target="_blank" rel="noopener" aria-label="Zibura on Instagram">${ICON_IG}</a>
-      <a href="${LINKS.tiktok || "https://www.tiktok.com/@thezibura"}" target="_blank" rel="noopener" aria-label="Zibura on TikTok">${ICON_TT}</a>
-    </nav>
-    <div class="lw-body">
-      <div class="lw-crumbs">${crumbs([["Home", "/"], [T("launch.wl-crumb", "Waitlist")]])}</div>
-      <p class="lx-kicker">${T("launch.tag", "New from Zibura")}</p>
-      <h1 class="lw-h1">${T("launch.wl-title", "Grab your Link.")}</h1>
-      <p class="lw-lede">${T("waitlist.launch-tagline", "Join the waitlist. Waitlist members shop The Link first.")}</p>
-      <form class="lw-mail" novalidate data-mu-mail>
-        <label class="sr" for="mu-email">${T("forms.email", "Email")}</label>
-        <input id="mu-email" type="email" name="email" autocomplete="email" placeholder="${esc(TR("waitlist.placeholder", "your@email.com"))}" required>
-        <button type="submit" class="lx-btn gold">${T("join.button", "Join the waitlist")}</button>
-        <p class="mu-err" role="status"></p>
-      </form>
-      <div class="lw-open"><p>${T("launch.count-k", "The shop opens April 18, 2027")}</p>${count("lx-count")}</div>
-    </div>
-    <p class="lw-foot"><a href="/bag/">${T("launch.see-bag", "See The Link")}</a> <a href="/">${T("join.enter", "Enter Zibura")}</a></p>
-  </div>
-</main>
-<div data-mu-zoom hidden></div>
-<dialog class="mu-dialog" id="mu-dialog" aria-label="${esc(TR("waitlist.dialog-label", "Join the waitlist"))}">
-  <button class="mu-x" type="button" aria-label="Close" data-mu-close>&times;</button>
-  <div class="mu-form" data-mu-form>${arrivalCard("w")}</div>
-  <div class="mu-done" data-mu-done hidden tabindex="-1">
-    <img src="/assets/zi-card-seal.png" alt="" width="304" height="300">
-    <h2><span data-mu-name>${T("join.done-title", "You are on the list.")}</span></h2>
-    <p>${T("join.done-text", "A confirmation is on its way to your inbox.")}</p>
-  </div>
-</dialog>
-</div>
-<script src="/assets/waitlist.js?v=${BUILD_V}" defer></script>`;
-}
-
-module.exports = { HIDDEN, SWAPS, SHOTS, ph, install, chrome, waitlistBody };
+module.exports = { HIDDEN, SWAPS, SHOTS, ph, install, chrome };

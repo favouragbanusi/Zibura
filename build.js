@@ -1007,12 +1007,12 @@ write(
 // Waitlist (stands alone, no site header or footer, for Instagram and other links)
 const WL_TILES = ["collection-1-1", "collection-1-2", "collection-1-3", "collection-1-4", "collection-1-5", "collection-1-6", "explore-5", "explore-2"];
 const WL_ALTS = ["Zi Republic frame 1", "Zi Republic frame 2", "Zi Republic frame 3", "Zi Republic frame 4", "Zi Republic frame 5", "Zi Republic frame 6", "Zi Republic frame 7", "Zi Republic frame 8"];
-const wlSky = LAUNCH ? findImage("link-01") : (findImage("waitlist-sky") || findImage("hero-3") || findImage("hero"));
+const wlSky = LAUNCH ? findImage("lk-shoulder") : (findImage("waitlist-sky") || findImage("hero-3") || findImage("hero"));
 if (wlSky) write(`assets/waitlist-sky.${wlSky.ext}`, fs.readFileSync(wlSky.file));
 const ICON_IG = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg>`;
 const ICON_TT = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.2a3.7 3.7 0 11-3.7-3.7"/><path d="M14 3c.4 2.6 2 4.2 5 4.4"/></svg>`;
 function waitlistPage() {
-  const tilesList = LAUNCH ? ["link-01-face", "zi-hobo-2", "link-01-hand", "zi-hobo-3", "link-01-bag", "zi-hobo-1", "zi-hobo-4", "link-01-knit"] : WL_TILES;
+  const tilesList = LAUNCH ? ["lk-t1", "lk-t3", "lk-t2", "lk-t4", "lk-t7", "lk-t6", "lk-t8", "lk-t5"] : WL_TILES;
   const tiles = tilesList.map((n, i) => {
     const hit = findImage(n);
     if (hit) write(`assets/media/${n}.${hit.ext}`, fs.readFileSync(hit.file));
