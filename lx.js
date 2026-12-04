@@ -49,3 +49,16 @@
   }, { threshold: 0.6 });
   chains.forEach(function (c) { io.observe(c); });
 })();
+
+(function () {
+  Array.prototype.slice.call(document.querySelectorAll("[data-share]")).forEach(function (b) {
+    var label = b.textContent;
+    b.addEventListener("click", function () {
+      var url = location.origin + "/";
+      if (navigator.share) { navigator.share({ title: "Zibura | You're The Link", url: url }).catch(function () {}); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { b.textContent = "Link copied"; setTimeout(function () { b.textContent = label; }, 2200); }).catch(function () {});
+      }
+    });
+  });
+})();
