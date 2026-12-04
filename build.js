@@ -1796,7 +1796,15 @@ write("colors.json", JSON.stringify(COLORS));
 let LAUNCH_REDIRECTS = [];
 if (LAUNCH) {
   const L = require("./launch.js");
-  L.install({ T, TR, esc, write, layout, photo, waitlistForm, subscribeForm, flipCard, dist, find, BUILD_V, sale: LAUNCH_SALE, bag: products[0], priceText: "" });
+  const LCTX = { T, TR, esc, write, layout, photo, waitlistForm, subscribeForm, flipCard, crumbs, dist, find, BUILD_V, sale: LAUNCH_SALE, bag: products[0], priceText: "" };
+  L.install(LCTX);
+  const LAUNCH_WL = L.waitlistBody({ T, TR, esc, ICON_IG, ICON_TT, LINKS, arrivalCard, crumbs, BUILD_V, ...LCTX.launchWaitlist });
+  write("waitlist/index.html", bare({
+    title: TR("waitlist.launch-meta-title", "Join the Zibura waitlist | The Link"),
+    description: TR("waitlist.launch-meta-description", "Join the Zibura waitlist to shop The Link first. The shop opens April 18, 2027."),
+    page: "waitlist",
+    body: LAUNCH_WL
+  }));
   // Built in wording that mentioned the capsule collection now names the bag.
   (function swap(dir) {
     for (const n of fs.readdirSync(dir, { withFileTypes: true })) {
