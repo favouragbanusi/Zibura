@@ -1374,4 +1374,28 @@ html:not(.js) .bx3 .rise b { opacity: 1; transform: translateY(-62px); }
 .tz .tz-cl { transition: opacity .35s ease; }
 .tz[data-layer="2"] .tz-cl, .tz[data-layer="3"] .tz-cl { opacity: .25; }
 .zq-card.alt .zq-d { color: rgba(255, 255, 255, .8); }
-.lx-memo-form .btn { min-height: 52px; align-self: start; }
+.lx-memo-form .btn { min-height: 52px; margin-top: 0; align-self: stretch; }
+
+/* Film sound button */
+.vid-frame { position: relative; }
+.vid-snd { position: absolute; right: clamp(12px, 2vw, 20px); bottom: clamp(12px, 2vw, 20px); z-index: 3; width: 46px; height: 46px; display: grid; place-items: center; padding: 0; border: 1px solid rgba(255, 255, 255, .55); border-radius: 50%; background: rgba(17, 28, 68, .72); color: #fff; cursor: pointer; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: transform .2s ease, background .2s ease; }
+.vid-snd:hover { transform: scale(1.06); background: rgba(17, 28, 68, .9); }
+.vid-snd:focus-visible { outline: 2px solid #f0b04a; outline-offset: 3px; }
+.vid-snd .s-on { display: none; } .vid-snd[aria-pressed="true"] .s-on { display: block; } .vid-snd[aria-pressed="true"] .s-off { display: none; }
+
+/* Inline field and button rows line up: the button never carries the stacked-form top margin */
+.lx .subscribe-form .btn, .lx .waitlist-form .btn { margin-top: 0; }
+
+/* Waitlist: a stretch of white before the photos arrive */
+.mu-blend { height: clamp(240px, 62svh, 560px); background: #fff; }
+@media (max-width: 800px) { .mu-blend { height: clamp(200px, 48svh, 420px); } }
+
+/* Postcard backs carry a full little story, so the message sits a size smaller */
+.pc-b .pc-msg { font-size: clamp(12.5px, 1.18vw, 16.5px); line-height: 1.3; width: 54%; letter-spacing: -.01em; text-wrap: pretty; }
+@media (max-width: 800px) { .pc-b .pc-msg { font-size: clamp(14px, 3.7vw, 17px); } }
+
+/* Notification text wraps on small screens so the full message shows */
+@media (max-width: 640px) { .zb-ban em { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; font-size: 13px; } .zb-ban.b2 { top: 28%; } .zb-msg.m1 { top: 56%; } .zb-msg.m2 { top: 70%; } }
+/* Zi Memo heading and line breathe */
+.lx-memo h2 { margin-bottom: clamp(10px, 1.4vw, 18px); }
+.lx-memo .lx-body, .lx-memo p { margin-top: 0; }

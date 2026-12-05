@@ -575,10 +575,18 @@
   $all("[data-video]").forEach(function (w) {
     var v = w.querySelector("video"); if (!v) return;
     v.muted = true; v.loop = true; v.playsInline = true;
+    var sb = w.querySelector("[data-snd]");
+    if (sb) sb.addEventListener("click", function (e) {
+      e.stopPropagation();
+      v.muted = !v.muted; if (!v.muted) { v.volume = 1; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      sb.setAttribute("aria-pressed", v.muted ? "false" : "true");
+      sb.setAttribute("aria-label", v.muted ? "Turn sound on" : "Turn sound off");
+      w.classList.toggle("snd-on", !v.muted);
+    });
     if (reduce) { v.removeAttribute("autoplay"); v.pause(); return; }
     function go() { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) go(); else v.pause(); }); }, { threshold: 0.25 }).observe(w);
+      new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) go(); else { v.pause(); if (!v.muted) { v.muted = true; w.classList.remove("snd-on"); if (sb) { sb.setAttribute("aria-pressed", "false"); sb.setAttribute("aria-label", "Turn sound on"); } } } }); }, { threshold: 0.25 }).observe(w);
     } else go();
   });
 

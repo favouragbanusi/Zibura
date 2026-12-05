@@ -205,12 +205,12 @@ function install(ctx) {
   };
   const flag = (k, cls) => `<svg class="${cls || "fg"}" viewBox="0 0 60 40" aria-hidden="true">${FLAGS[k]}</svg>`;
   const SAMPLES = [
-    ["Lagos", "ng", "Greetings from", "Came for dinner. Left with weekend plans."],
-    ["London", "gb", "Hello from", "Asked for directions. Got a café recommendation too."],
-    ["Doha", "qa", "Linked in", "New city. First saved number."],
-    ["Toronto", "ca", "Weekend in", "Same Link, new skyline. Met up with the whole group chat."],
-    ["Accra", "gh", "Sunshine from", "Every market stall had a story. The Link got compliments all week."],
-    ["Paris", "fr", "Bonjour from", "Wandered for hours. The Link carried everything."]
+    ["Lagos", "ng", "Greetings from", "Left home at 8. Had a 9 AM appointment. It’s 11. At least traffic introduced us to someone new."],
+    ["London", "gb", "Hello from", "Said “You alright?” Got a full life update. Apparently, we are now friends."],
+    ["Doha", "qa", "Greetings from", "Made plans to explore the city. The AC in the hotel lobby had other plans. Met someone who agreed."],
+    ["Toronto", "ca", "Hello from", "It was minus 15. Someone asked if we wanted to go for a walk. We asked if they were okay. Friends now."],
+    ["Accra", "gh", "Greetings from", "Said Nigerian jollof was better. They disagreed. We ordered both. Nobody changed their mind. Dinner was excellent."],
+    ["Paris", "fr", "Postcard from", "Asked someone to take one picture. Got a full photoshoot, three outfit suggestions and a dinner invitation."]
   ];
   const postcards = (all) => `<div class="lx-cards" data-cards data-draw>${SAMPLES.slice(0, all ? 6 : 3).map((c, i) => {
     const id = "pcs" + i;
@@ -223,12 +223,12 @@ function install(ctx) {
       <circle cx="32" cy="168" r="3.6" fill="#14214d"/><circle cx="236" cy="150" r="5.5" fill="#f0b04a" stroke="#14214d" stroke-width="2"/>
       <text x="32" y="184" class="pc-sm">Calgary</text>
       <text x="236" y="170" class="pc-sm" text-anchor="middle">${c[0]}</text>
-      <text x="30" y="40" class="pc-kick">${T("launch.pc-k" + (i + 1), c[2])}</text>
+      <text x="30" y="40" class="pc-kick">${T("launch.pck" + (i + 1), c[2])}</text>
       <text x="28" y="86" class="pc-city">${T("launch.pc-front" + (i + 1), c[0])}</text>
       <g transform="translate(222 22)"><rect width="56" height="70" fill="#fff" stroke="#eef3fb" stroke-width="5" stroke-dasharray="0 6" stroke-linecap="round"/><rect x="5" y="5" width="46" height="60" fill="#fff"/><svg x="8" y="9" width="40" height="27" viewBox="0 0 60 40">${FLAGS[c[1]]}</svg><rect x="8" y="9" width="40" height="27" fill="none" stroke="#14214d" stroke-opacity=".25"/><text x="28" y="50" class="pc-st" text-anchor="middle">1 Link</text><text x="28" y="59" class="pc-st2" text-anchor="middle">Zibura</text></g>
       <g class="pc-mark" transform="translate(214 84) rotate(-12)" fill="none" stroke="#14214d" stroke-opacity=".5" stroke-width="1.3"><circle r="17"/><circle r="14" stroke-opacity=".5"/><text y="3.5" class="pc-pm" text-anchor="middle" fill="#14214d" stroke="none">Linked</text></g>
     </svg>`;
-    return `<button type="button" class="pc" aria-pressed="false" aria-label="${esc(T("launch.pc-front" + (i + 1), c[0]))}. ${esc(TR("launch.pc-flip", "Tap to flip the postcard"))}"><span class="pc-in"><span class="pc-f">${front}</span><span class="pc-b"><span class="pc-stamp" aria-hidden="true">${flag(c[1])}</span><span class="pc-msg">${T("launch.pc-back" + (i + 1), c[3])}</span><span class="pc-lines" aria-hidden="true"><i></i><i></i><i></i></span></span></span></button>`;
+    return `<button type="button" class="pc" aria-pressed="false" aria-label="${esc(T("launch.pc-front" + (i + 1), c[0]))}. ${esc(TR("launch.pc-flip", "Tap to flip the postcard"))}"><span class="pc-in"><span class="pc-f">${front}</span><span class="pc-b"><span class="pc-stamp" aria-hidden="true">${flag(c[1])}</span><span class="pc-msg">${T("launch.pcw" + (i + 1), c[3])}</span><span class="pc-lines" aria-hidden="true"><i></i><i></i><i></i></span></span></span></button>`;
   }).join("")}</div>`;
   const flagRibbon = () => `<div class="lx-flags" aria-hidden="true"><div class="lx-flags-in">${[0, 1].map(() => SAMPLES.map(c => `<span>${flag(c[1])}<b>${c[0]}</b></span>`).join("")).join("")}</div></div>`;
 
@@ -330,7 +330,6 @@ function install(ctx) {
       <svg class="dk-badge" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="dkc" d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1-156 0"/></defs><g class="dk-spin"><text><textPath href="#dkc" startOffset="0">${esc(TR("hp.badge", "Don’t blink. Get the Link. Don’t blink. Get the Link. "))}</textPath></text></g><circle cx="100" cy="100" r="46" class="dk-bc"/><circle cx="100" cy="100" r="7" class="dk-bd"/></svg>
     </div>
     <div class="dk-foot">
-      <p class="st-lede">${T("hp.hero-l", "A good bag. A good friend. Someone who knows someone.")}</p>
       <p class="st-sub lx-it">${T("hp.hero-sub", "Don’t blink. Get the Link.")}</p>
       <div class="st-cta">${joinBtn("light")}<a class="btn ghost-light" href="/bag/">${T("launch.b-btn", "See The Link")}</a></div>
     </div>
@@ -398,7 +397,8 @@ ${moments}
   </div>
   <div class="vid" data-video>
     <div class="vid-frame" data-tilt="soft">
-      ${filmFile ? `<video muted loop playsinline autoplay preload="auto" ${posterFile ? `poster="/assets/media/${posterFile}"` : ""} aria-label="${esc(TR("launch.vid-label", "The Link film"))}"><source src="/assets/media/${filmFile}" type="video/mp4"></video>` : ""}
+      ${filmFile ? `<video muted loop playsinline autoplay preload="auto" ${posterFile ? `poster="/assets/media/${posterFile}"` : ""} aria-label="${esc(TR("launch.vid-label", "The Link film"))}"><source src="/assets/media/${filmFile}" type="video/mp4"></video>
+      <button class="vid-snd" type="button" data-snd aria-pressed="false" aria-label="${esc(TR("launch.vid-snd", "Turn sound on"))}"><svg class="s-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg><svg class="s-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/></svg></button>` : ""}
     </div>
   </div>
 </div></section>
