@@ -132,32 +132,50 @@ function install(ctx) {
   const filmFile = fs.existsSync(path.join(__dirname, "link-film.mp4")) ? "link-film.mp4" : null;
   if (filmFile) write("assets/media/" + filmFile, fs.readFileSync(path.join(__dirname, filmFile)));
 
-  const teaser = `<section class="lx-phase" data-phase-show="teaser" aria-labelledby="tz-title">
-  <div class="tz" data-teaser>
-    <div class="tz-eye" aria-hidden="true">
-      <div class="tz-lens">
-        <div class="tz-layer l1"></div>
-        <div class="tz-layer l2">${img("lk-rings", "").replace("<img ", '<img style="--s:2.6;--x:14%;--y:50%" ')}</div>
-        <div class="tz-layer l3">${img("lk-front", "").replace("<img ", '<img style="--s:3.4;--x:50%;--y:53%" ')}</div>
-      </div>
-      <svg class="tz-lid" viewBox="0 0 400 160" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse class="tz-open" cx="200" cy="80" rx="198" ry="78"/><path class="tz-shut" d="M4 80 Q200 112 396 80"/><path class="tz-lash" d="M60 94 L52 108 M110 103 L106 120 M160 108 L158 126 M200 109 L200 128 M240 108 L242 126 M290 103 L294 120 M340 94 L348 108"/></svg>
+  const mediaSrc = (n) => ((img(n, "").match(/src="([^"]+)"/) || [])[1] || "");
+  const loader = `<div class="ld" data-loader aria-hidden="true">
+  <div class="tz">
+    <div class="tz-eye">
+      <svg class="tz-svg" viewBox="0 0 1000 500" focusable="false">
+        <defs>
+          <radialGradient id="tz-skin" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5b3725"/><stop offset=".5" stop-color="#3f2518" stop-opacity=".9"/><stop offset="1" stop-color="#111c44" stop-opacity="0"/></radialGradient>
+          <linearGradient id="tz-sclera" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9aea3"/><stop offset=".3" stop-color="#efe8df"/><stop offset=".75" stop-color="#f4eee6"/><stop offset="1" stop-color="#d9cdc1"/></linearGradient>
+          <linearGradient id="tz-edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a3b32" stop-opacity=".55"/><stop offset=".16" stop-color="#7a3b32" stop-opacity="0"/><stop offset=".86" stop-color="#2b1a14" stop-opacity="0"/><stop offset="1" stop-color="#2b1a14" stop-opacity=".45"/></linearGradient>
+          <linearGradient id="tz-shadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0d08" stop-opacity=".62"/><stop offset=".5" stop-color="#1a0d08" stop-opacity="0"/></linearGradient>
+          <radialGradient id="tz-iris" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3a1f10"/><stop offset=".45" stop-color="#6b3a1a"/><stop offset=".8" stop-color="#2c170b"/><stop offset="1" stop-color="#120a05"/></radialGradient>
+          <radialGradient id="tz-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff2c4"/><stop offset=".45" stop-color="#f0b04a"/><stop offset="1" stop-color="#8f5a14"/></radialGradient>
+          <clipPath id="tz-open"><path d="M120 262C300 342 700 342 880 238C700 342 300 342 120 262Z"/></clipPath>
+          <clipPath id="tz-cut"><circle cx="500" cy="216" r="112"/></clipPath>
+        </defs>
+        <ellipse cx="500" cy="262" rx="640" ry="360" fill="url(#tz-skin)"/>
+        <g clip-path="url(#tz-open)">
+          <rect x="0" y="0" width="1000" height="500" fill="url(#tz-sclera)"/>
+          <rect x="0" y="0" width="1000" height="500" fill="url(#tz-edge)"/>
+          <path d="M120 262C150 238 178 244 196 262C176 286 146 286 120 262Z" fill="#b8665a" opacity=".75"/>
+          <g class="tz-gaze">
+            <circle cx="500" cy="216" r="112" fill="url(#tz-iris)"/>
+            <g class="tz-stria"></g>
+            <circle class="tz-pupil" cx="500" cy="216" r="46" fill="#05070f"/>
+            <circle class="tz-glowc" cx="500" cy="216" r="112" fill="url(#tz-glow)"/>
+            <g clip-path="url(#tz-cut)"><image class="tz-img-rings" href="${mediaSrc("lk-rings")}" x="330" y="-300" width="1000" height="1000" preserveAspectRatio="xMidYMid slice"/></g>
+            <g clip-path="url(#tz-cut)"><image class="tz-img-z" href="${mediaSrc("lk-front")}" x="120" y="-380" width="760" height="760" preserveAspectRatio="xMidYMid slice"/></g>
+            <circle cx="500" cy="216" r="105" fill="none" stroke="#0a0503" stroke-width="16" opacity=".8"/>
+            <circle cx="462" cy="172" r="17" fill="#fff" opacity=".92"/>
+            <circle cx="548" cy="262" r="8" fill="#fff" opacity=".6"/>
+          </g>
+          <rect x="0" y="0" width="1000" height="500" fill="url(#tz-shadow)"/>
+        </g>
+        <path class="tz-crease" fill="none" stroke="#1d0f09" stroke-width="3" stroke-linecap="round"/>
+        <path class="tz-low" fill="none" stroke="#2a1710" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+        <g class="tz-lashes-low" fill="#0b0f22" opacity=".75"></g>
+        <path class="tz-top" fill="none" stroke="#0b0f22" stroke-width="9" stroke-linecap="round"/>
+        <g class="tz-lashes" fill="#0b0f22"></g>
+      </svg>
     </div>
-    <div class="tz-copy">
-      <span class="tz-ring" aria-hidden="true"></span>
-      <h1 id="tz-title" class="lx-h1">${T("launch.tz-h", "bLink.")}</h1>
-      <p class="tz-line">${T("launch.tz-line", "Something’s linking.")}</p>
-      <a class="btn light" href="/waitlist/">${T("launch.tz-btn", "Get the first look")}</a>
-    </div>
+    <p class="ld-word">${T("launch.tz-h", "bLink.")}</p>
     <button type="button" class="tz-sound" data-sound aria-pressed="false"><span>${T("launch.sound-off", "Sound off")}</span></button>
   </div>
-</section>`;
-
-  const love = `<section class="lx-phase" data-phase-show="love" aria-labelledby="lv-title">
-  <div class="lv">
-    <figure class="lv-fig" data-drift>${eager(img("lk-hero", T("launch.alt-hero", "The Link on a marble cafe table, with a woman in a striped sweater behind it")))}</figure>
-    <div class="lv-copy"><h1 id="lv-title" class="lx-h1">${T("launch.lv-h", "Love at first link.")}</h1>${joinBtn("light")}</div>
-  </div>
-</section>`;
+</div>`;
 
   const fl = (cls, name, par) => `<figure class="lx-fl ${cls}" data-parallax="${par}" aria-hidden="true"><div class="lx-fl-in">${photo(name, "")}</div></figure>`;
   const MOMENTS = [
@@ -287,8 +305,7 @@ ${moments}
 </div>`;
 
   const home = `<main class="lx">
-${teaser}
-${love}
+${loader}
 ${full}
 </main>
 <script src="/assets/lx.js?v=${BUILD_V}" defer></script>`;
