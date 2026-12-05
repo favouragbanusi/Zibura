@@ -1799,7 +1799,10 @@ for (const f of [
   "hero.jpg",
   "zi-card-seal.png",
   "zi-card-bg.png",
-  "zi-card-back.png"
+  "zi-card-back.png",
+  "email-hero.gif",
+  "email-slides.gif",
+  "email-chat.gif"
 ]) {
   write("assets/" + f, fs.readFileSync(find(f)));
 }
