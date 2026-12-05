@@ -294,7 +294,7 @@ function layout(args) {
     .replace(/<a class="btn nav-cta"[^>]*>[\s\S]*?<\/a>/, () => c.cta)
     .replace(/<div class="drawer-in">[\s\S]*?\n  <\/div>\n<\/div>/, () => c.drawer + "\n</div>")
     .replace(/<div class="f-hero">[\s\S]*?(?=\n    <div class="legal-row">)/, () => c.footer)
-    .replace(/(<link rel="stylesheet" href="\/assets\/styles\.css\?v=[^"]*">)/, (m) => m + `\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:wght@300&display=swap">\n<link rel="stylesheet" href="/assets/launch.css?v=${BUILD_V}">\n<script src="/assets/phase.js?v=${BUILD_V}"></script>`);
+    .replace(/(<link rel="stylesheet" href="\/assets\/styles\.css\?v=[^"]*">)/, (m) => m + `\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,300..500&family=Public+Sans:wght@300&display=swap">\n<link rel="stylesheet" href="/assets/launch.css?v=${BUILD_V}">\n<script src="/assets/phase.js?v=${BUILD_V}"></script>`);
 }
 function layoutFull({ title, description, page, body }) {
   return `<!doctype html>
@@ -1433,6 +1433,18 @@ write(
   }).replace("<head>", '<head>\n<meta name="robots" content="noindex,nofollow">')
 );
 
+const ZC = {
+  p1: T("zc.p1", "Expression is one of the most human things we do. There’s no single right way to express yourself, and I think there’s something quite special about having the freedom to do it."),
+  p2: T("zc.p2", "Fashion has been one of my favourite ways to express myself. It’s a language I learned very early to speak, and one I became quite fluent in. It gave me a way to explore my identity, communicate who I am and show up in ways that feel true to me."),
+  p3: T("zc.p3", "Of course, the way we express ourselves is often shaped by expectations. The unspoken ideas about what’s appropriate, what goes together, what’s too much and what is considered acceptable. Over time, these expectations can influence how freely we express ourselves and how much of ourselves we choose to show."),
+  p4: T("zc.p4", "I wanted to create a space where people could experience that freedom differently. A place where individuality wasn’t something to explain or justify, and where there was room for every version of you."),
+  p5: T("zc.p5", "That was the thinking behind Zibura. But somewhere along the way, I started thinking beyond the brand itself. What if the idea could be bigger? What if it could be a whole country? A country people could identify with, feel connected to and call their own."),
+  p6: T("zc.p6", "After all, most of us don’t get much say in the country we’re born into. I thought people should get a say in one they choose to belong to."),
+  p7: T("zc.p7", "So, naturally, as any person with absolutely no shortage of free will would, I decided to start one."),
+  p8: T("zc.p8", "And that’s how Zi Republic came to be."),
+  p9: T("zc.p9", "Zi Republic is the world that grew out of the ideas behind Zibura. A country built around expression, individuality and the freedom to define yourself on your own terms."),
+  p10: T("zc.p10", "I hope everyone who encounters Zibura finds a little piece of themselves in it. And perhaps, in time, finds a little home in Zi Republic too.")
+};
 // Founder's note
 write(
   "note/index.html",
@@ -1446,14 +1458,21 @@ write(
     <p class="who-role">${T("note.ziinchief", "Zi-in-Chief")}</p>
   </div>
   <div class="body">
-    <p class="lead-b scrollwords" data-scrollwords>${T("founder_lead", "Expression is the most human thing we do. There's no single right way to exist, and every side of you, every version, deserves space.")}</p>
+${LAUNCH ? `    <p class="lead-b scrollwords" data-scrollwords>${T("zc.p1", "Expression is one of the most human things we do. There’s no single right way to express yourself, and I think there’s something quite special about having the freedom to do it.")}</p>
+    <div class="letter">
+      ${["p2","p3","p4","p5","p6","p7","p8","p9","p10"].map((k) => {
+        let t = ZC[k];
+        return `<p data-reveal>${t}</p>`;
+      }).join("\n      ")}
+    </div>
+` : `    <p class="lead-b scrollwords" data-scrollwords>${T("founder_lead", "Expression is the most human thing we do. There's no single right way to exist, and every side of you, every version, deserves space.")}</p>
     <div class="letter">
       <p data-reveal>${T("founder_p1", "Fashion has always been a language to me, maybe the first one I ever really learned to speak on my own terms. It's how I've found the truest way to express who I am.")}</p>
       <p data-reveal>${T("note.i-wanted-that-for-other", "I wanted that for other people too. Because if I'm honest, life comes with so many rules and regulations, so many quiet ideas about what's appropriate, what's too much, what belongs together and what doesn't. One morning I just thought, I'm going to build a new country because who is going to check me? So I did.")}</p>
       <p data-reveal>${T("note.thats-zi-republic-built-on", "That's Zi Republic, built on the idea that people deserve a place to actually express themselves, however that looks for them. This was never about re-educating anyone or writing a new set of rules to replace the old ones. It's about giving people somewhere to belong, exactly as they already are.")}</p>
     </div>
     <blockquote class="pull" data-reveal><span class="qm" aria-hidden="true">&ldquo;</span><span class="pq scrollwords" data-scrollwords>${T("note.pull-quote", "How you show up in the world is a language. We built Zibura so more people could speak it fluently, on their own terms.")}</span></blockquote>
-    <div class="sig-box" data-reveal><p class="signature" id="sig" aria-label="Ruova">${T("note.ruova", "Ruova")}</p></div>
+`}    <div class="sig-box" data-reveal><p class="signature" id="sig" aria-label="Ruova">${T("note.ruova", "Ruova")}</p></div>
   </div>
 </main>`
   })
@@ -1796,7 +1815,7 @@ write("colors.json", JSON.stringify(COLORS));
 let LAUNCH_REDIRECTS = [];
 if (LAUNCH) {
   const L = require("./launch.js");
-  const LCTX = { T, TR, esc, write, layout, photo, waitlistForm, subscribeForm, flipCard, crumbs, dist, find, BUILD_V, sale: LAUNCH_SALE, bag: products[0], priceText: "" };
+  const LCTX = { T, TR, esc, write, layout, photo, waitlistForm, subscribeForm, flipCard, crumbs, media, film, words, dist, find, BUILD_V, sale: LAUNCH_SALE, bag: products[0], priceText: "" };
   L.install(LCTX);
   // Built in wording that mentioned the capsule collection now names the bag.
   (function swap(dir) {

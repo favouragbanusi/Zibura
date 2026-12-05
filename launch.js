@@ -93,19 +93,38 @@ function install(ctx) {
       <figure class="lx-detail-fig" data-zs${zoom ? ` style="--zc:${zoom[0]};--zo:${zoom[1]}"` : ""}>${pos(img(name, alt), op || "50% 40%")}</figure>
       <div class="lx-detail-copy" data-reveal><p class="lx-k">${k}</p><h3 class="lx-h3">${h}</h3><p class="lx-body">${p}</p></div>
     </div>`;
+  const para = (arr) => arr.map(([k, v]) => `<p class="lx-body">${T(k, v)}</p>`).join("");
+  const dblock = (h, body, name, alt, op, zoom) => `<div class="lx-detail">
+      <figure class="lx-detail-fig" data-zs${zoom ? ` style="--zc:${zoom[0]};--zo:${zoom[1]}"` : ""}>${pos(img(name, alt), op || "50% 40%")}</figure>
+      <div class="lx-detail-copy" data-reveal><h2 class="lx-h3">${h}</h2>${body}</div>
+    </div>`;
   const build = () => `<section class="lx-sec lx-build" id="craft"><div class="lx-wrap">
-  <div class="lx-build-head" data-reveal>
-    <h2 class="lx-h2">${T("launch.craft-title", "Why it’s called The Link.")}</h2>
-  </div>
-  ${detail(T("launch.d1k", "The idea"), T("launch.d1b", "Everybody needs a link."), T("launch.d1tb", "A good bag, a good friend, a good hello. The kind you reach for without thinking, because it already feels like yours."), "lk-side", T("launch.alt-rings", "A gold-tone ring joining the handle to the deep navy bag"), "50% 50%", [2.3, "57% 31%"])}
-  ${detail(T("launch.d2k", "The days"), T("launch.d2b", "Some days we’re looking for one. Some days we get to be one."), T("launch.d2tb", "Whichever day you’re having, The Link goes with it. The plan changes, the outfit changes, and it still feels like the right choice."), "lk-handle", T("launch.alt-handle", "A hand holding the folded handle of The Link"), "50% 30%")}
-  ${detail(T("launch.d3k", "The people"), T("launch.d3b", "Good things happen when we link."), T("launch.d3tb", "Bring your Link. Bring your people. Then see what the day has planned."), "lk-back", T("launch.alt-back2", "Close on the soft grain of The Link"), "50% 50%", [1.9, "40% 76%"])}
+  ${dblock(T("bag2.n-h", "A name with a little connection."), para([
+    ["bag2.n1", "When we started designing The Link, we wanted an everyday bag with a simple, distinctive design. Something you could reach for often, with a detail that would make it recognisably ours."],
+    ["bag2.n2", "That detail became the metallic link connecting the handle to the body of the bag. We loved how it brought the design together, so we named the bag after it."],
+    ["bag2.n3", "But we liked what the name meant beyond the design, too."],
+    ["bag2.n4", "A link is also a connection. Between people, places and sometimes two people who really should have met sooner."],
+    ["bag2.n5", "And that’s how The Link got its name."]
+  ]), "lk-side", T("launch.alt-rings", "A gold-tone ring joining the handle to the deep navy bag"), "50% 50%", [2.3, "57% 31%"])}
+  ${dblock(T("bag2.d-h", "Made for the days that fill up."), para([
+    ["bag2.d1", "You know how a day can start with one plan and end with five?"],
+    ["bag2.d2", "A quick coffee turns into lunch. Lunch turns into a little shopping. Then someone suggests dinner, and suddenly you’re glad you didn’t go straight home."],
+    ["bag2.d3", "The Link is made for days like that. The everyday errands, the planned outings and the spontaneous additions."],
+    ["bag2.d4", "One bag to take along, whatever the day has in store."]
+  ]), "lk-handle", T("launch.alt-handle", "A hand holding the folded handle of The Link"), "50% 30%")}
+  <div class="lx-daystrip" data-reveal>${[["lk-walk", "50% 70%", T("launch.alt-walk", "A woman walking down the street with The Link in her hand")], ["lk-seated", "50% 20%", T("launch.alt-seated", "A woman at a cafe table with The Link on the chair beside her")], ["lk-shoulder", "50% 10%", T("launch.alt-shoulder", "A woman looking back over her shoulder, holding The Link by its handle")]].map((s) => `<figure>${pos(img(s[0], s[2]), s[1])}</figure>`).join("")}</div>
+  ${dblock(T("bag2.p-h", "And the people you meet along the way."), para([
+    ["bag2.p1", "Of course, the best part of going places is often who you meet when you get there."],
+    ["bag2.p2", "A friend introduces you to someone. Someone recommends a new restaurant. A quick hello turns into a conversation, and a conversation turns into plans for next weekend."],
+    ["bag2.p3", "Some days, we’re looking for a link. Some days, we’re the link."],
+    ["bag2.p4", "Either way, we’re glad you came out."]
+  ]), "lk-back", T("launch.alt-back2", "Close on the soft grain of The Link"), "50% 50%", [1.9, "40% 76%"])}
 </div></section>`;
 
   const closeBlock = (id, share) => `<section class="lx-sec lx-close" id="waitlist"><div class="lx-wrap lx-close-in">
   <div class="lx-close-copy" data-reveal>
-    <h2 class="lx-h2">${T("launch.wl-title", "Grab your Link.")}</h2>
-    <p class="lx-lede">${T("launch.wl-text2", "Join the waitlist and we will email you when The Link goes live.")}</p>
+    <h2 class="lx-h2">${T("bag2.w-h", "Your Link is on its way.")}</h2>
+    <p class="lx-lede">${T("bag2.w-t", "The Link is coming soon. Join the waitlist and we’ll email you as soon as it’s available.")}</p><p class="lx-body">${T("bag2.w-n", "No carrier pigeons. Just email.")}</p>
   </div>
   <div class="lx-form" data-reveal>${waitlistForm(id)}${share ? `<p class="lx-share"><span>${T("launch.share-t2", "Did someone come to mind?")}</span> <button type="button" data-share>${T("launch.share-b2", "Share your link")}</button></p>` : ""}</div>
 </div></section>`;
@@ -130,8 +149,8 @@ function install(ctx) {
       ? `<span class="rp-av grp" aria-hidden="true"><i>${IC.person}</i><i>${IC.person}</i><i>${IC.person}</i></span>`
       : `<span class="rp-av" aria-hidden="true">${IC.person}</span>`;
     const items = o.msgs.map((m) => m.html
-      ? `<div class="m ${m.f} card${m.cls ? " " + m.cls : ""}" data-at="${m.at}">${m.html}</div>`
-      : `<p class="m ${m.f}" data-at="${m.at}">${m.t}</p>`).join("");
+      ? `<div class="m ${m.f} card${m.cls ? " " + m.cls : ""}${m.rx ? " rx" : ""}" data-at="${m.at}">${m.html}</div>`
+      : `<p class="m ${m.f}${m.rx ? " rx" : ""}" data-at="${m.at}">${m.t}</p>`).join("");
     return `<div class="rp${o.cls ? " " + o.cls : ""}" data-chat data-start="${o.start || 0}"${o.tilt === false ? "" : ' data-tilt'}>
   <span class="rp-key k1" aria-hidden="true"></span><span class="rp-key k2" aria-hidden="true"></span><span class="rp-key k3" aria-hidden="true"></span><span class="rp-key k4" aria-hidden="true"></span>
   <div class="rp-frame"><div class="rp-screen">
@@ -155,23 +174,21 @@ function install(ctx) {
           <svg class="za-map" viewBox="0 0 400 352" preserveAspectRatio="xMidYMid slice"><rect width="400" height="352" fill="#dbe7f3"/><path d="M-10 250C80 230 150 300 240 270S360 190 420 210V360H-10Z" fill="#b9d6ef"/><rect x="236" y="36" width="120" height="84" rx="10" fill="#cfe6d6"/><rect x="24" y="190" width="82" height="60" rx="10" fill="#cfe6d6"/><g fill="#eef3f9"><rect x="24" y="30" width="70" height="46" rx="6"/><rect x="112" y="30" width="96" height="46" rx="6"/><rect x="24" y="96" width="52" height="70" rx="6"/><rect x="94" y="96" width="114" height="70" rx="6"/><rect x="236" y="140" width="64" height="62" rx="6"/><rect x="318" y="140" width="62" height="62" rx="6"/></g><g stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none"><path d="M-10 84H420"/><path d="M-10 178H420"/><path d="M104 -10V360"/><path d="M222 -10V360"/><path d="M308 -10L372 360"/></g><g stroke="#f6c9b5" stroke-width="3" fill="none"><path d="M-10 84H420"/></g></svg>
           <svg class="za-route" viewBox="0 0 400 352" preserveAspectRatio="xMidYMid slice"><path d="M64 262C64 200 104 178 104 130S170 84 222 84 308 120 322 178" /></svg>
           <span class="za-pin p1"><i></i></span><span class="za-pin p2"><i></i></span><span class="za-pin p3 me"><i></i></span>
-          <span class="za-cal"><b>${T("launch.qz-sat2", "Saturday")}</b><strong>${T("launch.qz-time", "7pm")}</strong><em>${T("launch.qz-t2", "Table for four")}</em></span>
+          <span class="za-cal"><b>${T("launch.qz-sat2", "Saturday")}</b><strong>${T("hp.qz-time", "7 PM")}</strong><em>${T("launch.qz-t2", "Table for four")}</em></span>
           <span class="za-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2f9e6e"/><path d="M7 12.500l3.200 3.200L17 9" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg>${T("launch.qz-bub-a2", "Booked.")}</span>
           <span class="za-ppl"><i>${img("lk-face-w", "")}</i><i>${img("lk-face-m", "")}</i><i class="plus">+2</i></span>
         </span>
-        <span class="zq-foot"><span class="zq-t lx-it">${T("launch.q-a", "The one with the plan.")}</span><span class="zq-me">${T("launch.q-me", "That’s me")}</span></span>
+        <span class="zq-foot"><span class="zq-tx"><span class="zq-t">${T("launch.q-a", "The one with the plan.")}</span><span class="zq-d">${T("hp.q-da", "Restaurant picked. Reservation made. Group chat updated. You’re wondering why everyone else is still asking what the plan is.")}</span></span><span class="zq-me">${T("launch.q-me", "That’s me")}</span></span>
       </button>
       <button type="button" class="zq-card alt" data-pick-btn="1" aria-pressed="false">
         <span class="zq-art zb" aria-hidden="true">
           <span class="zb-glow"></span>
           <span class="zb-ban b1"><i>${img("lk-face-w", "")}</i><span><b>${T("launch.chat-n2", "Lindsay")}</b><em>${T("launch.qz-n1", "Anyone free tonight?")}</em></span><small>${T("launch.qz-now", "now")}</small></span>
-          <span class="zb-ban b2"><i>${img("lk-face-m", "")}</i><span><b>${T("launch.chat-n1", "Lincoln")}</b><em>${T("launch.qz-n2", "Say less.")}</em></span><small>${T("launch.qz-now", "now")}</small></span>
-          <span class="zb-msg m1">${T("launch.qz-bub-b2", "I’m in.")}</span>
-          <span class="zb-msg m2">${T("launch.qz-bub-b3", "Be there in 10.")}</span>
+          <span class="zb-ban b2"><i>${img("lk-face-m", "")}</i><span><b>${T("launch.chat-n1", "Lincoln")}</b><em>${T("hp.qz-n2", "Say less. I’m in. Be there in 10.")}</em></span><small>${T("launch.qz-now", "now")}</small></span>
           <span class="zb-seen">${T("launch.qz-seen", "Delivered")}</span>
           <span class="zb-bolt">${BOLT}</span>
         </span>
-        <span class="zq-foot"><span class="zq-t lx-it">${T("launch.q-b", "The one who’s always down.")}</span><span class="zq-me">${T("launch.q-me", "That’s me")}</span></span>
+        <span class="zq-foot"><span class="zq-tx"><span class="zq-t">${T("launch.q-b", "The one who’s always down.")}</span><span class="zq-d">${T("hp.q-db", "You don’t need much convincing. Just send the time and location. You’re already figuring out what to wear.")}</span></span><span class="zq-me">${T("launch.q-me", "That’s me")}</span></span>
       </button>
     </div>
     <div class="zq-res" data-result="0" role="status" hidden><p class="zq-rb">${T("launch.q-ra", "You’re the one with the plan.")}</p><p class="zq-rn">${T("launch.q-rna", "Every group needs someone who turns “we should do something” into Saturday at 7. That’s you. Your people show up because you made it easy to say yes, and the best nights start with a message from you.")}</p><button type="button" class="btn" data-share>${T("launch.share-b2", "Share your link")}</button></div>
@@ -190,7 +207,7 @@ function install(ctx) {
   const SAMPLES = [
     ["Lagos", "ng", "Greetings from", "Came for dinner. Left with weekend plans."],
     ["London", "gb", "Hello from", "Asked for directions. Got a café recommendation too."],
-    ["Doha", "qa", "Linked in", "New city, first saved number."],
+    ["Doha", "qa", "Linked in", "New city. First saved number."],
     ["Toronto", "ca", "Weekend in", "Same Link, new skyline. Met up with the whole group chat."],
     ["Accra", "gh", "Sunshine from", "Every market stall had a story. The Link got compliments all week."],
     ["Paris", "fr", "Bonjour from", "Wandered for hours. The Link carried everything."]
@@ -251,8 +268,8 @@ function install(ctx) {
             <g clip-path="url(#tz-cut)"><image class="tz-img-rings" href="${mediaSrc("lk-rings")}" x="330" y="-300" width="1000" height="1000" preserveAspectRatio="xMidYMid slice"/></g>
             <g clip-path="url(#tz-cut)"><image class="tz-img-z" href="${mediaSrc("lk-front")}" x="120" y="-380" width="760" height="760" preserveAspectRatio="xMidYMid slice"/></g>
             <circle cx="500" cy="216" r="105" fill="none" stroke="#0a0503" stroke-width="16" opacity=".8"/>
-            <circle cx="462" cy="172" r="17" fill="#fff" opacity=".92"/>
-            <circle cx="548" cy="262" r="8" fill="#fff" opacity=".6"/>
+            <ellipse class="tz-cl" cx="436" cy="152" rx="13" ry="8" transform="rotate(-42 436 152)" fill="#fff" opacity=".85"/>
+            <circle class="tz-cl s" cx="566" cy="282" r="4" fill="#fff" opacity=".45"/>
           </g>
           <rect x="0" y="0" width="1000" height="500" fill="url(#tz-shadow)"/>
         </g>
@@ -267,10 +284,10 @@ function install(ctx) {
   </div>
 </div>`;
 
-  const HOWSTORY = `<p class="lx-lede">${T("launch.h-s1", "You know us. We love a good connection.")}</p>
-      <p class="lx-body">${T("launch.h-s2", "Every link starts somewhere. A hello across a room. A message that says, are you free Saturday? A friend who knew the two of you had to meet. Somebody asked, and somebody said yes.")}</p>
-      <p class="lx-body">${T("launch.h-s3", "We would love to hear yours. How did you and your person find each other? Who reached out first, and what did the other one say? Tell us the story, the funny parts too, and we may share it right here.")}</p>
-      <p class="lx-body">${T("launch.h-s4", "Send it our way. We can’t wait to read it.")}</p>`;
+  const HOWSTORY = `<p class="lx-lede">${T("hp.h-s1", "Every link starts somewhere. We’d love to hear how yours did.")}</p>
+      <p class="lx-body">${T("hp.h-s2", "A hello across a room. A message asking if you’re free Saturday. A friend who knew the two of you had to meet. Sometimes, all it takes is someone making the introduction.")}</p>
+      <p class="lx-body">${T("hp.h-s3", "How did you and your person find each other? Who reached out first? What was the first conversation like?")}</p>
+      <p class="lx-body">${T("hp.h-s4", "Tell us the story, including the funny parts. We’d love to feature some of your stories right here.")}</p>`;
   const fl = (cls, name, par) => `<figure class="lx-fl ${cls}" data-parallax="${par}" aria-hidden="true"><div class="lx-fl-in">${photo(name, "")}</div></figure>`;
   const MOMENTS = [
     ["lk-walk", "50% 78%", "74% 50%", T("launch.m1", "Off to meet my people."), T("launch.alt-walk", "A woman walking down the street with The Link in her hand"), 1],
@@ -281,7 +298,7 @@ function install(ctx) {
   ];
   const moments = `<section class="hscroll" data-hscroll aria-label="${esc(TR("launch.moments-label", "The Link, in the day"))}">
   <div class="hs-pin">
-    <div class="wrap hs-head"><h2>${T("launch.moments-title2", "Get the link.")}</h2></div>
+    <div class="wrap hs-head"><h2>${T("hp.m-h", "Get the Link.")}</h2></div>
     <div class="hs-track">
       ${MOMENTS.map((m) => `<figure class="hs-card${m[5] ? " up r" : ""}">${pos(eager(img(m[0], m[4])), m[1], m[2])}</figure>`).join("\n      ")}
       <a class="hs-end" href="/bag/"><span>${T("launch.i-btn", "See The Link")}</span></a>
@@ -297,10 +314,10 @@ function install(ctx) {
   const H1 = T("launch.h1", "Everybody needs a link.");
   const DECK = [
     ["lk-front", "50% 50%", ALT_MAIN],
-    ["lk-gaze", "88% 50%", T("launch.alt-gaze", "A woman at a cafe table looking into the camera, The Link beside her")],
     ["lk-shoulder", "40% 50%", T("launch.alt-shoulder", "A woman looking back over her shoulder, holding The Link by its handle")],
     ["lk-table", "86% 50%", T("launch.alt-table", "A woman at a cafe table with The Link in front of her")],
-    ["lk-seated", "58% 50%", T("launch.alt-seated", "A woman at a cafe table with The Link on the chair beside her")]
+    ["lk-seated", "58% 50%", T("launch.alt-seated", "A woman at a cafe table with The Link on the chair beside her")],
+    ["lk-gaze", "88% 50%", T("launch.alt-gaze", "A woman at a cafe table looking into the camera, The Link beside her")]
   ];
   const kw = (w) => `<span class="kw">${Array.from(w).map((c) => `<span class="kl" aria-hidden="true">${esc(c)}</span>`).join("")}</span>`;
   const story = `<section class="lx-top lx-deck" data-deck aria-labelledby="lx-title">
@@ -310,10 +327,11 @@ function install(ctx) {
     <div class="dk-stack" data-deck-stack role="group" aria-roledescription="carousel" aria-label="${esc(TR("launch.deck-label", "Photos of The Link"))}">
       ${DECK.map((d, i) => `<figure class="dk-card" data-p="${i}">${pos(i < 2 ? eager(img(d[0], d[2])) : img(d[0], d[2]), d[1])}</figure>`).join("\n      ")}
       <span class="dk-frame" aria-hidden="true"></span>
-      <svg class="dk-badge" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="dkc" d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1-156 0"/></defs><g class="dk-spin"><text><textPath href="#dkc" startOffset="0">${esc(TR("launch.badge", "Don’t blink. Get the link. Don’t blink. Get the link. "))}</textPath></text></g><circle cx="100" cy="100" r="46" class="dk-bc"/><circle cx="100" cy="100" r="7" class="dk-bd"/></svg>
+      <svg class="dk-badge" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="dkc" d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1-156 0"/></defs><g class="dk-spin"><text><textPath href="#dkc" startOffset="0">${esc(TR("hp.badge", "Don’t blink. Get the Link. Don’t blink. Get the Link. "))}</textPath></text></g><circle cx="100" cy="100" r="46" class="dk-bc"/><circle cx="100" cy="100" r="7" class="dk-bd"/></svg>
     </div>
     <div class="dk-foot">
-      <p class="st-sub lx-it">${T("launch.h1-sub", "Don’t blink. Get the link.")}</p>
+      <p class="st-lede">${T("hp.hero-l", "A good bag. A good friend. Someone who knows someone.")}</p>
+      <p class="st-sub lx-it">${T("hp.hero-sub", "Don’t blink. Get the Link.")}</p>
       <div class="st-cta">${joinBtn("light")}<a class="btn ghost-light" href="/bag/">${T("launch.b-btn", "See The Link")}</a></div>
     </div>
   </div>
@@ -327,6 +345,7 @@ ${story}
       <div class="lx-carry-copy">
         <h2 class="lx-h1 sm" data-seq-item>${T("launch.b-h", "Your Link, your way.")}</h2>
         <p class="lx-lede" data-seq-item>${T("launch.b-line2", "Easy to carry, easy to love.")}</p>
+        <p class="lx-body" data-seq-item>${T("hp.b-body", "Meet The Link. Your new everyday bag, ready for wherever you’re headed.")}</p>
         <div data-seq-item><a class="btn" href="/bag/">${T("launch.b-btn", "See The Link")}</a></div>
       </div>
       <div class="lx-carry-stage" data-seq-swap>
@@ -341,29 +360,30 @@ ${moments}
 <section class="lx-sec lx-who" aria-labelledby="who-h"><div class="lx-wrap">
   <div class="lx-who-head" data-reveal>
     <h2 id="who-h" class="lx-h2">${T("launch.w-h2", "Did someone come to mind?")}</h2>
-    <p class="lx-lede">${T("launch.w-line2", "Send them this link.")}</p>
+    <p class="lx-lede">${T("hp.w-line", "Send them this link. We have a feeling they’ll like it.")}</p>
     <button type="button" class="btn" data-share>${T("launch.w-btn2", "Share your link")}</button>
   </div>
-  <div class="duo" data-draw>
-    <svg class="lx-orbit" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><path class="o1" pathLength="1" d="M150 300C150 70 850 70 850 300"/><path class="o2" pathLength="1" d="M850 300C850 530 150 530 150 300"/><circle class="od" r="7"><animateMotion dur="9s" repeatCount="indefinite" path="M150 300C150 70 850 70 850 300C850 530 150 530 150 300"/></circle></svg>
+  <div class="duo" data-draw data-flight="1000">
+    <svg class="lx-orbit" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><path class="o1" d="M150 300C150 70 850 70 850 300"/><path class="o2" d="M850 300C850 530 150 530 150 300"/></svg>
+    <span class="fly" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
     <div class="ph pa" data-parallax="0.05">${phone({ name: T("launch.chat-n1", "Lincoln"), photo: "lk-face-m", sub: T("launch.chat-active", "Active now"), start: 400, msgs: [
       { f: "me", at: 700, t: T("launch.chat-1", "Saw this and thought of you.") },
-      { f: "me", at: 2300, html: LINKCARD },
-      { f: "them", at: 5200, t: T("launch.chat-r1", "Oh my god, that’s so cute. I want!") },
-      { f: "me", at: 7400, t: T("launch.chat-r2", "That’s why I sent you the link. I knew you would. 😉") }
+      { f: "me", at: 2600, html: LINKCARD },
+      { f: "them", rx: 1, at: 6200, t: T("launch.chat-r1", "Oh my god, that’s so cute. I want!") },
+      { f: "me", at: 7700, t: T("launch.chat-r2", "That’s why I sent you the link. I knew you would. 😉") }
     ] })}</div>
     <div class="ph pb" data-parallax="-0.05">${phone({ name: T("launch.chat-n2", "Lindsay"), photo: "lk-face-w", sub: T("launch.chat-active", "Active now"), start: 400, msgs: [
-      { f: "them", at: 1900, t: T("launch.chat-1", "Saw this and thought of you.") },
-      { f: "them", at: 3400, html: LINKCARD },
+      { f: "them", rx: 1, at: 1700, t: T("launch.chat-1", "Saw this and thought of you.") },
+      { f: "them", rx: 1, at: 3600, html: LINKCARD },
       { f: "me", at: 5200, t: T("launch.chat-r1", "Oh my god, that’s so cute. I want!") },
-      { f: "them", at: 7400, t: T("launch.chat-r2", "That’s why I sent you the link. I knew you would. 😉") }
+      { f: "them", rx: 1, at: 8700, t: T("launch.chat-r2", "That’s why I sent you the link. I knew you would. 😉") }
     ] })}</div>
-  </div>
-</div></section>
+  </div></section>
 
 <section class="lx-sec lx-quiz-sec" aria-labelledby="q-h"><div class="lx-wrap">
   <div class="lx-who-head" data-reveal>
-    <h2 id="q-h" class="lx-h2">${T("launch.q-h", "Which link are you?")}</h2>
+    <h2 id="q-h" class="lx-h2">${T("hp.q-h", "Which Link are you?")}</h2>
+    <p class="lx-lede">${T("hp.q-l", "Every group has its characters. Which one sounds like you?")}</p>
   </div>
   ${quizBlock()}
 </div></section>
@@ -386,16 +406,35 @@ ${moments}
 <section class="lx-sec lx-city" aria-labelledby="c-h"><div class="lx-wrap">
   <div class="lx-who-head" data-reveal>
     <h2 id="c-h" class="lx-h2">${T("launch.c-h", "New city, new links.")}</h2>
-    <p class="lx-lede">${T("launch.c-line", "Wherever you go, your Link goes. Send us a postcard from where you are.")}</p>
+    <p class="lx-lede">${T("hp.c-line", "Wherever you go, your Link goes.")}</p>
+    <p class="lx-body">${T("hp.c-b1", "A new city means new places to see, new people to meet and, hopefully, a few good recommendations along the way.")}</p>
+    <p class="lx-body">${T("hp.c-b2", "Send us a postcard from wherever you and your Link happen to be. We’d love to see where you’re taking it.")}</p>
     <a class="btn" href="/postcards/">${T("launch.c-btn", "Send a postcard")}</a>
   </div>
   ${flagRibbon()}
   ${postcards()}
+  <p class="lx-body lx-pc-cap">${T("bag2.c-cap", "Postcards from Calgary, Lagos, London, Doha, Toronto, Accra, Paris and wherever else The Link finds itself.")}</p>
 </div></section>
 
 <section class="lx-sign" id="waitlist" aria-label="${esc(TR("launch.statement", "Good things happen when we link."))}"><div class="lx-wrap lx-sign-in">
   <p class="lx-h1 sign-h" data-kinetic="scroll" aria-label="${esc(TR("launch.statement", "Good things happen when we link."))}">${kin("Good things happen")}<br><span class="lx-it sign-it">${kin("when we link.")}</span></p>
-  <div class="cta-pair sign-cta"><a class="btn" href="/waitlist/">${T("site.join-the-waitlist", "Join the waitlist")}</a><a class="btn ghost" href="/waitlist/" data-open-waitlist>${T("site.get-the-zi-memo", "Get the Zi Memo")}</a></div>
+  <p class="sign-l">${T("hp.f-l", "Your Link is coming. Join the waitlist and we’ll let you know when it’s available.")}</p>
+  <div class="cta-pair sign-cta"><a class="btn" href="/waitlist/">${T("site.join-the-waitlist", "Join the waitlist")}</a></div>
+</div></section>
+
+<section class="lx-sec lx-memo" id="zi-memo" aria-labelledby="memo-h"><div class="lx-wrap lx-memo-in">
+  <div class="lx-memo-copy" data-reveal>
+    <h2 id="memo-h" class="lx-h2">${T("hp.n-h", "Get the Zi Memo.")}</h2>
+    <p class="lx-body">${T("hp.n-t", "A little note from Zibura. New things, updates, things we’re working on and the occasional announcement from Zi Republic.")}</p>
+  </div>
+  <form class="subscribe-form lx-memo-form" novalidate data-reveal>
+    <input type="hidden" name="first" value="Friend"><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="checkbox" name="email_consent" checked hidden>
+    <label class="sr" for="memo-email">${T("hp.n-ph", "Your email address")}</label>
+    <input id="memo-email" name="email" type="email" autocomplete="email" placeholder="${esc(TR("hp.n-ph", "Your email address"))}" required>
+    <button class="btn" type="submit">${T("hp.n-btn", "Sign me up")}</button>
+    <p class="form-legal">${T("hp.n-legal", "By signing up you agree to get the Zi Memo by email. You can unsubscribe at any time.")}</p>
+    <div class="msg sub-msg" role="status"></div>
+  </form>
 </div></section>
 </div>`;
 
@@ -502,7 +541,10 @@ ${full}
     <p class="lx-k">${sale ? T("launch.status-sale", "On sale now") : T("launch.status-cs", "Coming soon")}</p>
     <h1 class="lx-h1 sm" data-kinetic="scroll">${kin(NAME)}</h1>
     ${price ? `<p class="lx-price">${price}</p>` : ""}
-    <p class="lx-lede">${T("bag.lede2", "Every good day has a plan, and some of the best ones don’t. The Link is the bag you pick up either way, so the people you love are always a hello away.")}</p>
+    <p class="lx-lede">${T("bag2.tag", "Your everyday plus one.")}</p>
+    <p class="lx-body">${T("bag2.i1", "For work, weekends, dinner plans and everything in between.")}</p>
+    <p class="lx-body">${T("bag2.i2", "The Link is a deep navy bag with metallic detailing, designed to go wherever your day takes you. It’s the one you can pick up for a quick coffee, take along to dinner or carry when a friend calls with last-minute plans.")}</p>
+    <p class="lx-body">${T("bag2.i3", "You know, the bag you don’t have to think twice about.")}</p>
     ${sale ? "" : `<div class="lx-buybox"><p class="lx-buy-price"><span>${T("launch.price-l", "Price")}</span>${T("launch.price-cs", "Coming soon")}</p></div>`}
     <div class="lx-actions">${action}</div>
     ${specs}
@@ -512,10 +554,11 @@ ${build()}
 <section class="lx-sec lx-city lx-wander" aria-labelledby="wd-h"><div class="lx-wrap">
   <div class="lx-who-head" data-reveal>
     <h2 id="wd-h" class="lx-h2">${T("launch.wd-h", "Wherever you go, your Link goes.")}</h2>
-    <a class="btn" href="/postcards/">${T("launch.c-btn", "Send a postcard")}</a>
+    <p class="lx-lede">${T("bag2.c-l", "Every place has a story, and sometimes the best ones start with a simple hello. Here are a few postcards from The Link.")}</p>
   </div>
   ${flagRibbon()}
   ${postcards()}
+  <p class="lx-body lx-pc-cap">${T("bag2.c-cap", "Postcards from Calgary, Lagos, London, Doha, Toronto, Accra, Paris and wherever else The Link finds itself.")}</p>
 </div></section>
 ${sale ? "" : closeBlock("lb", false)}
 </main>
@@ -526,34 +569,6 @@ ${sale ? "" : closeBlock("lb", false)}
     page: "bag",
     body: bagPage
   }));
-  // ---------- From the Zi-in-Chief ----------
-  const LETTER = [
-    T("zc.p1", "Expression is one of the most human things we do. There’s no single right way to express yourself, and I think there’s something quite special about having the freedom to do it."),
-    T("zc.p2", "Fashion has been one of my favourite ways to express myself. It’s a language I learned very early to speak, and one I became quite fluent in. It gave me a way to explore my identity, communicate who I am and show up in ways that feel true to me."),
-    T("zc.p3", "Of course, the way we express ourselves is often shaped by expectations. The unspoken ideas about what’s appropriate, what goes together, what’s too much and what is considered acceptable. Over time, these expectations can influence how freely we express ourselves and how much of ourselves we choose to show."),
-    T("zc.p4", "I wanted to create a space where people could experience that freedom differently. A place where individuality wasn’t something to explain or justify, and where there was room for every version of you."),
-    T("zc.p5", "That was the thinking behind Zibura. But somewhere along the way, I started thinking beyond the brand itself. What if the idea could be bigger? What if it could be a whole country? A country people could identify with, feel connected to and call their own."),
-    T("zc.p6", "After all, most of us don’t get much say in the country we’re born into. I thought people should get a say in one they choose to belong to."),
-    T("zc.p7", "So, naturally, as any person with absolutely no shortage of free will would, I decided to start one."),
-    T("zc.p8", "And that’s how Zi Republic came to be."),
-    T("zc.p9", "Zi Republic is the world that grew out of the ideas behind Zibura. A country built around expression, individuality and the freedom to define yourself on your own terms."),
-    T("zc.p10", "I hope everyone who encounters Zibura finds a little piece of themselves in it. And perhaps, in time, finds a little home in Zi Republic too.")
-  ];
-  write("note/index.html", layout({
-    title: TR("zc.meta-title", "From the Zi-in-Chief | Zibura"),
-    description: TR("zc.meta-desc", "A letter from Ruova, founder of Zibura and Zi-in-Chief."),
-    page: "note",
-    body: `<main class="lx zc">
-<div class="lx-wrap">${ctx.crumbs([["Home", "/"], [T("zc.crumb", "From the Zi-in-Chief")]])}</div>
-<article class="zc-in lx-wrap">
-  <header class="zc-head"><h1 class="zc-h1">${T("zc.h1", "From the Zi-in-Chief")}</h1></header>
-  <div class="zc-letter">${LETTER.map((p, i) => `<p${i === 0 ? ' class="zc-first"' : ""}>${p}</p>`).join("")}
-    <p class="zc-sig"><b>${T("zc.sig", "Ruova")}</b><span>${T("zc.role", "Zi-in-Chief & Founder, Zibura")}</span></p>
-  </div>
-</article>
-</main>`
-  }));
-
   // ---------- Zi Republic page ----------
   const MI = {
     design: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 26l3-9L22 4l6 6-13 13z M19 7l6 6 M6 26l9-3"/></svg>`,
@@ -584,30 +599,33 @@ ${sale ? "" : closeBlock("lb", false)}
     [T("rep.p5h", "Belonging doesn’t require conformity."), T("rep.p5b", "We don’t have to be alike to belong together. A shared community should leave room for different perspectives, personalities and ways of showing up.")],
     [T("rep.p6h", "Structure should serve freedom."), T("rep.p6b", "We believe in building things that make participation easier, expression more accessible and community more meaningful. The structure should support the people, not the other way around.")]
   ];
-  const repPage = `<main class="lx rb">
-<section class="rb-hero"><div class="lx-wrap rb-hero-in">
-  <h1 class="rb-h1" aria-label="${esc(TR("rep.h1", "A country of our own. A style of your own."))}">${kin(TR("rep.h1", "A country of our own. A style of your own."))}</h1>
-  <div class="rb-hero-copy">
-    <p class="rb-lede">${T("rep.hero-l", "Welcome to Zi Republic, the country of Zibura.")}</p>
-    <p class="rb-body">${T("rep.hero-1", "Built around expression, individuality and belonging, we’re a country with an identity of our own. We have our institutions, membership, traditions, calendar and rewards system. As any self-respecting country should.")}</p>
-    <p class="rb-body">${T("rep.hero-2", "There’s quite a bit going on around here. Come have a look.")}</p>
-    <div class="rb-cta"><a class="btn light" href="#introduction">${T("rep.cta-explore", "Explore the Republic")}</a><a class="btn ghost-light" href="/zi-card/">${T("rep.cta-apply", "Apply for Zi Residency")}</a></div>
+  const repPage = `<div class="rep-merge">
+<section class="page-head"><div class="wrap">
+  ${ctx.crumbs([[T("site.home", "Home"), "/"], [T("site.zi-republic", "Zi Republic")]])}
+  <h1 class="display rise">${ctx.words(TR("rep.h1", "A country of our own. A style of your own."))}</h1>
+  <p class="fade big">${T("rep.hero-l", "Welcome to Zi Republic, the country of Zibura.")}</p>
+  <p class="fade">${T("rep.hero-1", "Built around expression, individuality and belonging, we’re a country with an identity of our own. We have our institutions, membership, traditions, calendar and rewards system. As any self-respecting country should.")}</p>
+  <p class="fade">${T("rep.hero-2", "There’s quite a bit going on around here. Come have a look.")}</p>
+  <p class="cta-pair fade" style="margin-top:28px"><a class="btn" href="#introduction">${T("rep.cta-explore", "Explore the Republic")}</a><a class="btn line" href="/zi-card/">${T("rep.cta-apply", "Apply for Zi Residency")}</a></p>
+</div></section>
+
+<section class="wrap" id="introduction" data-reveal>
+  <figure class="film"><div class="video-slot has-poster" role="img" aria-label="${esc(TR("rep.film-cap", "Meet Zi Republic."))}">${pos(img("lk-cover", ""), "50% 20%")}<span class="film-tag">${T("rep.film-tag", "Film coming soon")}</span></div><figcaption>${T("rep.film-cap", "Meet Zi Republic.")}</figcaption></figure>
+</section>
+
+<section class="section"><div class="wrap split">
+  <h2 class="display" data-reveal>${T("rep.i-h", "Meet Zi Republic.")}</h2>
+  <div class="prose" data-reveal>
+    <p class="big">${T("rep.i-l", "Zibura started with an idea. Then we gave it a country.")}</p>
+    <p>${T("rep.i-1", "The idea was simple: people shouldn’t have to fit into one version of themselves to belong.")}</p>
+    <p>${T("rep.i-2", "Zibura was created to make room for expression beyond The Box. As the brand grew, so did the idea behind it. We started thinking about what it would mean to take that philosophy beyond products and give it a world of its own.")}</p>
+    <p>${T("rep.i-3", "A place people could identify with. A community they could participate in. A country they could call their own.")}</p>
+    <p>${T("rep.i-4", "And so, Zi Republic came to be.")}</p>
+    <p>${T("rep.i-5", "We’re Zi Republic, Zibura’s country. We give the ideas behind the brand a shared identity, a community and a life beyond the products themselves. Here, expression becomes something we can experience together.")}</p>
   </div>
 </div></section>
 
-<section class="rb-sec rb-intro" id="introduction"><div class="lx-wrap rb-intro-in">
-  <div class="rb-film" role="img" aria-label="${esc(TR("rep.film-alt", "Film coming soon"))}"><span class="rb-film-z" aria-hidden="true"></span><span class="rb-film-t">${T("rep.film", "Film coming soon")}</span></div>
-  <div class="rb-copy" data-reveal>
-    <h2 class="rb-h2">${T("rep.i-h", "Meet Zi Republic.")}</h2>
-    <p class="rb-lede">${T("rep.i-l", "Zibura started with an idea. Then we gave it a country.")}</p>
-    <p class="rb-body">${T("rep.i-1", "The idea was simple: people shouldn’t have to fit into one version of themselves to belong.")}</p>
-    <p class="rb-body">${T("rep.i-2", "Zibura was created to make room for expression beyond The Box. As the brand grew, so did the idea behind it. We started thinking about what it would mean to take that philosophy beyond products and give it a world of its own.")}</p>
-    <p class="rb-body">${T("rep.i-3", "A place people could identify with. A community they could participate in. A country they could call their own.")}</p>
-    <p class="rb-body">${T("rep.i-4", "And so, Zi Republic came to be.")}</p>
-    <p class="rb-body">${T("rep.i-5", "We’re Zi Republic, Zibura’s country. We give the ideas behind the brand a shared identity, a community and a life beyond the products themselves. Here, expression becomes something we can experience together.")}</p>
-  </div>
-</div></section>
-
+<div class="lx rb">
 <section class="rb-sec rb-box" id="box"><div class="lx-wrap rb-box-in">
   <div class="rb-copy" data-reveal>
     <h2 class="rb-h2">${T("rep.b-h", "There’s more to you than The Box.")}</h2>
@@ -617,10 +635,17 @@ ${sale ? "" : closeBlock("lb", false)}
     <p class="rb-body">${T("rep.b-4", "Zibura exists to make room for that. We take that idea further here in Zi Republic, bringing people together around the freedom to define themselves.")}</p>
     <p class="rb-lede">${T("rep.b-5", "You don’t have to fit The Box to find your place here.")}</p>
   </div>
-  <div class="rb-boxart" data-draw aria-hidden="true">
-    <svg viewBox="0 0 400 400"><rect class="bx" x="60" y="60" width="280" height="280" rx="10" pathLength="1"/></svg>
-    <span class="w1">${T("rep.bw1", "One look.")}</span><span class="w2">${T("rep.bw2", "One label.")}</span><span class="w3">${T("rep.bw3", "One lane.")}</span>
-    <span class="wy">${T("rep.bwy", "And then some.")}</span>
+  <div class="rb-boxart bx3" data-draw aria-hidden="true"><div class="bx3-stage">
+    <div class="bx3-cube">
+      <div class="f front"><span>${T("rep.bw1", "One look.")}</span><span>${T("rep.bw2", "One label.")}</span></div>
+      <div class="f right"><span>${T("rep.bw3", "One lane.")}</span></div>
+      <div class="f left"><img class="zz" src="/assets/logo-icon-navy.png" alt="" width="120" height="120"></div>
+      <div class="f back"><img class="zz" src="/assets/logo-icon-navy.png" alt="" width="120" height="120"></div><div class="f bottom"></div><div class="f in a"></div><div class="f in b"></div><div class="f in c"></div><div class="f in d"></div>
+      <div class="lid"><i class="f lid-top"></i></div>
+    </div>
+
+  </div>
+  <div class="rise"><b>${T("rep.bwy", "And then some.")}</b><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </div>
 </div></section>
 
@@ -628,7 +653,7 @@ ${sale ? "" : closeBlock("lb", false)}
   <div class="rb-charter-head" data-reveal>
     <h2 class="rb-h2">${T("rep.ch-h", "What we stand for.")}</h2>
     <p class="rb-body">${T("rep.ch-l", "Every country has its founding principles. We have ours. They’re rather important around here.")}</p>
-    <p class="rb-it">${T("rep.ch-s", "The Founding Principles of Zi Republic")}</p>
+    <p class="rb-it rep-script">${T("rep.ch-s", "The Founding Principles of Zi Republic")}</p>
   </div>
   <ol class="rb-prin">${PRINCIPLES.map((p, i) => `<li data-reveal><span class="n">0${i + 1}</span><div><h3>${p[0]}</h3><p>${p[1]}</p></div></li>`).join("")}</ol>
 </div></section>
@@ -638,62 +663,53 @@ ${sale ? "" : closeBlock("lb", false)}
     <h2 class="rb-h2">${T("rep.mn-h", "Every country needs a government. Meet ours.")}</h2>
     <p class="rb-body">${T("rep.mn-l", "We’ve got a few important institutions keeping things moving. From creative direction and cultural affairs to commerce and administration, each Ministry has a part to play.")}</p>
   </div>
-  <div class="rb-acc" data-acc>${MINISTRY.map((m, i) => `<div class="rb-it-row${i ? "" : " open"}"><h3><button type="button" id="mn-b${i}" aria-expanded="${i ? "false" : "true"}" aria-controls="mn-p${i}"><span class="ic">${MI[m[0]]}</span><span class="nm"><b>${m[1]}</b><em>${m[2]}</em></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg></span></button></h3><div class="pn" id="mn-p${i}" role="region" aria-labelledby="mn-b${i}"><div><p>${m[3]}</p></div></div></div>`).join("")}</div>
+  <div class="rb-acc" data-acc>${MINISTRY.map((m, i) => `<div class="rb-it-row"><h3><button type="button" id="mn-b${i}" aria-expanded="false" aria-controls="mn-p${i}"><span class="ic">${MI[m[0]]}</span><span class="nm"><b>${m[1]}</b><em>${m[2]}</em></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg></span></button></h3><div class="pn" id="mn-p${i}" role="region" aria-labelledby="mn-b${i}"><div><p>${m[3]}</p></div></div></div>`).join("")}</div>
 </div></section>
 
 <section class="rb-sec rb-cal" id="calendar"><div class="lx-wrap rb-cal-in">
   <div class="rb-cal-head" data-reveal>
     <h2 class="rb-h2">${T("rep.cl-h", "There’s always something happening here.")}</h2>
     <p class="rb-body">${T("rep.cl-l", "We have a calendar of our own, complete with national holidays, Republic celebrations and occasions worth celebrating. Each day has its own character, traditions and reasons to take part.")}</p>
-    <p class="rb-cal-k"><b>${T("rep.cl-k", "The Republic Calendar")}</b><span>${T("rep.cl-y", "2027 | Upcoming in the Republic")}</span></p>
+    <p class="rb-cal-k"><b class="rep-script">${T("rep.cl-k", "The Republic Calendar")}</b><span>${T("rep.cl-y", "2027 | Upcoming in the Republic")}</span></p>
   </div>
   <ol class="rb-days" data-days>${DAYS.map((d) => `<li data-iso="${d[0]}"><time datetime="${d[0]}"><span class="mo">${d[1].slice(0, 3)}</span><span class="dy">${d[2]}</span></time><div class="tx"><h3>${d[3]}</h3><p>${d[4]}</p></div><span class="when" data-when></span></li>`).join("")}</ol>
 </div></section>
+</div>
 
-<section class="rb-sec rb-mem" id="membership"><div class="lx-wrap">
-  <div class="rb-mem-head" data-reveal>
-    <h2 class="rb-h2">${T("rep.me-h", "Find your place in the Republic.")}</h2>
-    <p class="rb-body">${T("rep.me-l", "Every country has its people. Here’s how membership works around here.")}</p>
+<section class="hscroll" data-hscroll aria-label="Residency, Zitizenship and Zillar"><div class="hs-pin">
+  <div class="wrap hs-head"><h2>${T("rep.me-h", "Find your place in the Republic.")}</h2><p>${T("rep.me-l", "Every country has its people. Here’s how membership works around here.")}</p></div>
+  <div class="hs-track">
+    <div class="hs-card tier" id="residency"><div class="hs-bg">${ctx.media("tier-resident", "")}</div><h3>${T("rep.t1n", "Zi Residency")}</h3><p class="what">${T("rep.t1s", "Your first step into the Republic.")}</p><p>${T("rep.t1a", "Apply for Zi Residency to become a Zi Resident. Once your application is processed, you’ll receive a Zi Card, your everyday credential of membership.")} ${T("rep.t1b", "Consider it your official introduction to the Republic. You’ll want to keep it handy.")}</p></div>
+    <div class="hs-card tier" id="zitizenship"><div class="hs-bg">${ctx.media("tier-zitizen", "")}</div><h3>${T("rep.t2n", "Zitizenship")}</h3><p class="what">${T("rep.t2s", "A little more history with the Republic.")}</p><p>${T("rep.t2a", "Zitizenship is an additional recognition for residents who have made a meaningful contribution to the Republic over time.")} ${T("rep.t2b", "Zi Residents can apply during designated Zitizenship Calls. Applications are reviewed based on participation and contribution.")} ${T("rep.t2c", "Approved Zitizens receive a Zi Republic passport, an additional credential that recognises their place in the Republic. Your Zi Card stays with you.")}</p></div>
+    <div class="hs-card tier" id="zillar"><div class="hs-bg">${ctx.media("tier-zillar", "")}</div><h3>${T("rep.t3n", "Zillar")}</h3><p class="what">${T("rep.t3s", "Our official currency and rewards system.")}</p><p>${T("rep.t3a", "Zillar gives residents another way to participate in the Republic.")} ${T("rep.t3b", "Earn Zillar through eligible purchases and selected activities, then redeem it for designated rewards, benefits and experiences.")} ${T("rep.t3c", "Think of it as having a little Republic currency of your own. Product prices, of course, remain listed in standard currencies. We haven’t gone that far.")}</p></div>
   </div>
-  <div class="rb-tiers">
-    <article class="rb-tier" id="residency"><span class="n">01</span><h3>${T("rep.t1n", "Zi Residency")}</h3><p class="rb-lede">${T("rep.t1s", "Your first step into the Republic.")}</p>
-      <p>${T("rep.t1a", "Apply for Zi Residency to become a Zi Resident. Once your application is processed, you’ll receive a Zi Card, your everyday credential of membership.")}</p>
-      <p>${T("rep.t1b", "Consider it your official introduction to the Republic. You’ll want to keep it handy.")}</p>
-      <a class="btn" href="/zi-card/">${T("rep.cta-apply", "Apply for Zi Residency")}</a></article>
-    <article class="rb-tier" id="zitizenship"><span class="n">02</span><h3>${T("rep.t2n", "Zitizenship")}</h3><p class="rb-lede">${T("rep.t2s", "A little more history with the Republic.")}</p>
-      <p>${T("rep.t2a", "Zitizenship is an additional recognition for residents who have made a meaningful contribution to the Republic over time.")}</p>
-      <p>${T("rep.t2b", "Zi Residents can apply during designated Zitizenship Calls. Applications are reviewed based on participation and contribution.")}</p>
-      <p>${T("rep.t2c", "Approved Zitizens receive a Zi Republic passport, an additional credential that recognises their place in the Republic. Your Zi Card stays with you.")}</p></article>
-    <article class="rb-tier" id="zillar"><span class="n">03</span><h3>${T("rep.t3n", "Zillar")}</h3><p class="rb-lede">${T("rep.t3s", "Our official currency and rewards system.")}</p>
-      <p>${T("rep.t3a", "Zillar gives residents another way to participate in the Republic.")}</p>
-      <p>${T("rep.t3b", "Earn Zillar through eligible purchases and selected activities, then redeem it for designated rewards, benefits and experiences.")}</p>
-      <p>${T("rep.t3c", "Think of it as having a little Republic currency of your own. Product prices, of course, remain listed in standard currencies. We haven’t gone that far.")}</p></article>
+  <div class="hs-bar" aria-hidden="true"><i></i></div>
+</div></section>
+
+<section class="section navy-band"><div class="wrap split">
+  <h2 class="display" data-reveal>${T("rep.j-h", "Every country starts somewhere. Yours could start here.")}</h2>
+  <div class="prose" data-reveal>
+    <p class="big">${T("rep.j-1", "Whether you’re here for the style, the ideas or the community, there’s a place for you in the Republic.")}</p>
+    <p>${T("rep.j-2", "We’d love to have you.")}</p>
+    <p style="margin-top:28px"><a class="btn light" href="/zi-card/">${T("rep.cta-apply", "Apply for Zi Residency")}</a></p>
   </div>
 </div></section>
 
-<section class="rb-join" id="join"><div class="lx-wrap rb-join-in" data-reveal>
-  <h2 class="rb-h2">${T("rep.j-h", "Every country starts somewhere. Yours could start here.")}</h2>
-  <div><p class="rb-body">${T("rep.j-1", "Whether you’re here for the style, the ideas or the community, there’s a place for you in the Republic.")}</p>
-  <p class="rb-lede">${T("rep.j-2", "We’d love to have you.")}</p>
-  <a class="btn light" href="/zi-card/">${T("rep.cta-apply", "Apply for Zi Residency")}</a></div>
-</div></section>
-
-<section class="rb-sec rb-link" id="the-link"><div class="lx-wrap rb-link-in">
-  <div class="rb-copy" data-reveal>
-    <h2 class="rb-h2">${T("rep.l-h", "Your first link to the Republic.")}</h2>
-    <p class="rb-lede">${T("rep.l-l", "The Link is coming.")}</p>
-    <p class="rb-body">${T("rep.l-1", "Our first bag is on its way. Join the waitlist to be among the first to get your hands on it.")}</p>
-    <a class="btn" href="/waitlist/">${T("rep.l-cta", "Join the waitlist")}</a>
+<section class="section" id="the-link"><div class="wrap split">
+  <h2 class="display" data-reveal>${T("rep.l-h", "Your first link to the Republic.")}</h2>
+  <div class="prose" data-reveal>
+    <p class="big">${T("rep.l-l", "The Link is coming.")}</p>
+    <p>${T("rep.l-1", "Our first bag is on its way. Join the waitlist to be among the first to get your hands on it.")}</p>
+    <p style="margin-top:28px"><a class="btn" href="/waitlist/">${T("rep.l-cta", "Join the waitlist")}</a></p>
   </div>
-  <figure class="rb-linkfig" data-tilt="soft">${pos(img("lk-front", ALT_MAIN), "50% 50%")}</figure>
 </div></section>
-</main>
+</div>
 <script src="/assets/lx.js?v=${BUILD_V}" defer></script>`;
   write("brand/index.html", layout({
     title: TR("rep.meta-title", "Zi Republic | Zibura"),
     description: TR("rep.meta-desc", "Zi Republic is the country of Zibura, built around expression, individuality and belonging. Anyone can apply to belong."),
     page: "brand",
-    body: repPage
+    body: `<main>${repPage}</main>`
   }));
 
   write("assets/lx.js", fs.readFileSync(find("lx.js")));

@@ -399,7 +399,7 @@ async function waitlist(request, env) {
   }
   if (body.website) return json({ ok: true });
   const clean = (v, n) => String(v || "").trim().slice(0, n);
-  const first = clean(body.first, 60);
+  const first = clean(body.first, 60) || "Friend";
   const last = clean(body.last, 60);
   const email = clean(body.email, 160).toLowerCase();
   const country = clean(body.country, 60);
@@ -495,10 +495,10 @@ async function subscribe(request, env) {
   try { body = await request.json(); } catch (e) { return json({ error: "The form could not be read." }, 400); }
   if (body.website) return json({ ok: true });
   const clean = (v, n) => String(v || "").trim().slice(0, n);
-  const first = clean(body.first, 60);
+  const first = clean(body.first, 60) || "Friend";
   const email = clean(body.email, 160).toLowerCase();
   const province = ["Minimalist", "Classicist", "Maximalist", "Romantic", "Provocateur", "Naturalist", "Mover", "Colourist", "Avant-gardist", "Easy Dresser", "Ripple", "Glow", "Blaze", "Bloom", "Dash", "Swirl", "Composed", "Warm", "Bold", "Grounded", "Playful", "Layered"].includes(body.province || body.leaning) ? (body.province || body.leaning) : null;
-  if (!first || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "Please add your name and a valid email." }, 400);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "Please add a valid email." }, 400);
   if (!body.email_consent) return json({ error: "Please tick the box to receive news from Zi Republic." }, 400);
   try {
     await env.DB.prepare("INSERT INTO subscribers (email, first, province, created_at) VALUES (?, ?, ?, ?)")

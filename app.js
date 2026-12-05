@@ -1088,6 +1088,7 @@
     if (document.body.getAttribute("data-page") === "home") {
       var seen = false;
       try { seen = sessionStorage.getItem("zibura_wl_seen") === "1" || localStorage.getItem("zibura_joined") === "1"; } catch (x) {}
+      if (document.getElementById("zi-memo")) seen = true; // the page already carries its own Zi Memo sign-up
       if (!seen) {
         // The memo appears after a long visit or once the visitor reaches the bottom, never while the page is first being read.
         var shown = false;

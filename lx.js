@@ -116,7 +116,7 @@
     function blink(layer, hold, next, gx, gy) {
       // The lid drops fast, rests a beat, then lifts a little slower.
       tween(1, 0, 120, easeIn, function () {
-        tz.setAttribute("data-layer", layer); tone();
+        tz.setAttribute("data-layer", layer);
         setTimeout(function () {
           look(gx || 0, gy || 0, 0);
           tween(0, 1, 230, easeOut, function () { setTimeout(next, hold); });
@@ -485,7 +485,7 @@
   $all("[data-chat]").forEach(function (rp) {
     var th = rp.querySelector(".rp-thread"), txt = rp.querySelector(".rp-txt");
     var msgs = $all(".m", rp), start = +rp.getAttribute("data-start") || 0, timers = [], seen = false;
-    function snd(n) { if (window.ZS) window.ZS.play(n); }
+    function snd(n) { if (window.ZS && rp.closest(".duo")) window.ZS.play(n); }
     function at(ms, fn) { timers.push(setTimeout(fn, Math.max(0, ms))); }
     function wipe() {
       timers.forEach(clearTimeout); timers = [];
@@ -520,11 +520,14 @@
             rp.classList.remove("compose"); txt.textContent = ""; reveal(m); snd("send"); receipt(m);
             if (m.classList.contains("photo")) { rp.classList.add("flash"); snd("shutter"); at(900, function () { rp.classList.remove("flash"); }); }
           });
+        } else if (m.classList.contains("rx")) {
+          at(t, function () { reveal(m); snd("recv"); rp.parentNode.classList.add("ping"); at(700, function () { rp.parentNode.classList.remove("ping"); }); });
         } else {
           at(t - 1100, function () { rp.classList.add("typing-on"); snd("tick"); });
           at(t, function () { rp.classList.remove("typing-on"); reveal(m); snd("recv"); });
         }
       });
+      rp.dispatchEvent(new CustomEvent("chatplay"));
     }
     if (reduce || !("IntersectionObserver" in window)) { showAll(); return; }
     new IntersectionObserver(function (es, ob) {
@@ -592,7 +595,7 @@
       dots.forEach(function (d, i) { d.classList.toggle("on", i === top); d.setAttribute("aria-current", i === top ? "true" : "false"); });
     }
     function step(k) { top = (top + k + n) % n; place(); }
-    function start() { stop(); if (reduce || paused) return; timer = setInterval(function () { if (!document.hidden) step(1); }, 5200); }
+    function start() { stop(); if (reduce || paused) return; timer = setInterval(function () { if (!document.hidden) step(1); }, 4200); }
     function stop() { if (timer) { clearInterval(timer); timer = null; } }
     $all("[data-deck-step]", sec).forEach(function (b) { b.addEventListener("click", function () { step(parseInt(b.getAttribute("data-deck-step"), 10)); start(); }); });
     dots.forEach(function (d, i) { d.addEventListener("click", function () { top = i; place(); start(); }); });
@@ -637,5 +640,104 @@
       if (d < now) { li.classList.add("past"); }
       else if (!nxt) { nxt = li; li.classList.add("next"); if (w) w.textContent = "Next up"; }
     });
+  });
+})();
+
+
+// ---------- Message flights between the two phones, and a soft message sound ----------
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var ctxA = null, unlocked = false;
+  function unlock() {
+    if (unlocked) return; unlocked = true;
+    try { var AC = window.AudioContext || window.webkitAudioContext; if (AC) { ctxA = new AC(); if (ctxA.resume) ctxA.resume(); } } catch (e) { ctxA = null; }
+  }
+  ["pointerdown", "touchstart", "keydown"].forEach(function (ev) { window.addEventListener(ev, unlock, { once: true, passive: true }); });
+  function tone(f, t0, dur, vol, type) {
+    var o = ctxA.createOscillator(), g = ctxA.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(f, ctxA.currentTime + t0);
+    g.gain.setValueAtTime(0.0001, ctxA.currentTime + t0);
+    g.gain.exponentialRampToValueAtTime(vol, ctxA.currentTime + t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctxA.currentTime + t0 + dur);
+    o.connect(g); g.connect(ctxA.destination); o.start(ctxA.currentTime + t0); o.stop(ctxA.currentTime + t0 + dur + 0.05);
+  }
+  var reduceM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.ZS = {
+    play: function (n) {
+      if (!ctxA || reduceM || document.hidden) return;
+      try {
+        if (n === "send") { tone(660, 0, 0.14, 0.05); tone(990, 0.06, 0.16, 0.04); }
+        else if (n === "recv") { tone(880, 0, 0.18, 0.06); tone(1320, 0.11, 0.26, 0.05); }
+      } catch (e) {}
+    }
+  };
+  var duo = $(".duo[data-flight]"); if (!duo) return;
+  var pa = $(".ph.pa", duo), pb = $(".ph.pb", duo), fly = $(".fly", duo), svg = $(".lx-orbit", duo);
+  var FL = +duo.getAttribute("data-flight") || 1000, timers = [], raf = 0;
+  function pt(P, t) { var u = 1 - t; return [u*u*u*P[0][0] + 3*u*u*t*P[1][0] + 3*u*t*t*P[2][0] + t*t*t*P[3][0], u*u*u*P[0][1] + 3*u*u*t*P[1][1] + 3*u*t*t*P[2][1] + t*t*t*P[3][1]]; }
+  var TOP = [[150, 300], [150, 70], [850, 70], [850, 300]], BOT = [[850, 300], [850, 530], [150, 530], [150, 300]];
+  function send(path) {
+    var r = svg.getBoundingClientRect(), d = duo.getBoundingClientRect(), t0 = null;
+    if (!r.width || !r.height) return;
+    cancelAnimationFrame(raf);
+    function frame(ts) {
+      if (t0 === null) t0 = ts;
+      var k = Math.min(1, (ts - t0) / (FL - 80)), e = k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2) / 2, p = pt(path, e);
+      fly.style.transform = "translate(" + (r.left - d.left + p[0] / 1000 * r.width) + "px," + (r.top - d.top + p[1] / 600 * r.height) + "px) scale(" + (0.6 + 0.4 * Math.sin(Math.PI * k)) + ")";
+      fly.style.opacity = String(Math.min(1, Math.sin(Math.PI * k) * 2.2));
+      if (k < 1) raf = requestAnimationFrame(frame); else fly.style.opacity = "0";
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  function plan() {
+    timers.forEach(clearTimeout); timers = [];
+    [[pa, TOP], [pb, BOT]].forEach(function (pp) {
+      var rp = $(".rp", pp[0]), st = +rp.getAttribute("data-start") || 0;
+      Array.prototype.forEach.call(rp.querySelectorAll(".m.me"), function (m) {
+        timers.push(setTimeout(function () { send(pp[1]); }, st + (+m.getAttribute("data-at") || 0)));
+      });
+    });
+  }
+  var ra = $(".rp", pa); if (ra && !reduceM) ra.addEventListener("chatplay", plan);
+})();
+
+
+// ---------- Box: pointer, drag and scroll depth ----------
+(function () {
+  var boxes = Array.prototype.slice.call(document.querySelectorAll(".bx3"));
+  if (!boxes.length) return;
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) return;
+  boxes.forEach(function (box) {
+    box.classList.add("js3d");
+    var ry = -34, rx = -24, ty = -34, tx = -24, drag = false, lastX = 0, lastY = 0, hover = false, visible = false, raf = 0, idle = 0;
+    function scrollBias() {
+      var r = box.getBoundingClientRect(), vh = window.innerHeight || 800;
+      var p = (r.top + r.height / 2) / vh;
+      return (p - 0.5) * -70;
+    }
+    function frame(t) {
+      var auto = (!drag && !hover) ? Math.sin(t / 2600) * 14 : 0;
+      var goalY = ty + scrollBias() * 0.8 + auto, goalX = tx;
+      ry += (goalY - ry) * 0.09; rx += (goalX - rx) * 0.09;
+      box.style.setProperty("--ry", ry.toFixed(2) + "deg");
+      box.style.setProperty("--rx", rx.toFixed(2) + "deg");
+      box.style.setProperty("--sh", (1 + Math.abs(Math.sin((ry * Math.PI) / 180)) * 0.25).toFixed(3));
+      if (visible) raf = requestAnimationFrame(frame);
+    }
+    new IntersectionObserver(function (es) {
+      visible = es[0].isIntersecting;
+      if (visible) { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+    }, { threshold: 0.05 }).observe(box);
+    box.addEventListener("pointermove", function (e) {
+      var r = box.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+      box.style.setProperty("--px", px.toFixed(3)); box.style.setProperty("--py", py.toFixed(3));
+      if (drag) { ty += (e.clientX - lastX) * 0.6; tx = Math.max(-60, Math.min(10, tx - (e.clientY - lastY) * 0.35)); lastX = e.clientX; lastY = e.clientY; }
+      else if (e.pointerType === "mouse") { hover = true; ty = -34 + px * 80; tx = -24 + py * -24; }
+    });
+    box.addEventListener("pointerleave", function () { hover = false; if (!drag) { tx = -24; ty = -34; } });
+    box.addEventListener("pointerdown", function (e) { drag = true; lastX = e.clientX; lastY = e.clientY; box.classList.add("drag"); try { box.setPointerCapture(e.pointerId); } catch (x) {} });
+    function end() { drag = false; box.classList.remove("drag"); tx = -24; }
+    box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
   });
 })();
