@@ -37,7 +37,7 @@
     function finish() {
       if (ld.getAttribute("data-gone")) return; ld.setAttribute("data-gone", "1");
       try { window.sessionStorage.setItem("zld", "1"); } catch (e) {}
-      ld.classList.add("out"); root.classList.remove("ld-on"); heroGo();
+      alive = false; ld.classList.add("out"); root.classList.remove("ld-on"); heroGo();
       setTimeout(function () { if (ld.parentNode) ld.parentNode.removeChild(ld); }, 1000);
     }
     if (reduce || seen) { if (ld.parentNode) ld.parentNode.removeChild(ld); heroGo(); return; }
@@ -48,15 +48,30 @@
     var NS = "http://www.w3.org/2000/svg";
     var clipPath = tz.querySelector("#tz-open path"), top = tz.querySelector(".tz-top"), low = tz.querySelector(".tz-low"), crease = tz.querySelector(".tz-crease");
     var lashG = tz.querySelector(".tz-lashes"), lashLow = tz.querySelector(".tz-lashes-low"), gaze = tz.querySelector(".tz-gaze"), stria = tz.querySelector(".tz-stria");
+    var pup = tz.querySelector(".tz-pupil"), refl = tz.querySelector(".tz-refl"), cheek = tz.querySelector(".tz-cheek"), svgEl = tz.querySelector(".tz-svg");
     var A = [120, 262], B = [880, 238];
     var lerp = function (a, b, k) { return a + (b - a) * k; };
-    // Iris fibres
-    var fib = "";
-    for (var i = 0; i < 72; i++) {
-      var an = (i / 72) * Math.PI * 2 + Math.sin(i * 7.1) * 0.03, r0 = 50 + (i % 3) * 3, r1 = 92 + ((i * 7) % 12);
-      fib += "M" + (500 + Math.cos(an) * r0).toFixed(1) + " " + (216 + Math.sin(an) * r0).toFixed(1) + "L" + (500 + Math.cos(an) * r1).toFixed(1) + " " + (216 + Math.sin(an) * r1).toFixed(1);
+    // Iris: warm fibres, dark fibres, a wavy collarette ring near the pupil
+    function rnd(i, s) { var v = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return v - Math.floor(v); }
+    function pol(a, r) { return [500 + Math.cos(a) * r, 216 + Math.sin(a) * r]; }
+    function fibres(n, r0min, r0var, r1min, r1var, seed) {
+      var d = "";
+      for (var i = 0; i < n; i++) {
+        var a = (i / n) * Math.PI * 2 + (rnd(i, seed) - 0.5) * 0.09;
+        var p0 = pol(a, r0min + rnd(i, seed + 1) * r0var), p2 = pol(a + (rnd(i, seed + 2) - 0.5) * 0.07, r1min + rnd(i, seed + 3) * r1var);
+        var pm = pol(a + (rnd(i, seed + 4) - 0.5) * 0.1, (r0min + r1min) / 2 + 6);
+        d += "M" + p0[0].toFixed(1) + " " + p0[1].toFixed(1) + "Q" + pm[0].toFixed(1) + " " + pm[1].toFixed(1) + " " + p2[0].toFixed(1) + " " + p2[1].toFixed(1);
+      }
+      return d;
     }
-    var fp = document.createElementNS(NS, "path"); fp.setAttribute("d", fib); fp.setAttribute("stroke", "#d49a52"); fp.setAttribute("stroke-opacity", ".28"); fp.setAttribute("stroke-width", "2"); fp.setAttribute("fill", "none"); stria.appendChild(fp);
+    function addPath(d, stroke, op, w) {
+      var p = document.createElementNS(NS, "path"); p.setAttribute("d", d); p.setAttribute("stroke", stroke); p.setAttribute("stroke-opacity", op); p.setAttribute("stroke-width", w); p.setAttribute("fill", "none"); p.setAttribute("stroke-linecap", "round"); stria.appendChild(p);
+    }
+    addPath(fibres(70, 46, 8, 70, 30, 1), "#a8662a", ".42", "3.2");
+    addPath(fibres(110, 48, 6, 84, 24, 2), "#efbd74", ".30", "1.5");
+    addPath(fibres(96, 60, 10, 98, 12, 3), "#190a04", ".50", "2.4");
+    var col = ""; for (var c = 0; c <= 140; c++) { var ca = (c / 140) * Math.PI * 2, cp = pol(ca, 66 + 4.5 * Math.sin(ca * 13) + 2 * Math.sin(ca * 5 + 1)); col += (c ? "L" : "M") + cp[0].toFixed(1) + " " + cp[1].toFixed(1); }
+    addPath(col + "Z", "#f0c27a", ".34", "2.6");
     // Lash shapes: tapered, curved, fanning outward. Direction swings from up to down as the lid closes.
     var JIT = []; for (var q = 0; q < 30; q++) JIT.push(0.5 + 0.5 * Math.sin(q * 12.9898 + 1.7));
     function bez(p0, p1, p2, p3, u) {
@@ -75,74 +90,133 @@
       var ex = p[0] + dx * len + px * curl * len * 1.7, ey = p[1] + dy * len + py * curl * len * 1.7;
       return "M" + (p[0] - px * w).toFixed(1) + " " + (p[1] - py * w).toFixed(1) + "Q" + mx.toFixed(1) + " " + my.toFixed(1) + " " + ex.toFixed(1) + " " + ey.toFixed(1) + "Q" + (mx + px * w * 0.7).toFixed(1) + " " + (my + py * w * 0.7).toFixed(1) + " " + (p[0] + px * w).toFixed(1) + " " + (p[1] + py * w).toFixed(1) + "Z";
     }
-    function paint(t) {
-      t = clamp(t, 0, 1);
-      var u1 = [300, lerp(344, 56, t)], u2 = [700, lerp(344, 46, t)], l1 = [300, lerp(344, 362, t)], l2 = [700, lerp(344, 366, t)];
+    // t is how open the eye is (0 shut, 1 open). w bends the shut lid into a smiling arch for the wink. dy lets the upper lid follow the gaze.
+    function paint(t, w, dy) {
+      t = clamp(t, 0, 1); w = clamp(w, 0, 1);
+      var base = lerp(344, 112, w), top1 = 72 + dy, top2 = 62 + dy;
+      var u1 = [300, lerp(base, top1, t)], u2 = [700, lerp(base, top2, t)], l1 = [300, lerp(base, 362, t)], l2 = [700, lerp(base, 366, t)];
       var up = ["M" + A[0] + " " + A[1] + "C" + u1[0] + " " + u1[1].toFixed(1) + " " + u2[0] + " " + u2[1].toFixed(1) + " " + B[0] + " " + B[1]];
       var lo = "C" + l2[0] + " " + l2[1].toFixed(1) + " " + l1[0] + " " + l1[1].toFixed(1) + " " + A[0] + " " + A[1];
       clipPath.setAttribute("d", up[0] + lo + "Z");
       top.setAttribute("d", up[0]);
       low.setAttribute("d", "M" + A[0] + " " + A[1] + "C" + l1[0] + " " + l1[1].toFixed(1) + " " + l2[0] + " " + l2[1].toFixed(1) + " " + B[0] + " " + B[1]);
-      var cy1 = lerp(300, 8, t), cy2 = lerp(296, -2, t);
+      var cy1 = lerp(lerp(300, 70, w), 8, t), cy2 = lerp(lerp(296, 66, w), -2, t);
       crease.setAttribute("d", "M150 238C320 " + cy1.toFixed(1) + " 690 " + cy2.toFixed(1) + " 860 214");
       crease.setAttribute("opacity", (0.12 + 0.5 * t).toFixed(2));
+      top.setAttribute("stroke-width", (9 + 4 * w).toFixed(1)); low.setAttribute("stroke-width", (3 + 3 * w).toFixed(1));
       var s = "", n = 26, swing = (1 - t) * Math.PI * 0.94;
       for (var i = 0; i < n; i++) {
         var u = 0.06 + (i / (n - 1)) * 0.9, p = bez(A, u1, u2, B, u), tn = dbez(A, u1, u2, B, u);
         var len = 34 + 26 * Math.sin(Math.PI * Math.min(1, u * 1.05)) * 0.6 + 20 * u + JIT[i] * 12;
         s += lash(p, tn, 1, 0.1 + u * 0.75 + swing * (0.75 + 0.25 * u), len * (0.7 + 0.3 * t), 3.4, 0.14);
       }
-      lashG.setAttribute("d", "");
       lashG.innerHTML = '<path d="' + s + '"/>';
       var s2 = "";
       for (var k = 0; k < 14; k++) {
-        var v = 0.14 + (k / 13) * 0.78, pl = bez(A, [300, lerp(344, 362, t)], [700, lerp(344, 366, t)], B, v), tl2 = dbez(A, [300, lerp(344, 362, t)], [700, lerp(344, 366, t)], B, v);
+        var v = 0.14 + (k / 13) * 0.78, pl = bez(A, [300, lerp(base, 362, t)], [700, lerp(base, 366, t)], B, v), tl2 = dbez(A, [300, lerp(base, 362, t)], [700, lerp(base, 366, t)], B, v);
         s2 += lash(pl, tl2, -1, -0.2 - v * 0.5, 16 + JIT[k + 4] * 10, 1.8, -0.1);
       }
       lashLow.innerHTML = '<path d="' + s2 + '"/>';
     }
     var easeOut = function (x) { return 1 - Math.pow(1 - x, 3); }, easeIn = function (x) { return x * x; }, easeIO = function (x) { return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
-    function tween(from, to, ms, ease, done) {
-      var t0 = null;
+    var easeSac = function (x) { var c1 = 0.7, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+    // State drawn every frame: lid openness, gaze, pupil size
+    var lid = { t: 0, w: 0 }, G = { x: -34, y: 10 }, PR = { v: 44 }, alive = true;
+    function anim(o, k, to, ms, ease, done) {
+      var from = o[k], t1 = null;
       function step(now) {
-        if (t0 === null) t0 = now;
-        var k = clamp((now - t0) / ms, 0, 1);
-        paint(from + (to - from) * ease(k));
-        if (k < 1) requestAnimationFrame(step); else if (done) done();
+        if (t1 === null) t1 = now;
+        var u = clamp((now - t1) / ms, 0, 1);
+        o[k] = from + (to - from) * ease(u);
+        if (u < 1) requestAnimationFrame(step); else if (done) done();
       }
       requestAnimationFrame(step);
     }
-    function look(x, y, ms) { gaze.style.transition = "transform " + ms + "ms cubic-bezier(.3,.7,.3,1)"; gaze.style.transform = "translate(" + x + "px," + y + "px)"; }
-    function blink(layer, hold, next, gx, gy) {
-      // The lid drops fast, rests a beat, then lifts a little slower.
-      tween(1, 0, 120, easeIn, function () {
+    // A saccade: the eye jumps fast, overshoots a touch and settles. Longer jumps take a little longer.
+    function saccade(x, y, done) {
+      var x0 = G.x, y0 = G.y, d = Math.max(70, 40 + Math.hypot(x - x0, y - y0) * 2.8), t1 = null;
+      function step(now) {
+        if (t1 === null) t1 = now;
+        var u = clamp((now - t1) / d, 0, 1), e = easeSac(u);
+        G.x = x0 + (x - x0) * e; G.y = y0 + (y - y0) * e;
+        if (u < 1) requestAnimationFrame(step); else if (done) done();
+      }
+      requestAnimationFrame(step);
+    }
+    function tick(now) {
+      if (!alive) return;
+      // Tiny constant drift and a slow pupil flutter keep the eye alive between jumps
+      var dx = Math.sin(now / 330) * 0.7 + Math.sin(now / 97) * 0.25, dyy = Math.cos(now / 290) * 0.55 + Math.sin(now / 121) * 0.2;
+      var gx = G.x + dx, gy = G.y + dyy, sx = 1 - Math.min(0.06, Math.abs(gx) / 700);
+      gaze.setAttribute("transform", "translate(" + gx.toFixed(2) + " " + gy.toFixed(2) + ") translate(500 216) scale(" + sx.toFixed(3) + " 1) translate(-500 -216)");
+      refl.setAttribute("transform", "translate(" + (gx * 0.5).toFixed(2) + " " + (gy * 0.5).toFixed(2) + ")");
+      pup.setAttribute("r", (PR.v + Math.sin(now / 420) * 0.9 + Math.sin(now / 155) * 0.4).toFixed(2));
+      paint(lid.t, lid.w, clamp(G.y, -12, 14) * 0.35);
+      cheek.setAttribute("opacity", (lid.w * 0.85).toFixed(2));
+      cheek.setAttribute("transform", "translate(0 " + (-46 * lid.w).toFixed(1) + ")");
+      svgEl.style.transform = lid.w > 0.001 ? "rotate(" + (-2.6 * lid.w).toFixed(2) + "deg) translateY(" + (-6 * lid.w).toFixed(1) + "px)" : "";
+      requestAnimationFrame(tick);
+    }
+    paint(0, 0, 0);
+    requestAnimationFrame(tick);
+    function blink(layer, hold, next, gx, gy, pr) {
+      // The lid drops fast, rests a beat, then lifts a little slower. The eye rolls up a touch as it shuts.
+      anim(G, "y", G.y - 5, 120, easeIn);
+      anim(lid, "t", 0, 120, easeIn, function () {
         tz.setAttribute("data-layer", layer);
         setTimeout(function () {
-          look(gx || 0, gy || 0, 0);
-          tween(0, 1, 230, easeOut, function () { setTimeout(next, hold); });
+          G.x = gx || 0; G.y = gy || 0; PR.v = pr || 44;
+          anim(lid, "t", 1, 230, easeOut, function () { setTimeout(next, hold); });
         }, 70);
       });
     }
-    paint(0); look(-34, 10, 0);
+    function wink(done) {
+      // One eye, one wink: the lid closes into a smile, the cheek lifts, then it opens again
+      saccade(0, 0);
+      setTimeout(function () {
+        tz.setAttribute("data-wink", "1");
+        anim(lid, "w", 1, 150, easeOut);
+        anim(lid, "t", 0, 180, easeIn, function () {
+          setTimeout(function () {
+            tz.removeAttribute("data-wink"); anim(lid, "w", 0, 280, easeIO);
+            anim(lid, "t", 1, 280, easeOut, function () { setTimeout(done, 240); });
+          }, 360);
+        });
+      }, 120);
+    }
+    function zoom() {
+      // The eye opens onto the page: we fall through the pupil
+      ld.classList.add("zm");
+      anim(PR, "v", 72, 1000, easeIn);
+      setTimeout(heroGo, 460);
+      setTimeout(finish, 1500);
+    }
     setTimeout(function () {
-      // The eye wakes slowly, looking a little to the side, then settles on you.
-      tween(0, 1, 520, easeIO, function () {
-        look(0, 0, 620);
+      // The eye wakes slowly, looking a little to the side, then jumps to you
+      anim(lid, "t", 1, 520, easeIO, function () {
         setTimeout(function () {
-          blink("1", 640, function () {
-            blink("2", 760, function () {
-              blink("3", 820, function () {
-                blink("0", 380, function () {
-                  tz.setAttribute("data-step", "word");
-                  setTimeout(finish, 1200);
-                }, 6, -2);
-              }, -4, 3);
-            }, 5, 2);
-          }, 0, 0);
-        }, 420);
+          saccade(0, 0, function () {
+            setTimeout(function () {
+              blink("1", 520, function () {
+                saccade(6, -3);
+                blink("2", 600, function () {
+                  blink("3", 680, function () {
+                    blink("0", 300, function () {
+                      saccade(-5, 2, function () {
+                        setTimeout(function () { saccade(0, 0); }, 260);
+                        tz.setAttribute("data-step", "word");
+                        setTimeout(function () { wink(zoom); }, 760);
+                      });
+                    }, 7, -3, 46);
+                  }, 0, 0, 44);
+                }, 0, 0, 44);
+              }, 0, 0, 36);
+            }, 260);
+          });
+        }, 380);
       });
-    }, 700);
-    setTimeout(finish, 12000);
+    }, 450);
+    setTimeout(finish, 14000);
   });
 
   // Scroll sequences: items appear one after the other, pictures swap
@@ -726,7 +800,7 @@
     }
     function frame(t) {
       var auto = (!drag && !hover) ? Math.sin(t / 2600) * 14 : 0;
-      var goalY = ty + scrollBias() * 0.8 + auto, goalX = tx;
+      var goalY = Math.max(-24, Math.min(-10, ty + scrollBias() * 0.25 + auto * 0.6)), goalX = Math.max(-26, Math.min(-14, tx));
       ry += (goalY - ry) * 0.09; rx += (goalX - rx) * 0.09;
       box.style.setProperty("--ry", ry.toFixed(2) + "deg");
       box.style.setProperty("--rx", rx.toFixed(2) + "deg");
@@ -745,7 +819,126 @@
     });
     box.addEventListener("pointerleave", function () { hover = false; if (!drag) { tx = -24; ty = -34; } });
     box.addEventListener("pointerdown", function (e) { drag = true; lastX = e.clientX; lastY = e.clientY; box.classList.add("drag"); try { box.setPointerCapture(e.pointerId); } catch (x) {} });
+    var downX = 0, downY = 0;
+    box.addEventListener("pointerdown", function (e) { downX = e.clientX; downY = e.clientY; });
+    box.addEventListener("click", function (e) { if (Math.abs(e.clientX - downX) + Math.abs(e.clientY - downY) < 6) box.classList.toggle("shut"); });
     function end() { drag = false; box.classList.remove("drag"); tx = -24; }
     box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
   });
+})();
+
+// ---------- Letter: each thought fades in toward the middle of the screen and eases out above it ----------
+(function () {
+  var bs = Array.prototype.slice.call(document.querySelectorAll("[data-letter] .zl-b"));
+  if (!bs.length) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var tick = 0;
+  function run() {
+    tick = 0;
+    var vh = window.innerHeight || 800;
+    bs.forEach(function (b) {
+      var t = b.querySelector(".zl-t"), r = t.getBoundingClientRect();
+      var c = (r.top + r.height / 2) / vh;
+      var o = c > 0.55 ? 1 - (c - 0.55) / 0.35 : (c < 0.35 ? 1 - (0.35 - c) / 0.3 : 1);
+      o = Math.max(0.08, Math.min(1, o));
+      b.style.setProperty("--o", o.toFixed(3));
+    });
+    var nt = document.querySelector(".note"), ph = document.querySelector(".note .photo-frame");
+    if (nt && ph) { var nr = nt.getBoundingClientRect(), rp = Math.max(0, Math.min(1, -nr.top / Math.max(1, nr.height - vh))); ph.style.setProperty("--rp", rp.toFixed(3)); }
+  }
+  function req() { if (!tick) tick = requestAnimationFrame(run); }
+  window.addEventListener("scroll", req, { passive: true });
+  window.addEventListener("resize", req);
+  run();
+})();
+
+// ---------- Link types: drifting cards with arrows that move them faster ----------
+(function () {
+  var root = document.querySelector("[data-lm-root]");
+  if (!root) return;
+  var track = root.querySelector(".lm-track");
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var x = 0, target = null, last = 0, vis = false, hover = false, raf = 0, BASE = 34;
+  function half() { return track.scrollWidth / 2 + (parseFloat(getComputedStyle(track).columnGap) || 0) / 2; }
+  function step() { var c = track.querySelector(".lm-card"); return c ? c.getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 0) : 300; }
+  function frame(t) {
+    var dt = last ? Math.min(0.05, (t - last) / 1000) : 0; last = t;
+    var h = half();
+    if (target !== null) {
+      var d = target - x; x += d * Math.min(1, dt * 7);
+      if (Math.abs(d) < 0.5) { x = target; target = null; }
+    } else if (!hover) { x -= BASE * dt; }
+    if (x <= -h) { x += h; if (target !== null) target += h; }
+    if (x > 0) { x -= h; if (target !== null) target -= h; }
+    track.style.transform = "translateX(" + x.toFixed(2) + "px)";
+    if (vis) raf = requestAnimationFrame(frame); else last = 0;
+  }
+  new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (vis) { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); } }, { threshold: 0.01 }).observe(root);
+  root.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") hover = true; });
+  root.addEventListener("pointerleave", function () { hover = false; });
+  Array.prototype.forEach.call(root.querySelectorAll("[data-lm]"), function (b) {
+    b.addEventListener("click", function () {
+      var dir = parseInt(b.getAttribute("data-lm"), 10), base = target !== null ? target : x;
+      target = base - dir * step() * 2;
+    });
+  });
+})();
+
+// ---------- Postcards: arrows move the row along ----------
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pcwrap]"), function (w) {
+    var row = w.querySelector(".lx-cards");
+    Array.prototype.forEach.call(w.querySelectorAll("[data-pcarr]"), function (b) {
+      b.addEventListener("click", function () {
+        var dir = parseInt(b.getAttribute("data-pcarr"), 10), c = row.querySelector(".pc");
+        var step = c ? c.getBoundingClientRect().width + (parseFloat(getComputedStyle(row).columnGap) || 0) : row.clientWidth;
+        var max = row.scrollWidth - row.clientWidth;
+        if (dir > 0 && row.scrollLeft >= max - 4) row.scrollTo({ left: 0 });
+        else if (dir < 0 && row.scrollLeft <= 4) row.scrollTo({ left: max });
+        else row.scrollBy({ left: dir * step });
+      });
+    });
+  });
+})();
+
+// ---------- Letter book: pages turn, ink writes itself in on the pages you can see ----------
+(function () {
+  var bk = document.querySelector("[data-book]");
+  var flat = document.querySelector("[data-flat]");
+  if (flat) {
+    var row = flat.querySelector(".bk-flat-row"), slides = Array.prototype.slice.call(row.querySelectorAll(".bk-slide"));
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { var pg = e.target.querySelector(".bk-pg"); if (pg) pg.classList.toggle("live", e.isIntersecting && e.intersectionRatio > 0.6); }); }, { root: row, threshold: [0.6] });
+    slides.forEach(function (s) { io.observe(s); });
+    Array.prototype.forEach.call(flat.querySelectorAll("[data-flat-arr]"), function (b) {
+      b.addEventListener("click", function () { row.scrollBy({ left: parseInt(b.getAttribute("data-flat-arr"), 10) * (slides[0].getBoundingClientRect().width + 16), behavior: "smooth" }); });
+    });
+  }
+  if (!bk) return;
+  var book = bk.querySelector(".bk-book"), leaves = Array.prototype.slice.call(bk.querySelectorAll(".bk-leaf")), N = leaves.length, cur = 0;
+  var prev = bk.querySelector("[data-bk='-1']"), next = bk.querySelector("[data-bk='1']"), count = bk.querySelector(".bk-count");
+  function show() {
+    leaves.forEach(function (l, i) { l.classList.toggle("flipped", i < cur); if (!l.getAttribute("data-moving")) l.style.setProperty("--z", ((i < cur ? i + 1 : N - i) * 0.7) + "px"); });
+    book.setAttribute("data-spread", cur);
+    Array.prototype.forEach.call(bk.querySelectorAll(".bk-pg.live"), function (p) { p.classList.remove("live"); });
+    var a = leaves[cur - 1], b = leaves[cur];
+    setTimeout(function () {
+      if (a) a.querySelector(".bk-back .bk-pg").classList.add("live");
+      if (b) b.querySelector(".bk-front .bk-pg").classList.add("live");
+    }, 450);
+    prev.disabled = cur === 0; next.disabled = cur === N;
+    count.textContent = cur === 0 ? "Cover" : cur === N ? "The end" : "Page " + (cur * 2 - 1) + " and " + (cur * 2);
+  }
+  function go(d) {
+    var n = Math.max(0, Math.min(N, cur + d)); if (n === cur) return;
+    var l = leaves[d > 0 ? cur : cur - 1]; l.setAttribute("data-moving", "1"); l.style.setProperty("--z", "30px");
+    cur = n; show();
+    setTimeout(function () { var k = Array.prototype.indexOf.call(leaves, l); l.removeAttribute("data-moving"); l.style.setProperty("--z", ((k < cur ? k + 1 : N - k) * 0.7) + "px"); }, 1000);
+  }
+  prev.addEventListener("click", function () { go(-1); }); next.addEventListener("click", function () { go(1); });
+  book.addEventListener("click", function (e) { var r = book.getBoundingClientRect(), x = e.clientX - r.left; if (x > r.width / 2) go(1); else if (cur > 0) go(-1); });
+  document.addEventListener("keydown", function (e) { if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); });
+  var sx = null;
+  book.addEventListener("pointerdown", function (e) { sx = e.clientX; });
+  book.addEventListener("pointerup", function (e) { if (sx === null) return; var dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 50) { e.stopPropagation(); go(dx < 0 ? 1 : -1); } });
+  show();
 })();

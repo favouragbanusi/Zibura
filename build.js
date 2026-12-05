@@ -1445,6 +1445,51 @@ const ZC = {
   p9: T("zc.p9", "Zi Republic is the world that grew out of the ideas behind Zibura. A country built around expression, individuality and the freedom to define yourself on your own terms."),
   p10: T("zc.p10", "I hope everyone who encounters Zibura finds a little piece of themselves in it. And perhaps, in time, finds a little home in Zi Republic too.")
 };
+// Founder's note as a book (launch mode only)
+const inkWords = (t, mark) => {
+  const kind = /^(ul|ci):/.test(mark || "") ? mark.slice(0, 2) : "hl";
+  const m = (mark || "").replace(/^(ul|ci):/, "").toLowerCase().replace(/[^a-z’'\s]/g, "").split(/\s+/).filter(Boolean);
+  const ws = t.split(/\s+/);
+  let at = -1;
+  if (m.length) for (let i = 0; i + m.length <= ws.length; i++) { if (m.every((x, j) => ws[i + j].toLowerCase().replace(/[^a-z’']/g, "") === x)) { at = i; break; } }
+  const sp = (w, i) => `<span class="w" style="--i:${i}">${w}</span>`;
+  return ws.map((w, i) => {
+    if (at < 0 || i < at || i >= at + m.length) return sp(w, i);
+    const inner = sp(w, i);
+    if (i === at && m.length === 1) return `<span class="mk mk-${kind}">${inner}</span>`;
+    if (i === at) return `<span class="mk mk-${kind}">${inner}`;
+    if (i === at + m.length - 1) return `${inner}</span>`;
+    return inner;
+  }).join(" ");
+};
+const SC = {
+  star: `<svg viewBox="0 0 60 60" aria-hidden="true"><path pathLength="1" d="M30 6l6 18 19 1-15 12 5 19-15-11-16 10 6-18L6 25l19-1z"/></svg>`,
+  arrow: `<svg viewBox="0 0 90 60" aria-hidden="true"><path pathLength="1" d="M6 44C26 10 58 8 80 30M80 30l-16-2M80 30l-4 15"/></svg>`,
+  loop: `<svg viewBox="0 0 90 50" aria-hidden="true"><path pathLength="1" d="M4 34C20 8 40 8 40 26S20 46 30 30 60 6 86 22"/></svg>`,
+  spiral: `<svg viewBox="0 0 60 60" aria-hidden="true"><path pathLength="1" d="M30 30c0-4 6-4 6 1s-8 8-12 2-2-16 8-16 18 10 14 22-20 16-30 8"/></svg>`,
+  burst: `<svg viewBox="0 0 60 60" aria-hidden="true"><path pathLength="1" d="M30 8v14M30 38v14M8 30h14M38 30h14M14 14l9 9M37 37l9 9M46 14l-9 9M23 37l-9 9"/></svg>`,
+  wave: `<svg viewBox="0 0 120 20" aria-hidden="true"><path pathLength="1" d="M3 10q8-9 16 0t16 0 16 0 16 0 16 0 16 0 16 0"/></svg>`
+};
+const BK_DEC = [["star", "d1"], ["arrow", "d2"], ["spiral", "d3"], ["burst", "d1"], ["loop", "d2"], ["star", "d3"], ["arrow", "d1"], ["burst", "d2"], ["spiral", "d1"], ["loop", "d3"], ["star", "d2"]];
+let bkN = 0;
+const BK_TXT = (k, cls, mark) => { const d = BK_DEC[bkN++ % BK_DEC.length]; return `<div class="bk-pg bk-text${cls ? " " + cls : ""}"><span class="bk-top">${SC.wave}</span><p class="bk-t">${inkWords(ZC[k], mark)}</p><span class="bk-dec ${d[1]}">${SC[d[0]]}</span></div>`; };
+const BK_PAGES = [
+  `<div class="bk-pg bk-cover"><span class="bk-spine"></span><span class="bk-band"></span><span class="bk-frame"></span><span class="bk-cd c1">${SC.star}</span><span class="bk-cd c2">${SC.burst}</span><p class="bk-from">${TR("note.cover-from", "From the")}</p><h1 class="bk-title">${TR("note.cover-title", "Zi-in-Chief")}</h1><span class="bk-cwave">${SC.wave}</span><span class="bk-open">${TR("note.open", "Open")}<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>`,
+  `<div class="bk-pg bk-photo"><span class="bk-tape t1"></span><span class="bk-tape t2"></span><div class="bk-snap"><img src="/assets/ruova.jpg" alt="${TR("note.alt", "Ruova, founder of Zibura")}" width="1000" height="1500"><p class="bk-cap">${T("note.ruova", "Ruova")}</p></div><p class="bk-role">${T("note.ziinchief", "Zi-in-Chief")}</p><span class="bk-dec d2">${SC.arrow}</span></div>`,
+  BK_TXT("p1", "lead", "freedom"), BK_TXT("p2", "", "ul:fluent"), BK_TXT("p3"), BK_TXT("p4", "big", "every version of you."), BK_TXT("p5", "", "ci:country?"), BK_TXT("p6", "", "ul:get a say"), BK_TXT("p7", "big", "start one."), BK_TXT("p8", "giant", "ci:Zi Republic"), BK_TXT("p9", "", "freedom to define yourself"), BK_TXT("p10", "big", "little home"),
+  `<div class="bk-pg bk-sign"><span class="bk-top">${SC.wave}</span><p class="signature" aria-label="Ruova">${T("note.ruova", "Ruova")}</p><span class="bk-dec d3">${SC.star}</span></div>`,
+  `<div class="bk-pg bk-end"><span class="bk-frame"></span><p class="bk-mark">${TR("note.end", "Zibura")}</p></div>`
+].map((pg, i) => (/bk-text/.test(pg) ? pg.replace(/<\/div>$/, `<span class="bk-num">${i - 1}</span></div>`) : pg));
+const BK_LEAVES = Array.from({ length: BK_PAGES.length / 2 }, (_, i) => `<div class="bk-leaf" style="--i:${i}"><div class="bk-face bk-front">${BK_PAGES[2 * i]}</div><div class="bk-face bk-back">${BK_PAGES[2 * i + 1]}</div></div>`).join("");
+const NOTE_BOOK = `<main class="bkpage">
+  <div class="bk" data-book aria-label="${TR("note.book", "A letter from Ruova, in pages")}">
+    <div class="bk-stage"><div class="bk-book" data-spread="0">${BK_LEAVES}</div></div>
+    <div class="bk-ctl"><button type="button" class="lm-arr" data-bk="-1" aria-label="${TR("note.prev", "Previous page")}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="bk-count" aria-live="polite"></span><button type="button" class="lm-arr" data-bk="1" aria-label="${TR("note.next", "Next page")}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  </div>
+  <div class="bk-flat" data-flat><div class="bk-flat-row">${BK_PAGES.map((p) => `<div class="bk-slide">${p}</div>`).join("")}</div>
+    <div class="bk-ctl"><button type="button" class="lm-arr" data-flat-arr="-1" aria-label="${TR("note.prev", "Previous page")}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="lm-arr" data-flat-arr="1" aria-label="${TR("note.next", "Next page")}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+<script src="/assets/lx.js?v=${BUILD_V}" defer></script>
+</main>`;
 // Founder's note
 write(
   "note/index.html",
@@ -1452,18 +1497,15 @@ write(
     title: TR("note.meta-title", "From the Zi-in-Chief | Zibura"),
     description: TR("note.meta-description", "A letter from Ruova, founder of Zibura and Zi-in-Chief."),
     page: "note",
-    body: `<main class="note">
+    body: LAUNCH ? NOTE_BOOK : `<main class="note">
   <div class="photo" data-reveal><div class="photo-frame"><img src="/assets/ruova.jpg" alt="Ruova, founder of Zibura" width="1000" height="1500"></div>
     <h1 class="who-name">${T("note.ruova", "Ruova")}</h1>
     <p class="who-role">${T("note.ziinchief", "Zi-in-Chief")}</p>
   </div>
   <div class="body">
 ${LAUNCH ? `    <p class="lead-b scrollwords" data-scrollwords>${T("zc.p1", "Expression is one of the most human things we do. There’s no single right way to express yourself, and I think there’s something quite special about having the freedom to do it.")}</p>
-    <div class="letter">
-      ${["p2","p3","p4","p5","p6","p7","p8","p9","p10"].map((k) => {
-        let t = ZC[k];
-        return `<p data-reveal>${t}</p>`;
-      }).join("\n      ")}
+    <div class="zl" data-letter>
+      ${[["p2","a"],["p3","b"],["p4","c big"],["p5","a"],["p6","b"],["p7","c"],["p8","a giant"],["p9","b"],["p10","c big"]].map((k) => `<div class="zl-b ${k[1]}"><p class="zl-t scrollwords" data-scrollwords>${ZC[k[0]]}</p></div>`).join("\n      ")}
     </div>
 ` : `    <p class="lead-b scrollwords" data-scrollwords>${T("founder_lead", "Expression is the most human thing we do. There's no single right way to exist, and every side of you, every version, deserves space.")}</p>
     <div class="letter">
@@ -1799,10 +1841,7 @@ for (const f of [
   "hero.jpg",
   "zi-card-seal.png",
   "zi-card-bg.png",
-  "zi-card-back.png",
-  "email-hero.gif",
-  "email-slides.gif",
-  "email-chat.gif"
+  "zi-card-back.png"
 ]) {
   write("assets/" + f, fs.readFileSync(find(f)));
 }
