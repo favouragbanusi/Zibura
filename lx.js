@@ -42,28 +42,8 @@
     }
     if (reduce || seen) { if (ld.parentNode) ld.parentNode.removeChild(ld); heroGo(); return; }
     root.classList.add("ld-on");
-    ld.addEventListener("click", function (e) { if (!e.target.closest("[data-sound]")) finish(); });
+    ld.addEventListener("click", function (e) { finish(); });
     window.addEventListener("keydown", function (e) { if (e.key === "Escape" || e.key === "Enter") finish(); });
-
-    var snd = tz.querySelector("[data-sound]"), on = false, ctx = null;
-    function tone() {
-      if (!on) return;
-      try {
-        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-        [523.25, 659.25].forEach(function (f, i) {
-          var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + i * 0.14;
-          o.type = "sine"; o.frequency.value = f;
-          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
-          o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.36);
-        });
-      } catch (e) {}
-    }
-    if (snd) snd.addEventListener("click", function () {
-      on = !on;
-      snd.setAttribute("aria-pressed", on ? "true" : "false");
-      snd.firstChild.textContent = on ? "Sound on" : "Sound off";
-      if (on) { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.resume) ctx.resume(); } catch (e) {} }
-    });
 
     var NS = "http://www.w3.org/2000/svg";
     var clipPath = tz.querySelector("#tz-open path"), top = tz.querySelector(".tz-top"), low = tz.querySelector(".tz-low"), crease = tz.querySelector(".tz-crease");
@@ -221,12 +201,17 @@
   // Share the site link
   $all("[data-share]").forEach(function (b) {
     var label = b.textContent;
+    function note(t) { b.textContent = t; setTimeout(function () { b.textContent = label; }, 2400); }
     b.addEventListener("click", function () {
       var url = location.origin + "/";
-      if (navigator.share) { navigator.share({ title: "Zibura | The Link", url: url }).catch(function () {}); return; }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(function () { b.textContent = "Link copied"; setTimeout(function () { b.textContent = label; }, 2200); }).catch(function () {});
+      var data = { title: "Zibura | The Link", text: "Saw this and thought of you.", url: url };
+      if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+      function legacy() {
+        var t = document.createElement("textarea"); t.value = url; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;opacity:0;top:0;left:0";
+        document.body.appendChild(t); t.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(t); note(ok ? "Link copied" : url);
       }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { note("Link copied"); }).catch(legacy); else legacy();
     });
   });
 
@@ -583,21 +568,74 @@
     }
   });
 
-  // ---------- Film: plays quietly as a preview, plays with sound on a tap ----------
+  // ---------- Film: plays on its own, quietly, while on screen ----------
   $all("[data-video]").forEach(function (w) {
-    var v = w.querySelector("video"), b = w.querySelector(".vid-play"); if (!v || !b) return;
-    var full = false;
-    function preview() { full = false; v.controls = false; v.loop = true; v.muted = true; w.classList.remove("playing"); }
-    if ("IntersectionObserver" in window && !reduce) {
-      new IntersectionObserver(function (es) {
-        es.forEach(function (e) { if (full) return; if (e.isIntersecting) { var pr = v.play(); if (pr && pr.catch) { pr.catch(function () {}); } } else { v.pause(); } });
-      }, { threshold: 0.45 }).observe(w);
+    var v = w.querySelector("video"); if (!v) return;
+    v.muted = true; v.loop = true; v.playsInline = true;
+    if (reduce) { v.removeAttribute("autoplay"); v.pause(); return; }
+    function go() { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) go(); else v.pause(); }); }, { threshold: 0.25 }).observe(w);
+    } else go();
+  });
+
+  // ---------- Card deck hero ----------
+  $all("[data-deck]").forEach(function (sec) {
+    var stack = sec.querySelector("[data-deck-stack]"); if (!stack) return;
+    var cards = $all(".dk-card", stack), dots = $all(".dk-dot", stack), n = cards.length, top = 0, timer = null, paused = false;
+    function place() {
+      cards.forEach(function (c, i) {
+        var d = (i - top + n) % n; c.setAttribute("data-p", String(d));
+        c.setAttribute("aria-hidden", d === 0 ? "false" : "true");
+      });
+      var nEl = sec.querySelector("[data-deck-n]"); if (nEl) nEl.textContent = "0" + (top + 1);
+      dots.forEach(function (d, i) { d.classList.toggle("on", i === top); d.setAttribute("aria-current", i === top ? "true" : "false"); });
     }
-    b.addEventListener("click", function () {
-      full = true; v.muted = false; v.loop = false; v.controls = true; w.classList.add("playing");
-      try { v.currentTime = 0; } catch (e) {}
-      var pr = v.play(); if (pr && pr.catch) { pr.catch(function () { v.muted = true; v.play(); }); }
+    function step(k) { top = (top + k + n) % n; place(); }
+    function start() { stop(); if (reduce || paused) return; timer = setInterval(function () { if (!document.hidden) step(1); }, 5200); }
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+    $all("[data-deck-step]", sec).forEach(function (b) { b.addEventListener("click", function () { step(parseInt(b.getAttribute("data-deck-step"), 10)); start(); }); });
+    dots.forEach(function (d, i) { d.addEventListener("click", function () { top = i; place(); start(); }); });
+    cards.forEach(function (c) { c.addEventListener("click", function () { if (c.getAttribute("data-p") !== "0") { top = cards.indexOf(c); place(); start(); } else { step(1); start(); } }); });
+    stack.addEventListener("mouseenter", function () { paused = true; stop(); });
+    stack.addEventListener("mouseleave", function () { paused = false; start(); });
+    stack.addEventListener("focusin", function () { paused = true; stop(); });
+    stack.addEventListener("focusout", function () { paused = false; start(); });
+    stack.addEventListener("keydown", function (e) { if (e.key === "ArrowRight") { step(1); start(); } else if (e.key === "ArrowLeft") { step(-1); start(); } });
+    var sx = null;
+    stack.addEventListener("pointerdown", function (e) { sx = e.clientX; });
+    stack.addEventListener("pointerup", function (e) { if (sx === null) return; var d = e.clientX - sx; sx = null; if (Math.abs(d) > 40) { step(d < 0 ? 1 : -1); start(); } });
+    if (!reduce && window.matchMedia("(hover: hover)").matches) {
+      sec.addEventListener("pointermove", function (e) {
+        var r = sec.getBoundingClientRect(); var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        stack.style.setProperty("--px", (x * 10).toFixed(2) + "deg"); stack.style.setProperty("--py", (y * -6).toFixed(2) + "deg");
+      });
+      sec.addEventListener("pointerleave", function () { stack.style.setProperty("--px", "0deg"); stack.style.setProperty("--py", "0deg"); });
+    }
+    place(); start();
+  });
+
+  // ---------- Ministries accordion ----------
+  $all("[data-acc]").forEach(function (acc) {
+    var rows = $all(".rb-it-row", acc);
+    rows.forEach(function (row) {
+      var btn = row.querySelector("button");
+      btn.addEventListener("click", function () {
+        var open = !row.classList.contains("open");
+        rows.forEach(function (r) { r.classList.remove("open"); r.querySelector("button").setAttribute("aria-expanded", "false"); });
+        if (open) { row.classList.add("open"); btn.setAttribute("aria-expanded", "true"); }
+      });
     });
-    v.addEventListener("ended", function () { preview(); var pr = v.play(); if (pr && pr.catch) { pr.catch(function () {}); } });
+  });
+
+  // ---------- Republic calendar: mark what is next ----------
+  $all("[data-days]").forEach(function (ol) {
+    var now = new Date(), nxt = null;
+    $all("li", ol).forEach(function (li) {
+      var d = new Date(li.getAttribute("data-iso") + "T23:59:59");
+      var w = li.querySelector("[data-when]");
+      if (d < now) { li.classList.add("past"); }
+      else if (!nxt) { nxt = li; li.classList.add("next"); if (w) w.textContent = "Next up"; }
+    });
   });
 })();

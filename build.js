@@ -1020,7 +1020,7 @@ function waitlistPage() {
   }).join("");
   return bare({
     title: LAUNCH ? TR("waitlist.launch-meta-title", "Join the Zibura waitlist | The Link") : TR("waitlist.meta-title", "Zibura | Coming soon"),
-    description: LAUNCH ? TR("waitlist.launch-meta-description", "Join the Zibura waitlist to shop The Link first. The shop opens April 18, 2027.") : TR("waitlist.meta-description", "Zi Republic is about to open its borders. Join the Zibura waitlist for first word on the capsule collection."),
+    description: LAUNCH ? TR("waitlist.launch-meta-description", "Join the Zibura waitlist and be first to know when The Link goes live.") : TR("waitlist.meta-description", "Zi Republic is about to open its borders. Join the Zibura waitlist for first word on the capsule collection."),
     page: "waitlist",
     body: `<div class="mu">
 <header class="mu-top">
@@ -1035,7 +1035,7 @@ function waitlistPage() {
   <div class="mu-sky">${wlSky ? `<img src="/assets/waitlist-sky.${wlSky.ext}" alt="" fetchpriority="high">` : ""}</div>
   <div class="mu-hero-in">
     <h1 class="mu-h1 mu-in" style="--d:.5s">${LAUNCH ? T("waitlist.launch-headline", "Good things happen when we link.") : T("waitlist.headline", "Zi Republic is about to open its borders&hellip;")}</h1>
-    <div class="mu-count mu-in" style="--d:.8s" data-jn-count data-date="${TR("join.count-date", "2027-04-18")}" role="timer" aria-label="${esc(TR("join.count-label", "Countdown to 18 April 2027"))}">
+    ${LAUNCH ? "" : `    <div class="mu-count mu-in" style="--d:.8s" data-jn-count data-date="${TR("join.count-date", "2027-04-18")}" role="timer" aria-label="${esc(TR("join.count-label", "Countdown to 18 April 2027"))}">
       <div class="mu-count-row">
         <div><b data-u="d">00</b><span>${T("join.count-days", "Days")}</span></div><i>:</i>
         <div><b data-u="h">00</b><span>${T("join.count-hours", "Hours")}</span></div><i>:</i>
@@ -1043,7 +1043,7 @@ function waitlistPage() {
         <div><b data-u="s">00</b><span>${T("join.count-seconds", "Seconds")}</span></div>
       </div>
       <p class="mu-count-done" hidden>${T("join.count-done", "The doors are open.")}</p>
-    </div>
+    </div>`}
     <a class="mu-btn mu-in" style="--d:1.1s" href="#waitlist" data-mu-go>${T("join.button", "Join the waitlist")}</a>
   </div>
   <a class="mu-down mu-in" style="--d:1.5s" href="#waitlist" data-mu-go aria-label="${esc(TR("join.scroll-label", "Scroll down"))}">${SV('<path d="M12 5v14M6 13l6 6 6-6"/>')}</a>
@@ -1054,7 +1054,7 @@ function waitlistPage() {
     <div class="mu-grid" aria-hidden="false">${tiles}</div>
     <div class="mu-core">
       <img class="mu-mark" src="/assets/logo-wordmark-navy.png" alt="Zibura" width="636" height="120">
-      <p class="mu-tag">${LAUNCH ? T("waitlist.launch-tagline", "Join the waitlist. Waitlist members shop The Link first.") : T("waitlist.tagline", "Be the first through the door when the capsule collection opens.")}</p>
+      <p class="mu-tag">${LAUNCH ? T("waitlist.launch-tagline", "Join the waitlist and be first to know when The Link goes live.") : T("waitlist.tagline", "Be the first through the door when the capsule collection opens.")}</p>
       <form class="mu-mail" novalidate data-mu-mail>
         <label class="sr" for="mu-email">${T("forms.email", "Email")}</label>
         <input id="mu-email" type="email" name="email" autocomplete="email" placeholder="${esc(TR("waitlist.placeholder", "your@email.com"))}" required>
