@@ -788,6 +788,7 @@
 (function () {
   var boxes = Array.prototype.slice.call(document.querySelectorAll(".bx3"));
   if (!boxes.length) return;
+  boxes.forEach(function (b) { b.classList.add("shut"); b.addEventListener("click", function () { b.classList.add("tapped"); }); });
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduce) return;
   boxes.forEach(function (box) {
@@ -876,26 +877,33 @@
   new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (vis) { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); } }, { threshold: 0.01 }).observe(root);
   root.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") hover = true; });
   root.addEventListener("pointerleave", function () { hover = false; });
+  var hold = 0;
   Array.prototype.forEach.call(root.querySelectorAll("[data-lm]"), function (b) {
     b.addEventListener("click", function () {
-      var dir = parseInt(b.getAttribute("data-lm"), 10), base = target !== null ? target : x;
-      target = base - dir * step() * 2;
+      var dir = parseInt(b.getAttribute("data-lm"), 10), cards = Array.prototype.slice.call(track.querySelectorAll(".lm-card"));
+      var vw = root.getBoundingClientRect().width, cur = target !== null ? target : x, best = 0, bd = 1e9;
+      cards.forEach(function (c, i) { var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 + cur - vw / 2); if (d < bd) { bd = d; best = i; } });
+      var k = best + dir, c2 = cards[Math.max(0, Math.min(cards.length - 1, k))];
+      target = vw / 2 - (c2.offsetLeft + c2.offsetWidth / 2);
+      hold = performance.now() + 5000;
     });
   });
+  var _f = frame;
+  frame = function (t) { if (hold && t < hold && target === null) { last = t; track.style.transform = "translateX(" + x.toFixed(2) + "px)"; if (vis) raf = requestAnimationFrame(frame); return; } return _f(t); };
 })();
 
-// ---------- Postcards: arrows move the row along ----------
+// ---------- Postcards: arrows bring the next card front and centre ----------
 (function () {
   Array.prototype.forEach.call(document.querySelectorAll("[data-pcwrap]"), function (w) {
     var row = w.querySelector(".lx-cards");
     Array.prototype.forEach.call(w.querySelectorAll("[data-pcarr]"), function (b) {
       b.addEventListener("click", function () {
-        var dir = parseInt(b.getAttribute("data-pcarr"), 10), c = row.querySelector(".pc");
-        var step = c ? c.getBoundingClientRect().width + (parseFloat(getComputedStyle(row).columnGap) || 0) : row.clientWidth;
-        var max = row.scrollWidth - row.clientWidth;
-        if (dir > 0 && row.scrollLeft >= max - 4) row.scrollTo({ left: 0 });
-        else if (dir < 0 && row.scrollLeft <= 4) row.scrollTo({ left: max });
-        else row.scrollBy({ left: dir * step });
+        var dir = parseInt(b.getAttribute("data-pcarr"), 10), cards = Array.prototype.slice.call(row.querySelectorAll(".pc"));
+        var mid = row.scrollLeft + row.clientWidth / 2, best = 0, bd = 1e9;
+        cards.forEach(function (c, i) { var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } });
+        var k = best + dir; if (k >= cards.length) k = 0; if (k < 0) k = cards.length - 1;
+        var c2 = cards[k];
+        row.scrollTo({ left: c2.offsetLeft + c2.offsetWidth / 2 - row.clientWidth / 2, behavior: "smooth" });
       });
     });
   });
@@ -906,12 +914,29 @@
   var bk = document.querySelector("[data-book]");
   var flat = document.querySelector("[data-flat]");
   if (flat) {
-    var row = flat.querySelector(".bk-flat-row"), slides = Array.prototype.slice.call(row.querySelectorAll(".bk-slide"));
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { var pg = e.target.querySelector(".bk-pg"); if (pg) pg.classList.toggle("live", e.isIntersecting && e.intersectionRatio > 0.6); }); }, { root: row, threshold: [0.6] });
-    slides.forEach(function (s) { io.observe(s); });
-    Array.prototype.forEach.call(flat.querySelectorAll("[data-flat-arr]"), function (b) {
-      b.addEventListener("click", function () { row.scrollBy({ left: parseInt(b.getAttribute("data-flat-arr"), 10) * (slides[0].getBoundingClientRect().width + 16), behavior: "smooth" }); });
-    });
+    var row = flat.querySelector(".bk-flat-row"), slides = Array.prototype.slice.call(row.querySelectorAll(".bk-slide")), n = slides.length, at = 0, busy = false;
+    function paint() {
+      slides.forEach(function (s, i) {
+        s.classList.toggle("past", i < at); s.classList.toggle("cur", i === at);
+        if (!s.getAttribute("data-moving")) s.style.zIndex = i < at ? i + 1 : n - i;
+        var pg = s.querySelector(".bk-pg"); if (pg && i !== at) pg.classList.remove("live");
+      });
+      setTimeout(function () { var pg = slides[at].querySelector(".bk-pg"); if (pg) pg.classList.add("live"); }, 500);
+      var c = flat.querySelector(".bk-count"); if (c) c.textContent = at === 0 ? "Cover" : at === n - 1 ? "The end" : "Page " + at + " of " + (n - 2);
+      Array.prototype.forEach.call(flat.querySelectorAll("[data-flat-arr]"), function (b) { var d = parseInt(b.getAttribute("data-flat-arr"), 10); b.disabled = (d < 0 && at === 0) || (d > 0 && at === n - 1); });
+    }
+    function turn(d) {
+      var t = Math.max(0, Math.min(n - 1, at + d)); if (t === at || busy) return;
+      var mv = slides[d > 0 ? at : t]; mv.setAttribute("data-moving", "1"); mv.style.zIndex = 100; busy = true;
+      at = t; paint();
+      setTimeout(function () { mv.removeAttribute("data-moving"); paint(); busy = false; }, 950);
+    }
+    Array.prototype.forEach.call(flat.querySelectorAll("[data-flat-arr]"), function (b) { b.addEventListener("click", function () { turn(parseInt(b.getAttribute("data-flat-arr"), 10)); }); });
+    var sx = null, sy = 0;
+    row.addEventListener("pointerdown", function (e) { sx = e.clientX; sy = e.clientY; });
+    row.addEventListener("pointerup", function (e) { if (sx === null) return; var dx = e.clientX - sx, dy = e.clientY - sy; sx = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) turn(dx < 0 ? 1 : -1); else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) { var r = row.getBoundingClientRect(); turn(e.clientX - r.left > r.width / 2 ? 1 : -1); } });
+    row.addEventListener("pointercancel", function () { sx = null; });
+    paint();
   }
   if (!bk) return;
   var book = bk.querySelector(".bk-book"), leaves = Array.prototype.slice.call(bk.querySelectorAll(".bk-leaf")), N = leaves.length, cur = 0;
