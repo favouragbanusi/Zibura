@@ -421,6 +421,52 @@ async function waitlist(request, env) {
   return json({ ok: true });
 }
 
+async function submitPost(request, env) {
+  const off = needDb(env); if (off) return off;
+  const limited = await tooMany(env, request, "submit", 10, 3600); if (limited) return limited;
+  let body; try { body = await request.json(); } catch (e) { return json({ error: "The form could not be read." }, 400); }
+  if (body.website) return json({ ok: true });
+  const clean = (v, n) => String(v || "").trim().slice(0, n);
+  const kind = body.kind === "story" || body.kind === "rsvp" ? body.kind : null;
+  if (!kind) return json({ error: "The form could not be read." }, 400);
+  const name = clean(body.name, 60), email = clean(body.email, 160).toLowerCase();
+  if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "Please add your name and a valid email." }, 400);
+  const data = kind === "story" ? { friend: clean(body.friend, 60), story: clean(body.story, 600), consent: !!body.consent } : {};
+  if (kind === "story" && (!data.story || !data.friend || !data.consent)) return json({ error: "Please fill in every field." }, 400);
+  try {
+    await env.DB.prepare("INSERT INTO submissions (kind, name, email, data, created_at) VALUES (?, ?, ?, ?, ?)").bind(kind, name, email, JSON.stringify(data), new Date().toISOString()).run();
+  } catch (e) {
+    if (String(e).includes("no such table")) return json({ error: "The database needs its update. Run update.sql in the D1 Console, then try again." }, 500);
+    return json({ error: "Something went wrong on our side. Try again in a moment." }, 500);
+  }
+  return json({ ok: true });
+}
+async function postcardPost(request, env) {
+  const off = needDb(env); if (off) return off;
+  const limited = await tooMany(env, request, "postcard", 5, 3600); if (limited) return limited;
+  let form; try { form = await request.formData(); } catch (e) { return json({ error: "The postcard could not be read." }, 400); }
+  if (form.get("website")) return json({ ok: true });
+  const clean = (v, n) => String(v || "").trim().slice(0, n);
+  const where = clean(form.get("where"), 80), story = clean(form.get("story"), 400), sign = clean(form.get("sign"), 60);
+  if (!where || !story || !sign) return json({ error: "Please fill in every field." }, 400);
+  if (!form.get("consent")) return json({ error: "Please confirm the photo box before sending." }, 400);
+  const file = form.get("photo");
+  if (!file || typeof file === "string" || file.size < 500 || file.size > 5 * 1024 * 1024) return json({ error: "Please choose a photo under 5 MB." }, 400);
+  if (!env.PHOTOS) return json({ error: "Photo storage is being set up." }, 503);
+  const bytes = await file.arrayBuffer();
+  const kind = imageKind(bytes);
+  if (!kind) return json({ error: "Please choose a JPG, PNG, or WebP photo." }, 400);
+  const key = "postcards/" + crypto.randomUUID();
+  await env.PHOTOS.put(key, bytes, { httpMetadata: { contentType: kind } });
+  try {
+    await env.DB.prepare("INSERT INTO postcards (photo_key, place, story, signed, consent, status, created_at) VALUES (?, ?, ?, ?, 1, 'pending', ?)")
+      .bind(key, where, story, sign, new Date().toISOString()).run();
+  } catch (e) {
+    if (String(e).includes("no such table")) return json({ error: "The database needs its update. Run update.sql in the D1 Console, then try again." }, 500);
+    return json({ error: "Something went wrong on our side. Try again in a moment." }, 500);
+  }
+  return json({ ok: true });
+}
 async function subscribe(request, env) {
   if (!env.DB) return json({ error: "Sign up is being set up. Please check back soon." }, 503);
   const limited = await tooMany(env, request, "subscribe", 10, 3600); if (limited) return limited;
@@ -785,6 +831,8 @@ async function route(request, env) {
     if (url.pathname === "/api/admin/photo" && request.method === "GET") return adminPhoto(request, env);
     if (url.pathname === "/api/admin/reset" && request.method === "POST") return adminReset(request, env);
     if (url.pathname === "/api/admin/decide" && request.method === "POST") return adminDecide(request, env);
+    if (url.pathname === "/api/postcard" && request.method === "POST") return postcardPost(request, env);
+    if (url.pathname === "/api/submit" && request.method === "POST") return submitPost(request, env);
     if (url.pathname === "/api/subscribe" && request.method === "POST") return subscribe(request, env);
     if (url.pathname === "/api/waitlist" && request.method === "POST") {
       return waitlist(request, env);

@@ -294,7 +294,7 @@ function layout(args) {
     .replace(/<a class="btn nav-cta"[^>]*>[\s\S]*?<\/a>/, () => c.cta)
     .replace(/<div class="drawer-in">[\s\S]*?\n  <\/div>\n<\/div>/, () => c.drawer + "\n</div>")
     .replace(/<div class="f-hero">[\s\S]*?(?=\n    <div class="legal-row">)/, () => c.footer)
-    .replace(/(<link rel="stylesheet" href="\/assets\/styles\.css\?v=[^"]*">)/, (m) => m + `\n<link rel="stylesheet" href="/assets/launch.css?v=${BUILD_V}">`);
+    .replace(/(<link rel="stylesheet" href="\/assets\/styles\.css\?v=[^"]*">)/, (m) => m + `\n<link rel="stylesheet" href="/assets/launch.css?v=${BUILD_V}">\n<script src="/assets/phase.js?v=${BUILD_V}"></script>`);
 }
 function layoutFull({ title, description, page, body }) {
   return `<!doctype html>
@@ -1012,7 +1012,7 @@ if (wlSky) write(`assets/waitlist-sky.${wlSky.ext}`, fs.readFileSync(wlSky.file)
 const ICON_IG = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg>`;
 const ICON_TT = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.2a3.7 3.7 0 11-3.7-3.7"/><path d="M14 3c.4 2.6 2 4.2 5 4.4"/></svg>`;
 function waitlistPage() {
-  const tilesList = LAUNCH ? ["lk-t1", "lk-t3", "lk-t2", "lk-t4", "lk-t7", "lk-t6", "lk-t8", "lk-t5"] : WL_TILES;
+  const tilesList = LAUNCH ? ["lk-t1", "lk-hero", "lk-t2", "lk-t4", "lk-gaze", "lk-t6", "lk-t8", "lk-t5"] : WL_TILES;
   const tiles = tilesList.map((n, i) => {
     const hit = findImage(n);
     if (hit) write(`assets/media/${n}.${hit.ext}`, fs.readFileSync(hit.file));
