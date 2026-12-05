@@ -70,12 +70,7 @@ function install(ctx) {
       </div>
       <p class="mu-count-done" hidden>${T("join.count-done", "The doors are open.")}</p>
     </div>`;
-  const specs = `<dl class="lx-specs">
-      <div><dt>${T("bag.dl-colour", "Colour")}</dt><dd>${T("bag.colour", "Deep navy")}</dd></div>
-      <div><dt>${T("bag.dl-material", "Finish")}</dt><dd>${T("bag.material", "Soft, fine grain")}</dd></div>
-      <div><dt>${T("bag.dl-hardware", "Hardware")}</dt><dd>${T("bag.hardware", "Two gold-tone rings and our Z logo")}</dd></div>
-      <div><dt>${T("bag.dl-style", "Style")}</dt><dd>${T("bag.style", "Soft, rounded shoulder bag")}</dd></div>
-    </dl>`;
+  const specs = "";
   const ALT_MAIN = T("launch.alt-main", "The Link, a deep navy bag with gold links and a gold Z, on a marble cafe table");
   const eager = (h) => h.replace(' loading="lazy"', "");
   const pos = (h, p, m) => h.replace("<img ", `<img style="--op:${p}${m ? ";--opm:" + m : ""}" `);
@@ -100,12 +95,12 @@ function install(ctx) {
     </div>`;
   const build = () => `<section class="lx-sec lx-build" id="craft"><div class="lx-wrap">
   <div class="lx-build-head" data-reveal>
-    <h2 class="lx-h2">${T("launch.craft-title", "How we built The Link.")}</h2>
-    <p class="lx-lede">${T("launch.craft-sub", "We started with the moment you reach out and asked what a bag should do there. It should sit softly on your shoulder and look right in every room.")}</p>
+    <h2 class="lx-h2">${T("launch.craft-title", "Why it’s called The Link.")}</h2>
+    <p class="lx-lede">${T("launch.craft-sub", "Good things happen when we link.")}</p>
   </div>
-  ${detail(T("launch.d1k", "The rings"), T("launch.d1", "Two gold-tone rings join the handle to the bag."), T("launch.d1t", "The handle folds over and passes through two gold-tone rings. They are the link, and they give the bag its name."), "lk-side", T("launch.alt-rings", "A gold-tone ring joining the handle to the deep navy bag"), "50% 50%", [2.3, "57% 31%"])}
-  ${detail(T("launch.d2k", "The handle"), T("launch.d2", "Carry it in your hand or on your shoulder."), T("launch.d2t", "The handle folds over into the rings, so the bag sits softly both ways."), "lk-handle", T("launch.alt-handle", "A hand holding the folded handle of The Link"), "50% 30%")}
-  ${detail(T("launch.d3k", "The finish"), T("launch.d3", "Deep navy, with soft curved seams."), T("launch.d3t", "A soft, fine grain, curved seams and fine contrast stitching. Our Z logo sits at the centre of the front in gold tone."), "lk-back", T("launch.alt-back2", "Close on the soft grain of The Link"), "50% 50%", [2.1, "52% 62%"])}
+  ${detail(T("launch.d1k", "The name"), T("launch.d1", "Two rings. One link."), T("launch.d1t", "The rings are where the name comes from. Everything good starts with a link."), "lk-side", T("launch.alt-rings", "A gold-tone ring joining the handle to the deep navy bag"), "50% 50%", [2.3, "57% 31%"])}
+  ${detail(T("launch.d2k", "The handle"), T("launch.d2", "Your hand or your shoulder."), T("launch.d2t", "Wherever you go, your Link goes."), "lk-handle", T("launch.alt-handle", "A hand holding the folded handle of The Link"), "50% 30%")}
+  ${detail(T("launch.d3k", "The feeling"), T("launch.d3", "Calm, soft and easy to love."), T("launch.d3t", "The kind of bag you pick up without thinking, and still get a compliment."), "lk-back", T("launch.alt-back2", "Close on the soft grain of The Link"), "50% 50%", [1.9, "40% 76%"])}
 </div></section>`;
 
   const closeBlock = (id, share) => `<section class="lx-sec lx-close" id="waitlist"><div class="lx-wrap lx-close-in">
@@ -149,6 +144,24 @@ function install(ctx) {
   </div></div>
 </div>`;
   };
+
+  // ---------- Which link are you: two photo cards ----------
+  const quizBlock = () => `<div class="qz" data-pick data-draw>
+    <div class="qz-cards">
+      <button type="button" class="qz-card" data-pick-btn="0" aria-pressed="false">
+        <span class="qz-photo" data-tilt="soft">${pos(img("lk-table", T("launch.alt-qa", "A woman at a cafe table with The Link beside her")), "50% 40%")}</span>
+        <span class="qz-bub" aria-hidden="true"><i class="td"><b></b><b></b><b></b></i><em>${T("launch.qz-bub-a", "Saturday, 7pm. Booked.")}</em></span>
+        <span class="qz-foot"><span class="qz-t">${T("launch.q-a", "The one with the plan.")}</span><span class="qz-me">${T("launch.q-me", "That’s me")}</span></span>
+      </button>
+      <button type="button" class="qz-card alt" data-pick-btn="1" aria-pressed="false">
+        <span class="qz-photo" data-tilt="soft">${pos(img("lk-walk", T("launch.alt-qb", "A woman walking down the street with The Link")), "50% 36%")}</span>
+        <span class="qz-bub two" aria-hidden="true"><i class="td"><b></b><b></b><b></b></i><em>${T("launch.qz-bub-b", "Say less.")}</em></span>
+        <span class="qz-foot"><span class="qz-t">${T("launch.q-b", "The one who’s always down.")}</span><span class="qz-me">${T("launch.q-me", "That’s me")}</span></span>
+      </button>
+    </div>
+    <div class="qz-res" data-result="0" hidden><p class="qz-rb">${T("launch.q-ra", "You’re the one with the plan.")}</p><button type="button" class="btn" data-share>${T("launch.share-b", "Send them this link")}</button></div>
+    <div class="qz-res" data-result="1" hidden><p class="qz-rb">${T("launch.q-rb", "You’re the one who’s always down.")}</p><button type="button" class="btn" data-share>${T("launch.share-b", "Send them this link")}</button></div>
+  </div>`;
   const FLAGS = {
     ng: `<rect width="60" height="40" fill="#fff"/><rect width="20" height="40" fill="#008751"/><rect x="40" width="20" height="40" fill="#008751"/>`,
     gb: `<rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#c8102e" stroke-width="7"/>`,
@@ -243,9 +256,9 @@ function install(ctx) {
   const fl = (cls, name, par) => `<figure class="lx-fl ${cls}" data-parallax="${par}" aria-hidden="true"><div class="lx-fl-in">${photo(name, "")}</div></figure>`;
   const MOMENTS = [
     ["lk-walk", "50% 78%", "74% 50%", T("launch.m1", "Off to meet my people."), T("launch.alt-walk", "A woman walking down the street with The Link in her hand"), 1],
-    ["lk-shoulder", "50% 12%", "70% 50%", T("launch.m2", "Come on, we’re late."), T("launch.alt-shoulder", "A woman looking back over her shoulder, holding The Link by its handle"), 1],
-    ["lk-seated", "50% 32%", "28% 55%", T("launch.m3", "Coffee first, then the plan."), T("launch.alt-seated", "A woman at a cafe table with The Link on the chair beside her"), 1],
-    ["lk-cover", "50% 46%", "66% 50%", T("launch.m4", "Tell me everything."), T("launch.alt-cover", "A woman at a cafe table with The Link beside her, resting her chin on her hand")],
+    ["lk-shoulder", "50% 0%", "70% 50%", T("launch.m2", "Come on, we’re late."), T("launch.alt-shoulder", "A woman looking back over her shoulder, holding The Link by its handle"), 1],
+    ["lk-seated", "50% 0%", "28% 55%", T("launch.m3", "Coffee first, then the plan."), T("launch.alt-seated", "A woman at a cafe table with The Link on the chair beside her"), 1],
+    ["lk-cover", "50% 12%", "66% 50%", T("launch.m4", "Tell me everything."), T("launch.alt-cover", "A woman at a cafe table with The Link beside her, resting her chin on her hand")],
     ["lk-hero", "50% 60%", "50% 60%", T("launch.m5", "Pass me my Link."), ALT_MAIN, 1]
   ];
   const moments = `<section class="hscroll" data-hscroll aria-label="${esc(TR("launch.moments-label", "The Link, in the day"))}">
@@ -264,32 +277,36 @@ function install(ctx) {
 
   const kin = (s) => s.split(" ").map((w) => `<span class="kw">${Array.from(w).map((c) => `<span class="kl" aria-hidden="true">${esc(c)}</span>`).join("")}</span>`).join(" ");
   const H1 = T("launch.h1", "Everybody needs a link.");
-  const MQ = [T("launch.mq1", "Everybody needs a link"), T("launch.mq2", "Don’t blink"), T("launch.mq3", "Get the link")];
-  const mqSet = MQ.map((t) => `<span>${t}</span><i></i>`).join("");
-  const story = `<section class="lx-story" data-story aria-labelledby="lx-title">
-  <div class="st-pin" data-b="0">
-    <div class="st-glow" aria-hidden="true"></div>
-    <div class="st-stage" aria-hidden="true">
-      <figure class="st-card c1" style="--d:.5">${pos(eager(img("lk-seated", "")), "44% 36%")}</figure>
-      <figure class="st-card c2" style="--d:1">${pos(eager(img("lk-walk", "")), "50% 40%")}</figure>
-      <figure class="st-card c3" style="--d:.75">${pos(img("lk-shoulder", ""), "54% 24%")}</figure>
-      <figure class="st-card c4" style="--d:.45">${pos(img("lk-hero", ""), "50% 62%")}</figure>
-    </div>
-    <svg class="st-rings" viewBox="0 0 400 200" aria-hidden="true" focusable="false"><path class="ln" pathLength="1" d="M44 110C150 20 250 200 356 90"/><circle class="da" cx="44" cy="110" r="11"/><circle class="db" cx="356" cy="90" r="11"/></svg>
-    <div class="st-copy">
-      <h1 id="lx-title" class="st-h1" aria-label="${esc(H1)}">${kin(H1)}</h1>
-      <p class="st-sub lx-it">${T("launch.h1-sub", "Don’t blink. Get the link.")}</p>
-      <div class="st-cta">${joinBtn("light")}<a class="btn ghost-light" href="/bag/">${T("launch.b-btn", "See The Link")}</a></div>
-    </div>
-    <div class="st-beats">
-      <p class="st-beat" data-i="1">${T("launch.s1", "Some days we’re looking for one.")}</p>
-      <p class="st-beat" data-i="2">${T("launch.s2", "Some days we get to be one.")}</p>
-      <p class="st-beat" data-i="3">${T("launch.s3", "Something’s linking.")}</p>
-      <div class="st-beat last" data-i="4"><p>${T("launch.s4", "Get the link.")}</p><p class="st-sub lx-it">${T("launch.s4-sub", "Waitlist members shop first.")}</p><div class="st-cta">${joinBtn("light")}<a class="btn ghost-light" href="/bag/">${T("launch.b-btn", "See The Link")}</a></div></div>
-    </div>
-    <div class="st-mq" aria-hidden="true"><div class="st-mq-in">${mqSet}${mqSet}${mqSet}${mqSet}</div></div>
-    <p class="st-cue" aria-hidden="true">${T("launch.scroll", "Scroll")}</p>
+  const hcP = (name, op, cls, e) => `<figure class="hc hc-photo ${cls}"><span class="hc-in">${pos(e ? eager(img(name, "")) : img(name, ""), op)}</span></figure>`;
+  const hcT = (txt, cls) => `<div class="hc hc-text ${cls}"><span class="hc-in"><p>${txt}</p></span></div>`;
+  const hcChat = `<div class="hc hc-chat"><span class="hc-in"><i class="hb them">${T("launch.chat-2", "Link up?")}</i><i class="hb me">${T("launch.chat-3", "I’m in.")}</i><i class="hb them dots"><b></b><b></b><b></b></i></span></div>`;
+  const hcFlag = `<div class="hc hc-flag"><span class="hc-in">${flag("ng")}<small>${T("launch.pc-k1", "Greetings from")}</small><b>${T("launch.pc-front1", "Lagos")}</b></span></div>`;
+  const hcFlag2 = `<div class="hc hc-flag two"><span class="hc-in">${flag("gb")}<small>${T("launch.pc-k2", "Hello from")}</small><b>${T("launch.pc-front2", "London")}</b></span></div>`;
+  const railSet = (first) => [
+    hcP("lk-hero", "50% 40%", "tall", first),
+    hcT(T("launch.s1", "Some days we’re looking for one."), "t1"),
+    hcP("lk-back", "50% 50%", "sq", first),
+    hcChat,
+    hcP("lk-gaze", "50% 8%", "wide", first),
+    hcT(T("launch.s2", "Some days we get to be one."), "t2"),
+    hcFlag,
+    hcP("lk-side", "50% 50%", "tall"),
+    hcT(T("launch.s3", "Something’s linking."), "t3"),
+    hcP("lk-table", "50% 8%", "wide"),
+    hcT(T("launch.brand-line", "Good things happen when we link."), "t4"),
+    hcFlag2,
+    hcP("lk-shoulder", "54% 24%", "sq")
+  ].join("");
+  const rail = (cls, label) => `<div class="hh-rail ${cls}"${label ? ` tabindex="0" role="region" aria-label="${esc(label)}"` : ' aria-hidden="true"'}><div class="hh-track">${railSet(!cls.includes("back"))}${railSet(false)}</div></div>`;
+  const story = `<section class="lx-top" data-hero aria-labelledby="lx-title">
+  <div class="hh-glow" aria-hidden="true"></div>
+  ${rail("back", "")}
+  <div class="hh-copy">
+    <h1 id="lx-title" class="st-h1" aria-label="${esc(H1)}">${kin(H1)}</h1>
+    <p class="st-sub lx-it">${T("launch.h1-sub", "Don’t blink. Get the link.")}</p>
+    <div class="st-cta">${joinBtn("light")}<a class="btn ghost-light" href="/bag/">${T("launch.b-btn", "See The Link")}</a></div>
   </div>
+  ${rail("front", TR("launch.rail-label", "Photos and moments from The Link. Drag or scroll sideways."))}
 </section>`;
   const full = `<div data-phase-show="full">
 ${story}
@@ -298,8 +315,8 @@ ${story}
   <div class="lx-seq-pin lx-carry-pin">
     <div class="lx-wrap lx-carry-in">
       <div class="lx-carry-copy">
-        <h2 class="lx-h1 sm" data-seq-item>${T("launch.b-h", "Shoulder or hand.")}</h2>
-        <p class="lx-lede" data-seq-item>${T("launch.b-line", "The handle folds over the rings, so The Link sits softly both ways.")}</p>
+        <h2 class="lx-h1 sm" data-seq-item>${T("launch.b-h", "Your Link, your way.")}</h2>
+        <p class="lx-lede" data-seq-item>${T("launch.b-line", "Hand or shoulder, it goes where you go.")}</p>
         <div data-seq-item><a class="btn" href="/bag/">${T("launch.b-btn", "See The Link")}</a></div>
       </div>
       <div class="lx-carry-stage" data-seq-swap>
@@ -340,31 +357,7 @@ ${moments}
     <h2 id="q-h" class="lx-h2">${T("launch.q-h", "Which link are you?")}</h2>
     <p class="lx-lede">${T("launch.q-line", "Pick the one that sounds like you.")}</p>
   </div>
-  <div class="lx-quiz" data-quiz data-draw tabindex="0" aria-label="${esc(TR("launch.q-label", "Quiz cards, swipe sideways"))}">
-    <article class="qc qa" data-tilt>
-      <svg class="qi" viewBox="0 0 400 250" role="img" aria-label="${esc(TR("launch.q-alt-a", "A calendar with one evening circled in gold, and a chat saying Saturday is booked"))}">
-        <rect x="34" y="30" width="236" height="196" rx="20" fill="#fff" stroke="#111c44" stroke-width="2.5"/>
-        <path d="M34 50a20 20 0 0 1 20-20h196a20 20 0 0 1 20 20v28H34z" fill="#111c44"/>
-        <text x="56" y="62" fill="#fff" font-size="17" font-family="Bricolage Grotesque, Helvetica, Arial, sans-serif">Saturday</text>
-        ${[0, 1, 2].map((r) => [0, 1, 2, 3, 4].map((c) => `<circle class="dot" style="--i:${r * 5 + c}" cx="${66 + c * 44}" cy="${112 + r * 40}" r="6" fill="#bcd3ee"/>`).join("")).join("")}
-        <circle class="sel" cx="198" cy="152" r="20" fill="none" stroke="#e8b95a" stroke-width="5" pathLength="1"/>
-        <path class="tick" d="M188 153l7 7 13-15" fill="none" stroke="#111c44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
-        <g class="bub" style="--i:0"><rect x="278" y="40" width="112" height="40" rx="20" fill="#d2eaff"/><text x="334" y="66" text-anchor="middle" fill="#111c44" font-size="15" font-family="Public Sans, Helvetica, Arial, sans-serif">${T("launch.q-a-ask", "Saturday?")}</text></g>
-        <g class="bub" style="--i:1"><rect x="208" y="188" width="164" height="42" rx="21" fill="#111c44"/><text x="290" y="215" text-anchor="middle" fill="#fff" font-size="16" font-family="Public Sans, Helvetica, Arial, sans-serif">${T("launch.q-a-note", "7pm. Booked.")}</text></g>
-      </svg>
-      <p class="lx-h3">${T("launch.q-a", "The one with the plan.")}</p>
-    </article>
-    <article class="qc qb" data-tilt>
-      <svg class="qi" viewBox="0 0 400 250" role="img" aria-label="${esc(TR("launch.q-alt-b", "A group chat with quick replies and a typing bubble"))}">
-        <g class="bb" style="--i:0"><rect x="30" y="26" width="150" height="46" rx="23" fill="#d2eaff"/><text x="105" y="55" text-anchor="middle" fill="#111c44" font-size="17" font-family="Public Sans, Helvetica, Arial, sans-serif">${T("launch.q-b-1", "Dinner?")}</text></g>
-        <g class="bb" style="--i:1"><rect x="210" y="92" width="160" height="46" rx="23" fill="#fff"/><text x="290" y="121" text-anchor="middle" fill="#111c44" font-size="17" font-family="Public Sans, Helvetica, Arial, sans-serif">${T("launch.q-b-2", "I’m in.")}</text></g>
-        <g class="bb" style="--i:2"><rect x="30" y="158" width="176" height="46" rx="23" fill="#d2eaff"/><text x="118" y="187" text-anchor="middle" fill="#111c44" font-size="17" font-family="Public Sans, Helvetica, Arial, sans-serif">${T("launch.q-b-3", "Say less.")}</text></g>
-        <g class="bb" style="--i:3"><rect x="240" y="166" width="110" height="46" rx="23" fill="#fff"/><circle class="td" style="--i:0" cx="272" cy="189" r="5" fill="#111c44"/><circle class="td" style="--i:1" cx="295" cy="189" r="5" fill="#111c44"/><circle class="td" style="--i:2" cx="318" cy="189" r="5" fill="#111c44"/></g>
-      </svg>
-      <p class="lx-h3">${T("launch.q-b", "The one who’s always down.")}</p>
-    </article>
-  </div>
-  <div class="lx-actions" data-reveal>${tbc(T("launch.q-btn", "Find my link"), "", "/quiz/")}</div>
+  ${quizBlock()}
 </div></section>
 
 <section class="lx-sec lx-how" aria-labelledby="h-h"><div class="lx-wrap">
@@ -393,32 +386,13 @@ ${moments}
   ${postcards()}
 </div></section>
 
-<section class="lx-sec lx-party" aria-labelledby="p-h"><div class="lx-wrap lx-party-in">
-  <div class="lx-party-copy" data-reveal>
-    <h2 id="p-h" class="lx-h2">${T("launch.p-h", "Link up, dress up.")}</h2>
-    <p class="lx-lede">${T("launch.p-line", "The group chat is ready. Come outside.")}</p>
-    <button type="button" class="btn" data-share>${T("launch.p-btn", "Send it to the group chat")}</button>
-  </div>
-  <div class="gc" data-draw>
-    <div class="gc-phone">${phone({ group: true, name: T("launch.gc-name", "The group chat"), sub: T("launch.gc-sub", "4 people"), flash: true, start: 300, msgs: [
-      { f: "them", at: 800, t: T("launch.gc-1", "Saturday?") },
-      { f: "them", at: 2700, t: T("launch.gc-2", "What are we wearing?") },
-      { f: "me", at: 4400, t: T("launch.gc-3", "Navy and gold.") },
-      { f: "them", at: 6000, t: T("launch.gc-4", "I’m in.") },
-      { f: "me", at: 8000, cls: "photo", html: pos(img("lk-walk", ""), "50% 30%") },
-      { f: "me", at: 9800, t: T("launch.gc-5", "Outside in 10.") }
-    ] })}</div>
-    <p class="lx-sample"><span class="pc-tag">${T("launch.sample", "Sample")}</span></p>
-  </div>
-</div></section>
-
 <section class="lx-sec lx-grab" id="waitlist" aria-labelledby="g-h"><div class="lx-wrap lx-grab-in">
   <div data-reveal><h2 id="g-h" class="lx-h2">${T("launch.g-h", "Grab your Link.")}</h2>
   <p class="lx-lede">${T("launch.g-line", "The shop opens April 18, 2027, and the waitlist gets first pick.")}</p></div>
   <div class="lx-grab-side" data-reveal>${count("lx-count")}${joinBtn("")}</div>
 </div></section>
 
-<section class="navy-band lx-moment lx-sign" data-liquid>${fl("c", "lk-t2", "0.16")}${fl("d", "lk-t8", "-0.12")}<canvas class="st-liquid" aria-hidden="true"></canvas><div class="lx-wrap" data-reveal>
+<section class="lx-sign" aria-label="Good things happen when we link."><div class="lx-wrap">
   <p class="lx-h1 sign-h" data-kinetic="scroll" aria-label="${esc(TR("launch.statement", "Good things happen when we link."))}">${kin(TR("launch.statement", "Good things happen when we link."))}</p>
 </div></section>
 </div>`;
@@ -432,7 +406,7 @@ ${full}
 
   write("index.html", layout({
     title: TR("launch.home-title", "Zibura | You're The Link"),
-    description: TR("launch.home-desc", "Zibura is a lifestyle brand built around personal expression. The Link is a deep navy bag with gold links and a gold Z. Join the waitlist."),
+    description: TR("launch.home-desc", "Zibura is a lifestyle brand built around personal expression. Meet The Link, and join the waitlist to shop first."),
     page: "home",
     body: home
   }));
@@ -502,11 +476,7 @@ ${full}
       { f: "me", at: 4800, t: T("launch.qz-3", "The plan. Saturday, 7pm.") },
       { f: "them", at: 6600, t: T("launch.qz-4", "Booked.") }
     ] })}</div></div>
-    <div class="lx-pcform" data-pick>
-      <div class="lx-picks"><button type="button" class="lx-pick" data-pick-btn="0">${T("launch.q-a", "The one with the plan.")}</button><button type="button" class="lx-pick alt" data-pick-btn="1">${T("launch.q-b", "The one who’s always down.")}</button></div>
-      <div class="lx-result" data-result="0" hidden><p class="lx-h3">${T("launch.q-ra", "You’re the one with the plan.")}</p><button type="button" class="btn" data-share>${T("launch.share-b", "Send them this link")}</button></div>
-      <div class="lx-result" data-result="1" hidden><p class="lx-h3">${T("launch.q-rb", "You’re the one who’s always down.")}</p><button type="button" class="btn" data-share>${T("launch.share-b", "Send them this link")}</button></div>
-    </div>`);
+    ${quizBlock()}`);
 
   shell("how-we-linked", "How We Linked", "So, how did you link? Who asked, and who said yes?", T("launch.h-h", "How We Linked"),
     `<div class="lx-pc-copy"><h1 class="lx-h1 sm" data-kinetic="scroll">${kin(TR("launch.h-h", "How We Linked"))}</h1><p class="lx-lede">${T("launch.h-line", "So, how did you link? Who asked, and who said yes?")}</p><div class="lx-art" data-reveal>${phone({ name: T("launch.chat-mine", "My link"), sub: T("launch.chat-active", "Active now"), start: 500, cls: "rp-page", msgs: [
@@ -516,16 +486,6 @@ ${full}
       { f: "me", at: 5800, t: T("launch.hw-4", "Best yes.") }
     ] })}</div></div>
     ${subForm("story", field("f-name", T("launch.hf-name", "Your name"), "text", 'maxlength="60" autocomplete="name"') + field("f-friend", T("launch.hf-friend", "Your link’s name"), "text", 'maxlength="60"') + `<div class="lx-field"><label for="f-story">${T("launch.hf-story", "How did you link?")}</label><textarea id="f-story" name="story" rows="5" maxlength="600" required></textarea></div>` + field("f-email", T("launch.hf-email", "Your email"), "email", 'maxlength="160" autocomplete="email"'), T("launch.hf-consent", "Zibura may feature my story."), T("launch.h-btn", "Tell us how you linked"), T("launch.hf-ok", "Story received. Thank you."))}`);
-
-  shell("link-up", "Link up, dress up.", "The group chat is ready. Come outside.", T("launch.p-h", "Link up, dress up."),
-    `<div class="lx-pc-copy"><h1 class="lx-h1 sm" data-kinetic="scroll">${kin(TR("launch.p-h", "Link up, dress up."))}</h1><p class="lx-lede">${T("launch.p-line", "The group chat is ready. Come outside.")}</p><div class="lx-art" data-reveal>${phone({ group: true, name: T("launch.gc-name", "The group chat"), sub: T("launch.gc-sub", "4 people"), flash: true, start: 500, cls: "rp-page", msgs: [
-      { f: "them", at: 800, t: T("launch.gc-1", "Saturday?") },
-      { f: "them", at: 2700, t: T("launch.gc-2", "What are we wearing?") },
-      { f: "me", at: 4400, t: T("launch.gc-3", "Navy and gold.") },
-      { f: "me", at: 6200, cls: "photo", html: pos(img("lk-walk", ""), "50% 30%") },
-      { f: "me", at: 8000, t: T("launch.gc-5", "Outside in 10.") }
-    ] })}</div></div>
-    <div class="lx-pcform lx-tagbox"><p class="lx-h3">${T("launch.p-bring", "Bring your Link. Bring your people.")}</p><button type="button" class="btn" data-share>${T("launch.p-btn", "Send it to the group chat")}</button></div>`);
 
   // ---------- The bag page ----------
   const price = ctx.priceText;
@@ -540,7 +500,7 @@ ${full}
     <p class="lx-k">${sale ? T("launch.status-sale", "On sale now") : T("launch.status-cs", "Coming soon")}</p>
     <h1 class="lx-h1 sm" data-kinetic="scroll">${kin(NAME)}</h1>
     ${price ? `<p class="lx-price">${price}</p>` : ""}
-    <p class="lx-lede">${T("bag.lede", "The Link is a deep navy shoulder bag with a soft curve, two gold-tone rings and our Z logo at the centre.")}</p>
+    <p class="lx-lede">${T("bag.lede", "The bag you reach for when someone says, link up?")}</p>
     ${sale ? "" : `<div class="lx-buybox"><p class="lx-buy-price"><span>${T("launch.price-l", "Price")}</span>${T("launch.price-cs", "Coming soon")}</p><p class="lx-buy-date">${T("launch.count-k", "The shop opens April 18, 2027")}</p><button type="button" class="btn" disabled>${T("launch.cs-btn", "Coming soon")}</button></div>`}
     <div class="lx-actions">${action}</div>
     ${specs}
@@ -559,8 +519,8 @@ ${sale ? "" : closeBlock("lb", false)}
 </main>
 <script src="/assets/lx.js?v=${BUILD_V}" defer></script>`;
   write("bag/index.html", layout({
-    title: TR("bag.meta-title", "The Link | Deep navy shoulder bag | Zibura"),
-    description: TR("bag.meta-desc", "The Link is a deep navy shoulder bag with gold links and our Z. Join the Zibura waitlist to shop first."),
+    title: TR("bag.meta-title", "The Link | Zibura"),
+    description: TR("bag.meta-desc", "The Link is the bag you reach for when someone says, link up? Join the Zibura waitlist to shop first."),
     page: "bag",
     body: bagPage
   }));

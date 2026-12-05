@@ -321,6 +321,20 @@ async function sendMail(env, to, subject, html) {
   });
   return res.ok;
 }
+async function notifyOwner(env, subject, lines) {
+  if (!env.NOTIFY_TO) return false;
+  const html = "<p>" + lines.map((l) => String(l).replace(/[<>&]/g, "")).join("</p><p>") + "</p>";
+  return sendMail(env, env.NOTIFY_TO, subject, html);
+}
+async function status(env) {
+  const out = { database: !!env.DB, photos: !!env.PHOTOS, mail: !!(env.BREVO_API_KEY && env.MAIL_FROM), notify: !!env.NOTIFY_TO, admin: !!env.ADMIN_KEY, stripe: !!env.STRIPE_SECRET_KEY, tables: {} };
+  if (env.DB) {
+    for (const t of ["waitlist", "users", "sessions", "postcards", "submissions", "subscribers", "password_resets", "rate_limits"]) {
+      try { await env.DB.prepare("SELECT 1 FROM " + t + " LIMIT 1").first(); out.tables[t] = true; } catch (e) { out.tables[t] = false; }
+    }
+  }
+  return json(out);
+}
 async function forgotPassword(request, env) {
   const off = needDb(env); if (off) return off;
   const limited = await tooMany(env, request, "forgot", 5, 3600); if (limited) return limited;
@@ -414,10 +428,15 @@ async function waitlist(request, env) {
       return json({ ok: true, again: true });
     }
     if (String(e).includes("no such column") || String(e).includes("no such table")) {
-      return json({ error: "The database needs its update. Run update.sql in the D1 Console, then try again." }, 500);
+      return json({ error: "The database needs its update. Run launch.sql in the D1 Console, then try again." }, 500);
     }
     return json({ error: "Something went wrong on our side. Try again in a moment." }, 500);
   }
+  try {
+    await sendMail(env, email, "You are on the Zibura waitlist",
+      "<p>Hi " + first.replace(/[<>&]/g, "") + ",</p><p>You are on the list for The Link. Waitlist members shop first.</p><p>We will email you as soon as the shop opens.</p><p>Warm regards,<br>Zibura</p>");
+    await notifyOwner(env, "New waitlist sign up", [first + " " + last + " (" + email + ")", city + ", " + country]);
+  } catch (e) {}
   return json({ ok: true });
 }
 
@@ -436,9 +455,10 @@ async function submitPost(request, env) {
   try {
     await env.DB.prepare("INSERT INTO submissions (kind, name, email, data, created_at) VALUES (?, ?, ?, ?, ?)").bind(kind, name, email, JSON.stringify(data), new Date().toISOString()).run();
   } catch (e) {
-    if (String(e).includes("no such table")) return json({ error: "The database needs its update. Run update.sql in the D1 Console, then try again." }, 500);
+    if (String(e).includes("no such table")) return json({ error: "The database needs its update. Run launch.sql in the D1 Console, then try again." }, 500);
     return json({ error: "Something went wrong on our side. Try again in a moment." }, 500);
   }
+  await notifyOwner(env, "New " + (kind === "story" ? "How We Linked story" : "sign up") + " from " + name, [name + " (" + email + ")", data.story || ""]);
   return json({ ok: true });
 }
 async function postcardPost(request, env) {
@@ -462,9 +482,10 @@ async function postcardPost(request, env) {
     await env.DB.prepare("INSERT INTO postcards (photo_key, place, story, signed, consent, status, created_at) VALUES (?, ?, ?, ?, 1, 'pending', ?)")
       .bind(key, where, story, sign, new Date().toISOString()).run();
   } catch (e) {
-    if (String(e).includes("no such table")) return json({ error: "The database needs its update. Run update.sql in the D1 Console, then try again." }, 500);
+    if (String(e).includes("no such table")) return json({ error: "The database needs its update. Run launch.sql in the D1 Console, then try again." }, 500);
     return json({ error: "Something went wrong on our side. Try again in a moment." }, 500);
   }
+  await notifyOwner(env, "New postcard from " + sign, [where, story]);
   return json({ ok: true });
 }
 async function subscribe(request, env) {
@@ -484,7 +505,7 @@ async function subscribe(request, env) {
       .bind(email, first, province, new Date().toISOString()).run();
   } catch (e) {
     if (String(e).includes("UNIQUE")) return json({ ok: true, again: true });
-    if (String(e).includes("no such table")) return json({ error: "The database needs its update. Run update.sql in the D1 Console, then try again." }, 500);
+    if (String(e).includes("no such table")) return json({ error: "The database needs its update. Run launch.sql in the D1 Console, then try again." }, 500);
     return json({ error: "Something went wrong on our side. Try again in a moment." }, 500);
   }
   return json({ ok: true });
@@ -801,6 +822,7 @@ async function route(request, env) {
         return json({ error: "That upload is too large." }, 413);
       }
     }
+    if (url.pathname === "/api/status" && request.method === "GET") return status(env);
     if (url.pathname === "/api/region" && request.method === "GET") {
       return region(request);
     }

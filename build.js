@@ -36,7 +36,7 @@ products.forEach((p) => { Object.keys(EXTRA_RATES).forEach((c) => { if (!(p.pric
 const LAUNCH = process.env.LAUNCH_MODE ? process.env.LAUNCH_MODE === "1" : VIS["site.launch-mode"] === true;
 const LAUNCH_SALE = process.env.LAUNCH_SALE ? process.env.LAUNCH_SALE === "1" : VIS["site.launch-sale"] === true;
 const ALL_PRODUCTS = products.slice();
-const LAUNCH_BAG = { slug: "the-link", name: "The Link", category: "Bags", type: "Shoulder", description: "The Link is a deep navy shoulder bag with a soft curve, gold links and our Z at the centre.", prices: { CAD: 0, USD: 0, GBP: 0, NGN: 0, EUR: 0, AUD: 0, AED: 0, ZAR: 0 }, colors: ["Navy"], sizes: ["One size"], audience: ["Women", "Men"], material: "Soft, fine grain", inStock: true, isNew: true, collection: "Launch", capsule: "Launch" };
+const LAUNCH_BAG = { slug: "the-link", name: "The Link", category: "Bags", type: "Shoulder", description: "The bag you reach for when someone says, link up?", prices: { CAD: 0, USD: 0, GBP: 0, NGN: 0, EUR: 0, AUD: 0, AED: 0, ZAR: 0 }, colors: ["Navy"], sizes: ["One size"], audience: ["Women", "Men"], material: "The Link", inStock: true, isNew: true, collection: "Launch", capsule: "Launch" };
 if (LAUNCH) {
   const bag = products.find((p) => p.slug === "the-link") || LAUNCH_BAG;
   products.splice(0, products.length, bag);

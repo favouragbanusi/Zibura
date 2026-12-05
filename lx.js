@@ -235,7 +235,7 @@
     $all("[data-pick-btn]", q).forEach(function (b) {
       b.addEventListener("click", function () {
         var k = b.getAttribute("data-pick-btn");
-        $all("[data-pick-btn]", q).forEach(function (x) { x.classList.toggle("on", x === b); });
+        $all("[data-pick-btn]", q).forEach(function (x) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
         $all("[data-result]", q).forEach(function (r) { r.hidden = r.getAttribute("data-result") !== k; });
       });
     });
@@ -347,6 +347,73 @@
     }
   });
 
+  // ---------- Hero: a side-scrolling rail that drifts on its own and follows the hand ----------
+  $all("[data-hero]").forEach(function (sec) {
+    var rail = sec.querySelector(".hh-rail.front"), back = sec.querySelector(".hh-rail.back .hh-track"), letters = $all(".st-h1 .kl", sec), root = document.documentElement;
+    var track = rail && rail.querySelector(".hh-track");
+    function hdr() {
+      var n = document.querySelector(".notice"), h = document.querySelector(".site-header");
+      root.style.setProperty("--hdr", ((n ? n.offsetHeight : 0) + (h ? h.offsetHeight : 0)) + "px");
+    }
+    hdr(); window.addEventListener("resize", hdr);
+    letters.forEach(function (el, i) { el.style.transitionDelay = (i * 42) + "ms"; });
+    if (!rail || !track) return;
+    var half = 0, dragging = false, sx = 0, sl = 0, paused = false, resumeAt = 0, vis = true, raf = 0, lastT = 0, pos = 0, moved = 0;
+    function measureHalf() { half = track.scrollWidth / 2; }
+    function wrap() { if (half > 0) { if (rail.scrollLeft >= half) rail.scrollLeft -= half; else if (rail.scrollLeft <= 0) rail.scrollLeft += half; } }
+    var cards = $all(".hc", rail);
+    function focus() {
+      var cx = window.innerWidth / 2, span = Math.max(300, window.innerWidth * 0.6);
+      for (var i = 0; i < cards.length; i++) {
+        var r = cards[i].getBoundingClientRect();
+        if (r.right < -80 || r.left > window.innerWidth + 80) continue;
+        var d = Math.min(1, Math.abs(r.left + r.width / 2 - cx) / span), k = 1 - d;
+        cards[i].style.transform = "translateY(" + (d * 22).toFixed(1) + "px) scale(" + (0.9 + 0.12 * k).toFixed(3) + ")";
+        cards[i].style.opacity = (0.55 + 0.45 * k).toFixed(2);
+      }
+    }
+    function paintBack() { if (back) back.style.transform = "translate3d(" + (-(rail.scrollLeft * 0.45)).toFixed(1) + "px,0,0)"; }
+    function hold(ms) { resumeAt = performance.now() + ms; }
+    rail.addEventListener("scroll", function () { wrap(); paintBack(); focus(); }, { passive: true });
+    rail.addEventListener("wheel", function (e) {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) hold(2600);
+    }, { passive: true });
+    rail.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "touch") { hold(2600); return; }
+      dragging = true; moved = 0; sx = e.clientX; sl = rail.scrollLeft; rail.classList.add("drag"); try { rail.setPointerCapture(e.pointerId); } catch (x) {}
+    });
+    rail.addEventListener("pointermove", function (e) {
+      if (!dragging) return; var dx = e.clientX - sx; moved = Math.max(moved, Math.abs(dx)); rail.scrollLeft = sl - dx; hold(2600);
+    });
+    function end() { if (!dragging) return; dragging = false; rail.classList.remove("drag"); hold(2600); }
+    rail.addEventListener("pointerup", end); rail.addEventListener("pointercancel", end);
+    rail.addEventListener("touchstart", function () { hold(3000); }, { passive: true });
+    rail.addEventListener("mouseenter", function () { paused = true; });
+    rail.addEventListener("mouseleave", function () { paused = false; });
+    rail.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { rail.scrollBy({ left: 320, behavior: "smooth" }); hold(3000); e.preventDefault(); }
+      if (e.key === "ArrowLeft") { rail.scrollBy({ left: -320, behavior: "smooth" }); hold(3000); e.preventDefault(); }
+    });
+    function tick(t) {
+      if (!vis) { raf = 0; return; }
+      raf = requestAnimationFrame(tick);
+      var dt = lastT ? Math.min(3, (t - lastT) / 16.7) : 1; lastT = t;
+      if (!paused && !dragging && t > resumeAt) {
+        pos = rail.scrollLeft + 0.55 * dt; rail.scrollLeft = pos;
+      }
+    }
+    measureHalf(); wrap(); paintBack(); focus();
+    window.addEventListener("resize", function () { measureHalf(); focus(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureHalf);
+    window.addEventListener("load", measureHalf);
+    if (!reduce) {
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (vis && !raf) { lastT = 0; raf = requestAnimationFrame(tick); } }, { threshold: 0 }).observe(sec);
+      }
+      raf = requestAnimationFrame(tick);
+    }
+  });
+
   // ---------- Closing band: the headline answers your scroll ----------
   $all("[data-kinetic='scroll']").forEach(function (h) {
     if (reduce) return;
@@ -422,6 +489,12 @@
     window.addEventListener("scroll", function () { if (!zraf) zraf = requestAnimationFrame(zsTick); }, { passive: true });
     zsTick();
   }
+
+  // The footer keeps the plain cursor
+  (function () {
+    var ft = document.querySelector(".site-footer"); if (!ft) return;
+    document.addEventListener("mousemove", function (e) { document.body.classList.toggle("cur-footer", !!(e.target.closest && e.target.closest(".site-footer"))); }, true);
+  })();
 
   // ---------- Scripted phone chats ----------
   $all("[data-chat]").forEach(function (rp) {
