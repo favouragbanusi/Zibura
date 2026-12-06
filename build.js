@@ -1426,6 +1426,7 @@ write(
   <div id="adm-desk" hidden>
     <div class="tabs"><button class="tab on" data-st="pending">Pending</button><button class="tab" data-st="approved">Approved</button><button class="tab" data-st="declined">Declined</button></div>
     <div id="adm-list" class="adm-list"></div>
+    <div class="form-card" style="margin-top:56px"><h2 class="display" style="font-size:28px;margin-bottom:16px">Send everyone to Brevo</h2><p class="small" style="margin-bottom:16px">Sends every waitlist and email sign up already saved here to your Brevo contacts. It is safe to press more than once.</p><button class="btn" type="button" id="adm-brevo">Send contacts to Brevo</button> <p class="msg" id="adm-brevo-msg" role="status"></p></div>
     <form id="adm-reset" class="form-card" style="margin-top:56px"><h2 class="display" style="font-size:28px;margin-bottom:16px">Reset a member's password</h2><div class="form-grid"><div class="full"><label for="r-e">Member email</label><input id="r-e" name="email" type="email" required></div><div class="full"><label for="r-p">New password (8 characters or more)</label><input id="r-p" name="password" type="text" minlength="8" required></div></div><button class="btn" type="submit" style="margin-top:20px">Set new password</button><div class="msg" role="status"></div></form>
   </div>
 </div></section>

@@ -174,7 +174,67 @@ async function confirmOrder(request, env) {
       .bind(s.amount_total || 0, String(s.currency || "usd").toUpperCase(), ship, (s.customer_details && s.customer_details.email) || "", id).run();
   }
   const row = await (who ? env.DB.prepare("SELECT id FROM orders WHERE stripe_session = ? AND user_id = ?").bind(id, who.id) : env.DB.prepare("SELECT id FROM orders WHERE stripe_session = ?").bind(id)).first();
+  try { await finalizeOrder(env, id); } catch (e) { console.log("Order follow up failed", String(e)); }
   return json({ ok: true, number: row ? orderNo(row.id) : "" });
+}
+
+// Runs once per paid order: confirmation email to the buyer, a note to you, and the buyer added to Brevo. Safe to call twice.
+async function finalizeOrder(env, id) {
+  if (!env.DB || !env.STRIPE_SECRET_KEY) return false;
+  const done = await env.DB.prepare("SELECT id FROM submissions WHERE kind = 'order' AND name = ?").bind(id).first();
+  if (done) return false;
+  const res = await fetch("https://api.stripe.com/v1/checkout/sessions/" + encodeURIComponent(id) + "?expand[]=line_items", { headers: { authorization: "Bearer " + env.STRIPE_SECRET_KEY } });
+  if (!res.ok) return false;
+  const s = await res.json();
+  if (s.payment_status !== "paid") return false;
+  const cd = s.customer_details || {};
+  const email = String(cd.email || "").toLowerCase();
+  if (!email) return false;
+  await env.DB.prepare("INSERT INTO submissions (kind, name, email, data, created_at) VALUES ('order', ?, ?, '{}', ?)").bind(id, email, new Date().toISOString()).run();
+  const esc = (v) => String(v || "").replace(/[<>&]/g, "");
+  const cur = String(s.currency || "usd").toUpperCase();
+  const total = ((s.amount_total || 0) / 100).toFixed(2) + " " + cur;
+  const row = await env.DB.prepare("SELECT id FROM orders WHERE stripe_session = ?").bind(id).first();
+  const ref = row ? orderNo(row.id) : "";
+  const items = ((s.line_items && s.line_items.data) || []).map((l) => esc(l.description) + " x " + l.quantity);
+  const sd = s.shipping_details || (s.collected_information && s.collected_information.shipping_details) || null;
+  const addr = sd && sd.address ? [sd.name, sd.address.line1, sd.address.line2, sd.address.city, sd.address.state, sd.address.postal_code, sd.address.country].filter(Boolean).map(esc).join(", ") : "";
+  const first = esc((cd.name || "").split(" ")[0]) || "there";
+  await sendMail(env, email, "Your Zibura order" + (ref ? " " + ref : ""),
+    "<p>Hi " + first + ",</p><p>Thank you for your order. We have it and we are getting it ready.</p>" +
+    (ref ? "<p>Order number: " + ref + "</p>" : "") +
+    "<p>" + (items.length ? items.join("<br>") : "Your Zibura order") + "</p><p>Total: " + total + "</p>" +
+    (addr ? "<p>Shipping to: " + addr + "</p>" : "") +
+    "<p>We will email you again when it ships.</p><p>Warm regards,<br>Zibura</p>");
+  await notifyOwner(env, "New order " + (ref || "") + " " + total, [(cd.name || "") + " (" + email + ")", items.join(", "), "Total: " + total, addr]);
+  const nm = String(cd.name || "").trim().split(/\s+/);
+  await addToBrevo(env, email, { first: nm[0] || "", last: nm.slice(1).join(" "), country: sd && sd.address && sd.address.country, city: sd && sd.address && sd.address.city, source: "order", joined: new Date().toISOString() }, "Zibura Customers");
+  return true;
+}
+
+// Stripe tells us when a payment completes, even if the buyer closes the page before it loads the thank you page.
+async function stripeWebhook(request, env) {
+  if (!env.STRIPE_WEBHOOK_SECRET) return json({ error: "The webhook is not set up." }, 503);
+  const raw = await request.text();
+  const sig = request.headers.get("stripe-signature") || "";
+  const parts = Object.fromEntries(sig.split(",").map((p) => p.split("=")));
+  const t = parts.t, v1 = parts.v1;
+  if (!t || !v1 || Math.abs(Date.now() / 1000 - Number(t)) > 300) return json({ error: "Bad signature." }, 400);
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.STRIPE_WEBHOOK_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = hex(new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(t + "." + raw))));
+  if (!safeEqual(mac, v1)) return json({ error: "Bad signature." }, 400);
+  let ev; try { ev = JSON.parse(raw); } catch (e) { return json({ error: "Bad body." }, 400); }
+  const o = ev && ev.data && ev.data.object;
+  if ((ev.type === "checkout.session.completed" || ev.type === "checkout.session.async_payment_succeeded") && o && o.id && o.payment_status === "paid") {
+    const sd = o.shipping_details || (o.collected_information && o.collected_information.shipping_details) || null;
+    const ship = sd ? JSON.stringify({ name: sd.name, address: sd.address }) : "";
+    try {
+      await env.DB.prepare("UPDATE orders SET status = 'paid', total = ?, currency = ?, ship_json = ?, email = ? WHERE stripe_session = ?")
+        .bind(o.amount_total || 0, String(o.currency || "usd").toUpperCase(), ship, (o.customer_details && o.customer_details.email) || "", o.id).run();
+      await finalizeOrder(env, o.id);
+    } catch (e) { console.log("Webhook order failed", String(e)); return json({ error: "Try again." }, 500); }
+  }
+  return json({ ok: true });
 }
 const orderNo = (id) => "ZR-" + String(1000 + id);
 
@@ -319,7 +379,81 @@ async function sendMail(env, to, subject, html) {
     headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({ sender: { name: "Zibura", email: env.MAIL_FROM }, to: [{ email: to }], subject, htmlContent: html })
   });
+  if (!res.ok) console.log("Brevo email failed", res.status, (await res.text()).slice(0, 200));
   return res.ok;
+}
+// ---------- Brevo as the CRM: every sign up becomes a contact with its details, on a named list ----------
+const BREVO = "https://api.brevo.com/v3";
+const BREVO_ATTRS = { COUNTRY: "text", CITY: "text", BIRTH_DAY: "float", BIRTH_MONTH: "float", SOURCE: "text", STYLE: "text", SMS_CONSENT: "boolean", JOINED: "date" };
+let brevoReady = null; const brevoLists = {};
+function brevoHeaders(env) { return { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" }; }
+async function brevoSetup(env) {
+  // Creates any missing contact fields once per worker start. Safe to repeat.
+  if (brevoReady) return brevoReady;
+  brevoReady = (async () => {
+    try {
+      const r = await fetch(BREVO + "/contacts/attributes", { headers: brevoHeaders(env) });
+      const have = r.ok ? ((await r.json()).attributes || []).map((a) => String(a.name).toUpperCase()) : [];
+      for (const [name, type] of Object.entries(BREVO_ATTRS)) {
+        if (have.includes(name)) continue;
+        const c = await fetch(BREVO + "/contacts/attributes/normal/" + name, { method: "POST", headers: brevoHeaders(env), body: JSON.stringify({ type }) });
+        if (!c.ok) console.log("Brevo field " + name + " not created", c.status);
+      }
+    } catch (e) { console.log("Brevo setup error", String(e)); }
+    return true;
+  })();
+  return brevoReady;
+}
+async function brevoListId(env, name) {
+  // Finds the list by name, or creates it in the first folder.
+  if (brevoLists[name]) return brevoLists[name];
+  try {
+    const r = await fetch(BREVO + "/contacts/lists?limit=50&offset=0", { headers: brevoHeaders(env) });
+    const lists = r.ok ? (await r.json()).lists || [] : [];
+    const hit = lists.find((l) => l.name === name);
+    if (hit) return (brevoLists[name] = hit.id);
+    const f = await fetch(BREVO + "/contacts/folders?limit=1&offset=0", { headers: brevoHeaders(env) });
+    const folderId = f.ok ? ((await f.json()).folders || [{ id: 1 }])[0].id : 1;
+    const c = await fetch(BREVO + "/contacts/lists", { method: "POST", headers: brevoHeaders(env), body: JSON.stringify({ name, folderId }) });
+    if (c.ok) return (brevoLists[name] = (await c.json()).id);
+  } catch (e) { console.log("Brevo list error", String(e)); }
+  return null;
+}
+// d: { first, last, country, city, birth_day, birth_month, phone, style, source, sms, joined }
+async function addToBrevo(env, email, d, listName) {
+  if (!env.BREVO_API_KEY) return false;
+  try {
+    await brevoSetup(env);
+    const listId = await brevoListId(env, listName);
+    const attrs = { FIRSTNAME: d.first || "", SOURCE: d.source || "" };
+    if (d.last) attrs.LASTNAME = d.last;
+    if (d.country) attrs.COUNTRY = d.country;
+    if (d.city) attrs.CITY = d.city;
+    if (d.birth_day) attrs.BIRTH_DAY = d.birth_day;
+    if (d.birth_month) attrs.BIRTH_MONTH = d.birth_month;
+    if (d.style) attrs.STYLE = d.style;
+    attrs.SMS_CONSENT = !!d.sms;
+    if (d.joined) attrs.JOINED = String(d.joined).slice(0, 10);
+    const phone = String(d.phone || "").replace(/[^\d+]/g, "");
+    if (/^\+\d{8,15}$/.test(phone)) attrs.SMS = phone;
+    const body = { email, attributes: attrs, updateEnabled: true };
+    if (listId) body.listIds = [listId];
+    let res = await fetch(BREVO + "/contacts", { method: "POST", headers: brevoHeaders(env), body: JSON.stringify(body) });
+    if (!res.ok && attrs.SMS) { delete attrs.SMS; res = await fetch(BREVO + "/contacts", { method: "POST", headers: brevoHeaders(env), body: JSON.stringify(body) }); }
+    if (!res.ok) console.log("Brevo contact sync failed", res.status, (await res.text()).slice(0, 200));
+    return res.ok;
+  } catch (e) { console.log("Brevo contact sync error", String(e)); return false; }
+}
+// Admin: sends everyone already in the database to Brevo. Run once after deploying.
+async function brevoBackfill(request, env) {
+  if (!isAdmin(request, env)) return json({ error: "Not allowed." }, 401);
+  if (!env.DB || !env.BREVO_API_KEY) return json({ error: "The database or the Brevo key is not set." }, 503);
+  const out = { waitlist: 0, newsletter: 0, failed: 0 };
+  const w = await env.DB.prepare("SELECT email, first, last, country, city, birth_day, birth_month, phone, sms_consent, province, created_at FROM waitlist WHERE email_consent = 1").all();
+  for (const r of w.results || []) { (await addToBrevo(env, r.email, { first: r.first, last: r.last, country: r.country, city: r.city, birth_day: r.birth_day, birth_month: r.birth_month, phone: r.phone, sms: r.sms_consent, style: r.province, source: "waitlist", joined: r.created_at }, "Zibura Waitlist")) ? out.waitlist++ : out.failed++; }
+  const n = await env.DB.prepare("SELECT email, first, province, created_at FROM subscribers").all();
+  for (const r of n.results || []) { (await addToBrevo(env, r.email, { first: r.first, style: r.province, source: "newsletter", joined: r.created_at }, "Zibura Newsletter")) ? out.newsletter++ : out.failed++; }
+  return json({ ok: true, ...out });
 }
 async function notifyOwner(env, subject, lines) {
   if (!env.NOTIFY_TO) return false;
@@ -327,7 +461,7 @@ async function notifyOwner(env, subject, lines) {
   return sendMail(env, env.NOTIFY_TO, subject, html);
 }
 async function status(env) {
-  const out = { database: !!env.DB, photos: !!env.PHOTOS, mail: !!(env.BREVO_API_KEY && env.MAIL_FROM), notify: !!env.NOTIFY_TO, admin: !!env.ADMIN_KEY, stripe: !!env.STRIPE_SECRET_KEY, tables: {} };
+  const out = { database: !!env.DB, photos: !!env.PHOTOS, mail: !!(env.BREVO_API_KEY && env.MAIL_FROM), mailFrom: env.MAIL_FROM ? String(env.MAIL_FROM).replace(/^.*@/, "@") : null, notify: !!env.NOTIFY_TO, admin: !!env.ADMIN_KEY, stripe: !!env.STRIPE_SECRET_KEY, stripeWebhook: !!env.STRIPE_WEBHOOK_SECRET, tables: {} };
   if (env.DB) {
     for (const t of ["waitlist", "users", "sessions", "postcards", "submissions", "subscribers", "password_resets", "rate_limits"]) {
       try { await env.DB.prepare("SELECT 1 FROM " + t + " LIMIT 1").first(); out.tables[t] = true; } catch (e) { out.tables[t] = false; }
@@ -437,6 +571,7 @@ async function waitlist(request, env) {
       "<p>Hi " + first.replace(/[<>&]/g, "") + ",</p><p>You are on the list for The Link. Waitlist members shop first.</p><p>We will email you as soon as the shop opens.</p><p>Warm regards,<br>Zibura</p>");
     await notifyOwner(env, "New waitlist sign up", [first + " " + last + " (" + email + ")", city + ", " + country]);
   } catch (e) {}
+  await addToBrevo(env, email, { first, last, country, city, birth_day: day, birth_month: month, phone, sms: smsOk, style: province, source: "waitlist", joined: new Date().toISOString() }, "Zibura Waitlist");
   return json({ ok: true });
 }
 
@@ -458,6 +593,7 @@ async function submitPost(request, env) {
     if (String(e).includes("no such table")) return json({ error: "The database needs its update. Run launch.sql in the D1 Console, then try again." }, 500);
     return json({ error: "Something went wrong on our side. Try again in a moment." }, 500);
   }
+  await addToBrevo(env, email, { first: name, source: kind === "story" ? "how-we-linked" : "signup", joined: new Date().toISOString() }, "Zibura Community");
   await notifyOwner(env, "New " + (kind === "story" ? "How We Linked story" : "sign up") + " from " + name, [name + " (" + email + ")", data.story || ""]);
   return json({ ok: true });
 }
@@ -508,6 +644,12 @@ async function subscribe(request, env) {
     if (String(e).includes("no such table")) return json({ error: "The database needs its update. Run launch.sql in the D1 Console, then try again." }, 500);
     return json({ error: "Something went wrong on our side. Try again in a moment." }, 500);
   }
+  try {
+    await sendMail(env, email, "You are on the Zibura list",
+      "<p>Hi " + first.replace(/[<>&]/g, "") + ",</p><p>Thank you for joining. We will send you the Zi Memo and The Link news.</p><p>Warm regards,<br>Zibura</p>");
+    await notifyOwner(env, "New email sign up", [first + " (" + email + ")"]);
+  } catch (e) {}
+  await addToBrevo(env, email, { first, style: province, source: "newsletter", joined: new Date().toISOString() }, "Zibura Newsletter");
   return json({ ok: true });
 }
 
@@ -616,6 +758,7 @@ async function signup(request, env) {
     .bind(email, first, last, salt, hash, bday, bmonth, new Date().toISOString()).run();
   const id = res.meta.last_row_id;
   const cookie = await startSession(env, id);
+  await addToBrevo(env, email, { first, last, birth_day: bday, birth_month: bmonth, source: "account", joined: new Date().toISOString() }, "Zibura Accounts");
   return json({ ok: true }, 200, { "set-cookie": cookie });
 }
 
@@ -853,6 +996,8 @@ async function route(request, env) {
     if (url.pathname === "/api/admin/photo" && request.method === "GET") return adminPhoto(request, env);
     if (url.pathname === "/api/admin/reset" && request.method === "POST") return adminReset(request, env);
     if (url.pathname === "/api/admin/decide" && request.method === "POST") return adminDecide(request, env);
+    if (url.pathname === "/api/stripe/webhook" && request.method === "POST") return stripeWebhook(request, env);
+    if (url.pathname === "/api/admin/brevo-sync" && request.method === "POST") return brevoBackfill(request, env);
     if (url.pathname === "/api/postcard" && request.method === "POST") return postcardPost(request, env);
     if (url.pathname === "/api/submit" && request.method === "POST") return submitPost(request, env);
     if (url.pathname === "/api/subscribe" && request.method === "POST") return subscribe(request, env);
