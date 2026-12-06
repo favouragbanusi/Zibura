@@ -1845,11 +1845,63 @@
       fetch("/api/admin/decide", { method: "POST", headers: { "content-type": "application/json", "x-admin-key": key }, body: JSON.stringify({ id: id, decision: decision }) })
         .then(function (r) { return r.json(); }).then(function () { load(); });
     }
+    var over = document.getElementById("adm-over"), dataBox = document.getElementById("adm-data"), cardsBox = document.getElementById("adm-cards"), pcBox = document.getElementById("adm-pc");
+    var rows = [], cols = [], cur = "overview";
+    function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+    function drawTable() {
+      var q = (document.getElementById("adm-q").value || "").toLowerCase();
+      var shown = rows.filter(function (r) { return !q || JSON.stringify(r).toLowerCase().indexOf(q) > -1; });
+      $("thead", dataBox).innerHTML = "<tr>" + cols.map(function (c) { return "<th>" + esc(c.replace(/_/g, " ")) + "</th>"; }).join("") + "</tr>";
+      $("tbody", dataBox).innerHTML = shown.map(function (r) { return "<tr>" + cols.map(function (c) { var v = r[c]; if (typeof v === "string" && v.length > 80) v = v.slice(0, 80) + "..."; return "<td>" + esc(v) + "</td>"; }).join("") + "</tr>"; }).join("") || '<tr><td>Nothing here yet.</td></tr>';
+      document.getElementById("adm-count").textContent = shown.length + " of " + rows.length;
+    }
+    function showPane(k) {
+      cur = k;
+      $all(".adm-main .tab").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-k") === k); });
+      over.hidden = k !== "overview"; cardsBox.hidden = k !== "cards"; pcBox.hidden = k !== "postcards"; dataBox.hidden = ["overview", "cards", "postcards"].indexOf(k) > -1;
+      if (k === "cards") { load(); return; }
+      fetch("/api/admin/data?kind=" + k, { headers: h() }).then(function (r) { return r.json(); }).then(function (d) {
+        if (k === "overview") {
+          var o = d.overview || {};
+          var items = [["Waitlist", o.waitlist], ["Accounts", o.accounts], ["Newsletter", o.newsletter], ["Community posts", o.community], ["Paid orders", o.orders], ["Zi Cards waiting", o.cards_pending], ["Zi Cards approved", o.cards_approved], ["Postcards waiting", o.postcards_pending], ["Postcards total", o.postcards]];
+          over.innerHTML = items.map(function (i) { return '<div class="adm-stat"><b>' + esc(i[1]) + "</b><span>" + esc(i[0]) + "</span></div>"; }).join("");
+          return;
+        }
+        if (k === "postcards") {
+          pcBox.innerHTML = (d.rows || []).length ? "" : '<p class="small">Nothing here yet.</p>';
+          (d.rows || []).forEach(function (p) {
+            var row = document.createElement("div"); row.className = "adm-row";
+            row.innerHTML = '<img alt="" width="140" height="180"><div><b></b><span class="small"></span><span class="small st"></span></div><div class="adm-act"></div>';
+            $("b", row).textContent = p.place + ", signed " + p.signed;
+            $("span", row).textContent = p.story;
+            $(".st", row).textContent = p.status + ", " + String(p.sent).slice(0, 10);
+            fetch("/api/admin/postcard-photo?id=" + p.id, { headers: h() }).then(function (r) { return r.blob(); }).then(function (bl) { $("img", row).src = URL.createObjectURL(bl); });
+            var act = $(".adm-act", row);
+            [["approve", "Approve", "btn"], ["decline", "Decline", "btn line"]].forEach(function (x) {
+              if ((x[0] === "approve" && p.status === "approved") || (x[0] === "decline" && p.status === "declined")) return;
+              var bt = document.createElement("button"); bt.className = x[2]; bt.textContent = x[1];
+              bt.onclick = function () { fetch("/api/admin/postcard-decide", { method: "POST", headers: { "content-type": "application/json", "x-admin-key": key }, body: JSON.stringify({ id: p.id, decision: x[0] }) }).then(function () { showPane("postcards"); }); };
+              act.appendChild(bt);
+            });
+            pcBox.appendChild(row);
+          });
+          return;
+        }
+        rows = d.rows || []; cols = rows.length ? Object.keys(rows[0]) : [];
+        document.getElementById("adm-q").value = ""; drawTable();
+      });
+    }
+    $all(".adm-main .tab").forEach(function (t) { t.addEventListener("click", function () { showPane(t.getAttribute("data-k")); }); });
+    document.getElementById("adm-q").addEventListener("input", drawTable);
+    document.getElementById("adm-csv").addEventListener("click", function () {
+      var csv = [cols.join(",")].concat(rows.map(function (r) { return cols.map(function (c) { return '"' + String(r[c] == null ? "" : r[c]).replace(/"/g, '""') + '"'; }).join(","); })).join("\n");
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "zibura-" + cur + ".csv"; a.click();
+    });
     keyForm.addEventListener("submit", function (e) {
       e.preventDefault();
       key = document.getElementById("adm-k").value;
       try { sessionStorage.setItem("zibura_adm", key); } catch (x) {}
-      load();
+      load(); showPane("overview");
     });
     $all(".tab[data-st]").forEach(function (t) {
       t.addEventListener("click", function () {
@@ -1877,7 +1929,7 @@
           bb.disabled = false;
         }).catch(function () { m.textContent = "Something went wrong."; bb.disabled = false; });
     });
-    if (key) load();
+    if (key) { load(); showPane("overview"); }
   }
 
   /* The Style Compass quiz */

@@ -1424,9 +1424,15 @@ write(
 <section class="section" style="padding-top:16px"><div class="wrap">
   <form id="adm-key" class="form-card"><div class="form-grid"><div class="full"><label for="adm-k">Admin key</label><input id="adm-k" type="password" autocomplete="off"></div></div><button class="btn" type="submit" style="margin-top:20px">Open desk</button><div class="msg" role="status"></div></form>
   <div id="adm-desk" hidden>
+    <div class="tabs adm-main"><button class="tab on" data-k="overview">Overview</button><button class="tab" data-k="cards">Zi Cards</button><button class="tab" data-k="waitlist">Waitlist</button><button class="tab" data-k="accounts">Accounts</button><button class="tab" data-k="newsletter">Newsletter</button><button class="tab" data-k="community">Community</button><button class="tab" data-k="postcards">Postcards</button><button class="tab" data-k="orders">Orders</button></div>
+    <div id="adm-over" class="adm-over"></div>
+    <div id="adm-data" hidden><div class="adm-bar"><input type="search" id="adm-q" placeholder="Search this list" aria-label="Search this list"><button class="btn line" type="button" id="adm-csv">Download CSV</button><span class="small" id="adm-count"></span></div><div class="adm-tablewrap"><table class="adm-table"><thead></thead><tbody></tbody></table></div></div>
+    <div id="adm-cards" hidden>
     <div class="tabs"><button class="tab on" data-st="pending">Pending</button><button class="tab" data-st="approved">Approved</button><button class="tab" data-st="declined">Declined</button></div>
     <div id="adm-list" class="adm-list"></div>
-    <div class="form-card" style="margin-top:56px"><h2 class="display" style="font-size:28px;margin-bottom:16px">Send everyone to Brevo</h2><p class="small" style="margin-bottom:16px">Sends every waitlist and email sign up already saved here to your Brevo contacts. It is safe to press more than once.</p><button class="btn" type="button" id="adm-brevo">Send contacts to Brevo</button> <p class="msg" id="adm-brevo-msg" role="status"></p></div>
+    </div>
+    <div id="adm-pc" class="adm-list" hidden></div>
+    <div class="form-card" style="margin-top:56px"><h2 class="display" style="font-size:28px;margin-bottom:16px">Send everyone to Brevo</h2><p class="small" style="margin-bottom:16px">Sends the waitlist, email list, accounts, community posts and buyers saved here to your Brevo contacts. It is safe to press more than once.</p><button class="btn" type="button" id="adm-brevo">Send contacts to Brevo</button> <p class="msg" id="adm-brevo-msg" role="status"></p></div>
     <form id="adm-reset" class="form-card" style="margin-top:56px"><h2 class="display" style="font-size:28px;margin-bottom:16px">Reset a member's password</h2><div class="form-grid"><div class="full"><label for="r-e">Member email</label><input id="r-e" name="email" type="email" required></div><div class="full"><label for="r-p">New password (8 characters or more)</label><input id="r-p" name="password" type="text" minlength="8" required></div></div><button class="btn" type="submit" style="margin-top:20px">Set new password</button><div class="msg" role="status"></div></form>
   </div>
 </div></section>

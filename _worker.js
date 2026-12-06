@@ -942,6 +942,44 @@ async function adminList(request, env) {
   ).bind(status).all();
   return json({ applications: rows.results || [] }, 200, { "cache-control": "no-store" });
 }
+const ADMIN_SQL = {
+  waitlist: ["Email, first, last, city, country, birth_day, birth_month, email_consent, sms_consent, phone, created_at", "SELECT email, first, last, city, country, birth_day AS day, birth_month AS month, email_consent AS email_ok, sms_consent AS sms_ok, phone, province AS style, created_at AS joined FROM waitlist ORDER BY id DESC LIMIT 2000"],
+  accounts: ["", "SELECT u.email, u.first, u.last, u.birth_day AS day, u.birth_month AS month, p.city, p.country, p.phone, a.status AS zi_card, a.card_id, u.created_at AS joined FROM users u LEFT JOIN profiles p ON p.user_id = u.id LEFT JOIN applications a ON a.user_id = u.id ORDER BY u.id DESC LIMIT 2000"],
+  newsletter: ["", "SELECT email, first, province AS style, created_at AS joined FROM subscribers ORDER BY id DESC LIMIT 2000"],
+  community: ["", "SELECT kind, name, email, data, created_at AS sent FROM submissions ORDER BY id DESC LIMIT 2000"],
+  orders: ["", "SELECT id AS number, email, status, currency, ROUND(total / 100.0, 2) AS total, items_json AS items, created_at AS ordered FROM orders WHERE status = 'paid' ORDER BY id DESC LIMIT 2000"],
+  postcards: ["", "SELECT id, place, story, signed, status, created_at AS sent FROM postcards ORDER BY id DESC LIMIT 500"]
+};
+async function adminData(request, env) {
+  const gate = await adminGate(request, env); if (gate) return gate;
+  const kind = new URL(request.url).searchParams.get("kind") || "overview";
+  if (kind === "overview") {
+    const out = {};
+    const q = { waitlist: "SELECT COUNT(*) AS n FROM waitlist", accounts: "SELECT COUNT(*) AS n FROM users", newsletter: "SELECT COUNT(*) AS n FROM subscribers", community: "SELECT COUNT(*) AS n FROM submissions", postcards: "SELECT COUNT(*) AS n FROM postcards", postcards_pending: "SELECT COUNT(*) AS n FROM postcards WHERE status = 'pending'", orders: "SELECT COUNT(*) AS n FROM orders WHERE status = 'paid'", cards_pending: "SELECT COUNT(*) AS n FROM applications WHERE status = 'pending'", cards_approved: "SELECT COUNT(*) AS n FROM applications WHERE status = 'approved'" };
+    for (const [k, sql] of Object.entries(q)) { try { out[k] = (await env.DB.prepare(sql).first()).n; } catch (e) { out[k] = 0; } }
+    return json({ overview: out }, 200, { "cache-control": "no-store" });
+  }
+  const spec = ADMIN_SQL[kind]; if (!spec) return json({ error: "Unknown list." }, 400);
+  let rows = [];
+  try { rows = (await env.DB.prepare(spec[1]).all()).results || []; } catch (e) { return json({ rows: [], error: "This list is not set up yet." }, 200); }
+  return json({ rows }, 200, { "cache-control": "no-store" });
+}
+async function adminPostcardPhoto(request, env) {
+  const gate = await adminGate(request, env); if (gate) return gate;
+  const id = parseInt(new URL(request.url).searchParams.get("id"), 10);
+  const row = await env.DB.prepare("SELECT photo_key FROM postcards WHERE id = ?").bind(id).first();
+  const obj = row && (await env.PHOTOS.get(row.photo_key));
+  if (!obj) return new Response("Not found", { status: 404 });
+  return new Response(obj.body, { headers: { "content-type": obj.httpMetadata?.contentType || "image/jpeg", "cache-control": "no-store", ...IMAGE_HEADERS } });
+}
+async function adminPostcardDecide(request, env) {
+  const gate = await adminGate(request, env); if (gate) return gate;
+  let b; try { b = await request.json(); } catch (e) { return json({ error: "Bad request." }, 400); }
+  const status = b.decision === "approve" ? "approved" : b.decision === "decline" ? "declined" : null;
+  if (!status) return json({ error: "Unknown decision." }, 400);
+  await env.DB.prepare("UPDATE postcards SET status = ? WHERE id = ?").bind(status, parseInt(b.id, 10)).run();
+  return json({ ok: true });
+}
 async function adminPhoto(request, env) {
   const gate = await adminGate(request, env); if (gate) return gate;
   const id = parseInt(new URL(request.url).searchParams.get("id"), 10);
@@ -1059,6 +1097,9 @@ async function route(request, env) {
     if (url.pathname === "/api/photo" && request.method === "GET") return ownPhoto(request, env);
     if (url.pathname === "/api/admin/applications" && request.method === "GET") return adminList(request, env);
     if (url.pathname === "/api/admin/photo" && request.method === "GET") return adminPhoto(request, env);
+    if (url.pathname === "/api/admin/data" && request.method === "GET") return adminData(request, env);
+    if (url.pathname === "/api/admin/postcard-photo" && request.method === "GET") return adminPostcardPhoto(request, env);
+    if (url.pathname === "/api/admin/postcard-decide" && request.method === "POST") return adminPostcardDecide(request, env);
     if (url.pathname === "/api/admin/reset" && request.method === "POST") return adminReset(request, env);
     if (url.pathname === "/api/admin/decide" && request.method === "POST") return adminDecide(request, env);
     if (url.pathname === "/api/stripe/webhook" && request.method === "POST") return stripeWebhook(request, env);

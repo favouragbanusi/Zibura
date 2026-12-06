@@ -2475,3 +2475,15 @@ html { scroll-snap-type: none; }
 .cal-conf { background: var(--navy); border: 0; }
 .cal-conf:nth-child(even) { background: #8a91a8; }
 .order summary .badge { white-space: nowrap; }
+
+.adm-main { flex-wrap: wrap; }
+.adm-over { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+.adm-stat { border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 4px; }
+.adm-stat b { font: 600 36px var(--sans); color: var(--navy); }
+.adm-stat span { font: 500 var(--t-sm) var(--sans); color: var(--ink-2, #555); }
+.adm-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
+.adm-bar input { flex: 1 1 240px; min-width: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 999px; font: inherit; }
+.adm-tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; }
+.adm-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.adm-table th, .adm-table td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
+.adm-table th { text-transform: capitalize; background: #f6f7fa; position: sticky; top: 0; }
