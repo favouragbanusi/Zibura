@@ -1852,6 +1852,8 @@ for (const f of [
 ]) {
   write("assets/" + f, fs.readFileSync(find(f)));
 }
+for (let i = 1; i <= 10; i++) write("assets/email/g" + i + ".png", fs.readFileSync(find("email-g" + i + ".png")));
+write("assets/email/logo-wordmark-sky.png", fs.readFileSync(find("logo-wordmark-sky.png")));
 for (const n of ["hero", "ruova"]) {
   const h = findImage(n);
   if (h) write("assets/" + n + ".jpg", fs.readFileSync(h.file));

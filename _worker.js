@@ -389,7 +389,7 @@ async function sendMail(env, to, subject, html) {
   return res.ok;
 }
 // Sends one of the designed Brevo templates. Returns false if Brevo refuses (for example the template is not active yet).
-const TPL = { accountWelcome: 2, applicationReceived: 3, cardReady: 4, orderConfirmation: 5 };
+const TPL = { accountWelcome: 2, applicationReceived: 3, cardReady: 4, orderConfirmation: 5, waitlistThanks: 31 };
 async function sendTemplate(env, to, templateId, params, scheduledAt) {
   if (!env.BREVO_API_KEY) return false;
   try {
@@ -623,7 +623,8 @@ async function waitlist(request, env) {
     return json({ error: "Something went wrong on our side. Try again in a moment." }, 500);
   }
   try {
-    await sendMail(env, email, "You are on the Zibura waitlist",
+    const sent = await sendTemplate(env, email, TPL.waitlistThanks, { FIRSTNAME: first });
+    if (!sent) await sendMail(env, email, "You are on the Zibura waitlist",
       "<p>Hi " + first.replace(/[<>&]/g, "") + ",</p><p>You are on the list for The Link. Waitlist members shop first.</p><p>We will email you as soon as the shop opens.</p><p>Warm regards,<br>Zibura</p>");
     await notifyOwner(env, "New waitlist sign up", [first + " " + last + " (" + email + ")", city + ", " + country]);
   } catch (e) {}
