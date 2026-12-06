@@ -1927,8 +1927,10 @@ write(
       const before = h;
       for (const m of h.matchAll(/<!--vis:([^>]+?)-->/g)) seen.add(m[1]);
       for (const k of hiddenSections) h = h.replace(new RegExp("<!--vis:" + esc(k) + "-->[\\s\\S]*?<!--/vis:" + esc(k) + "-->", "g"), "");
-      for (const p of links) h = h.replace(new RegExp('<a\\b[^>]*\\bhref="(?:https://zibura\\.com)?' + esc(p) + '[^"]*"[^>]*>[\\s\\S]*?</a>', "g"), "");
-      if (links.length) h = h.replace(/<(p|li)\b[^>]*>\s*<\/\1>/g, "");
+      for (const p of links) h = h.replace(new RegExp('<a\\b[^>]*\\bhref="(?:https://zibura\\.com)?' + esc(p) + '[^"]*"[^>]*>[\\s\\S]*?</a>', "g"), "<!--rm-->");
+      // Only tidy paragraphs and list items that held a link we just removed. Empty ones the page scripts fill in (error and status lines) stay.
+      if (links.length) h = h.replace(/<(p|li)\b[^>]*>\s*(?:<!--rm-->\s*)+<\/\1>/g, "");
+      h = h.replace(/<!--rm-->/g, "");
       h = h.replace(/<!--\/?vis:[^>]*-->/g, "");
       if (h !== before) fs.writeFileSync(f, h);
     }
