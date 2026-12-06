@@ -9,8 +9,10 @@ const dist = path.join(root, "dist");
 // Finds a file in the project, whether it sits in the main folder or in a subfolder.
 function find(...candidates) {
   for (const rel of candidates) {
-    const file = path.join(root, rel);
-    if (fs.existsSync(file)) return file;
+    for (const dir of [root, path.join(root, "photos"), path.join(root, "email")]) {
+      const file = path.join(dir, rel);
+      if (fs.existsSync(file)) return file;
+    }
   }
   throw new Error("Missing file. Looked for: " + candidates.join(", "));
 }
@@ -116,7 +118,7 @@ const countIn = (fn) => products.filter(fn).length;
 // Images and films drop in by file name. Add a file such as signal-1-cover.jpg or arc-1-film.mp4 next to build.js and it appears on the page.
 // Real files next to build.js win. The placeholders folder fills any gap until the real image arrives.
 function findImage(name) {
-  for (const dir of [path.join(__dirname, "content", "images"), root, path.join(root, "placeholders")]) {
+  for (const dir of [path.join(__dirname, "content", "images"), root, path.join(root, "photos"), path.join(root, "placeholders")]) {
     for (const ext of ["jpg", "jpeg", "png", "webp"]) {
       const file = path.join(dir, `${name}.${ext}`);
       if (fs.existsSync(file)) return { file, ext };
@@ -1854,8 +1856,8 @@ for (const f of [
 }
 // Email graphics and email sources. Missing files are skipped with a warning so a partial upload never stops the build.
 function writeIfThere(dest, rel) { const f = path.join(root, rel); if (fs.existsSync(f)) write(dest, fs.readFileSync(f)); else console.log("Skipped missing email file: " + rel); }
-for (let i = 1; i <= 10; i++) writeIfThere("assets/email/g" + i + ".png", "email-g" + i + ".png");
-for (const k of "blink marquee outfit types call meet mutual wear pass soon vip here polaroid result event cal stock sticky track stars open lock envelope cardq cake thanks".split(" ")) writeIfThere("assets/email/" + k + ".png", "email-" + k + ".png");
+for (let i = 1; i <= 10; i++) writeIfThere("assets/email/g" + i + ".png", "email/email-g" + i + ".png");
+for (const k of "blink marquee outfit types call meet mutual wear pass soon vip here polaroid result event cal stock sticky track stars open lock envelope cardq cake thanks".split(" ")) writeIfThere("assets/email/" + k + ".png", "email/email-" + k + ".png");
 const emailSrcDir = path.join(root, "emailsrc");
 if (fs.existsSync(emailSrcDir)) for (const f of fs.readdirSync(emailSrcDir)) write("assets/email-src/" + f, fs.readFileSync(path.join(emailSrcDir, f)));
 write("assets/email/logo-wordmark-sky.png", fs.readFileSync(find("logo-wordmark-sky.png")));

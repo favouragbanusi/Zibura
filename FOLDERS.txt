@@ -1,0 +1,5 @@
+photos/   all product and campaign photos (jpg)
+email/    email graphics (email-*.png)
+emailsrc/ email HTML sources
+content/  written by the sheet sync on every build
+Everything else stays in the main folder because the build and the worker read it from there.
