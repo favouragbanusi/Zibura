@@ -1852,9 +1852,12 @@ for (const f of [
 ]) {
   write("assets/" + f, fs.readFileSync(find(f)));
 }
-for (let i = 1; i <= 10; i++) write("assets/email/g" + i + ".png", fs.readFileSync(find("email-g" + i + ".png")));
-for (const k of "blink marquee outfit types call meet mutual wear pass soon vip here polaroid result event cal stock sticky track stars open lock envelope cardq cake thanks".split(" ")) write("assets/email/" + k + ".png", fs.readFileSync(find("email-" + k + ".png")));
-for (const f of fs.readdirSync(path.join(__dirname, "emailsrc"))) write("assets/email-src/" + f, fs.readFileSync(path.join(__dirname, "emailsrc", f)));
+// Email graphics and email sources. Missing files are skipped with a warning so a partial upload never stops the build.
+function writeIfThere(dest, rel) { const f = path.join(root, rel); if (fs.existsSync(f)) write(dest, fs.readFileSync(f)); else console.log("Skipped missing email file: " + rel); }
+for (let i = 1; i <= 10; i++) writeIfThere("assets/email/g" + i + ".png", "email-g" + i + ".png");
+for (const k of "blink marquee outfit types call meet mutual wear pass soon vip here polaroid result event cal stock sticky track stars open lock envelope cardq cake thanks".split(" ")) writeIfThere("assets/email/" + k + ".png", "email-" + k + ".png");
+const emailSrcDir = path.join(root, "emailsrc");
+if (fs.existsSync(emailSrcDir)) for (const f of fs.readdirSync(emailSrcDir)) write("assets/email-src/" + f, fs.readFileSync(path.join(emailSrcDir, f)));
 write("assets/email/logo-wordmark-sky.png", fs.readFileSync(find("logo-wordmark-sky.png")));
 for (const n of ["hero", "ruova"]) {
   const h = findImage(n);
