@@ -209,7 +209,7 @@ async function finalizeOrder(env, id) {
     "<p>We will email you again when it ships.</p><p>Warm regards,<br>Zibura</p>");
   await notifyOwner(env, "New order " + (ref || "") + " " + total, [(cd.name || "") + " (" + email + ")", items.join(", "), "Total: " + total, addr]);
   const nm = String(cd.name || "").trim().split(/\s+/);
-  await addToBrevo(env, email, { first: nm[0] || "", last: nm.slice(1).join(" "), country: sd && sd.address && sd.address.country, city: sd && sd.address && sd.address.city, source: "order", order_count: ((await env.DB.prepare("SELECT COUNT(*) AS n FROM orders WHERE email = ? AND status = 'paid'").bind(email).first()) || {}).n || 1, last_order: new Date().toISOString(), joined: new Date().toISOString() }, "Zibura Customers");
+  await addToBrevo(env, email, { first: nm[0] || "", last: nm.slice(1).join(" "), country: sd && sd.address && sd.address.country, city: sd && sd.address && sd.address.city, source: "order", order_count: ((await env.DB.prepare("SELECT COUNT(*) AS n FROM orders WHERE email = ? AND status = 'paid'").bind(email).first()) || {}).n || 1, last_order: new Date().toISOString(), last_product: ((s.line_items && s.line_items.data) || []).map((l) => l.description).filter(Boolean).join(", "), joined: new Date().toISOString() }, "Zibura Customers");
   return true;
 }
 
@@ -403,7 +403,7 @@ async function sendTemplate(env, to, templateId, params, scheduledAt) {
 
 // ---------- Brevo as the CRM: every sign up becomes a contact with its details, on a named list ----------
 const BREVO = "https://api.brevo.com/v3";
-const BREVO_ATTRS = { COUNTRY: "text", CITY: "text", BIRTH_DAY: "float", BIRTH_MONTH: "float", BIRTHDAY: "date", SOURCE: "text", STYLE: "text", SMS_CONSENT: "boolean", JOINED: "date", ZI_CARD_STATUS: "text", ZI_CARD_ID: "text", ORDER_COUNT: "float", LAST_ORDER: "date", POSTED: "text" };
+const BREVO_ATTRS = { COUNTRY: "text", CITY: "text", BIRTH_DAY: "float", BIRTH_MONTH: "float", BIRTHDAY: "date", SOURCE: "text", STYLE: "text", SMS_CONSENT: "boolean", JOINED: "date", ZI_CARD_STATUS: "text", ZI_CARD_ID: "text", ORDER_COUNT: "float", LAST_ORDER: "date", LAST_PRODUCT: "text", POSTED: "text" };
 let brevoReady = null; const brevoLists = {};
 function brevoHeaders(env) { return { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" }; }
 async function brevoSetup(env) {
@@ -460,6 +460,7 @@ async function addToBrevo(env, email, d, listName) {
     if (d.card_id) attrs.ZI_CARD_ID = d.card_id;
     if (d.order_count) attrs.ORDER_COUNT = d.order_count;
     if (d.last_order) attrs.LAST_ORDER = String(d.last_order).slice(0, 10);
+    if (d.last_product) attrs.LAST_PRODUCT = String(d.last_product).slice(0, 200);
     if (d.posted) attrs.POSTED = d.posted;
     const phone = String(d.phone || "").replace(/[^\d+]/g, "");
     if (/^\+\d{8,15}$/.test(phone)) attrs.SMS = phone;
