@@ -3,3 +3,5 @@ email/    email graphics (email-*.png)
 emailsrc/ email HTML sources
 content/  written by the sheet sync on every build
 Everything else stays in the main folder because the build and the worker read it from there.
+
+audio/   The founder note voiceover (zi-chief.mp3). The note page plays it. note-timing.json lines each word up with the recording.

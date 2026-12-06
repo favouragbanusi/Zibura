@@ -1508,7 +1508,7 @@ write(
     title: TR("note.meta-title", "From the Zi-in-Chief | Zibura"),
     description: TR("note.meta-description", "A letter from Ruova, founder of Zibura and Zi-in-Chief."),
     page: "note",
-    body: LAUNCH ? NOTE_BOOK : `<main class="note">
+    body: LAUNCH ? require("./note-vo.js")({ esc, BUILD_V }) : `<main class="note">
   <div class="photo" data-reveal><div class="photo-frame"><img src="/assets/ruova.jpg" alt="Ruova, founder of Zibura" width="1000" height="1500"></div>
     <h1 class="who-name">${T("note.ruova", "Ruova")}</h1>
     <p class="who-role">${T("note.ziinchief", "Zi-in-Chief")}</p>
@@ -1842,6 +1842,7 @@ for (const f of [
   "logo-wordmark-sky.png",
   "logo-wordmark-navy.png",
   "logo-icon-navy.png",
+  "logo-icon-sky.png",
   "favicon.png",
   "favicon-dark.png",
   "apple-touch-icon.png",
@@ -1856,6 +1857,8 @@ for (const f of [
 ]) {
   write("assets/" + f, fs.readFileSync(find(f)));
 }
+// Founder note voiceover. Drop zi-chief.mp3 into audio/ (or next to build.js) and the note page plays it.
+for (const d of [path.join(root, "audio"), root, path.join(root, "photos")]) { const f = path.join(d, "zi-chief.mp3"); if (fs.existsSync(f)) { write("assets/zi-chief.mp3", fs.readFileSync(f)); break; } }
 // Email graphics and email sources. Missing files are skipped with a warning so a partial upload never stops the build.
 function writeIfThere(dest, rel) { const f = path.join(root, rel); if (fs.existsSync(f)) write(dest, fs.readFileSync(f)); else console.log("Skipped missing email file: " + rel); }
 for (let i = 1; i <= 10; i++) writeIfThere("assets/email/g" + i + ".png", "email/email-g" + i + ".png");
