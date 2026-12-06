@@ -209,7 +209,7 @@ async function finalizeOrder(env, id) {
     "<p>We will email you again when it ships.</p><p>Warm regards,<br>Zibura</p>");
   await notifyOwner(env, "New order " + (ref || "") + " " + total, [(cd.name || "") + " (" + email + ")", items.join(", "), "Total: " + total, addr]);
   const nm = String(cd.name || "").trim().split(/\s+/);
-  await addToBrevo(env, email, { first: nm[0] || "", last: nm.slice(1).join(" "), country: sd && sd.address && sd.address.country, city: sd && sd.address && sd.address.city, source: "order", joined: new Date().toISOString() }, "Zibura Customers");
+  await addToBrevo(env, email, { first: nm[0] || "", last: nm.slice(1).join(" "), country: sd && sd.address && sd.address.country, city: sd && sd.address && sd.address.city, source: "order", order_count: ((await env.DB.prepare("SELECT COUNT(*) AS n FROM orders WHERE email = ? AND status = 'paid'").bind(email).first()) || {}).n || 1, last_order: new Date().toISOString(), joined: new Date().toISOString() }, "Zibura Customers");
   return true;
 }
 
@@ -403,7 +403,7 @@ async function sendTemplate(env, to, templateId, params, scheduledAt) {
 
 // ---------- Brevo as the CRM: every sign up becomes a contact with its details, on a named list ----------
 const BREVO = "https://api.brevo.com/v3";
-const BREVO_ATTRS = { COUNTRY: "text", CITY: "text", BIRTH_DAY: "float", BIRTH_MONTH: "float", SOURCE: "text", STYLE: "text", SMS_CONSENT: "boolean", JOINED: "date" };
+const BREVO_ATTRS = { COUNTRY: "text", CITY: "text", BIRTH_DAY: "float", BIRTH_MONTH: "float", SOURCE: "text", STYLE: "text", SMS_CONSENT: "boolean", JOINED: "date", ZI_CARD_STATUS: "text", ZI_CARD_ID: "text", ORDER_COUNT: "float", LAST_ORDER: "date", POSTED: "text" };
 let brevoReady = null; const brevoLists = {};
 function brevoHeaders(env) { return { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" }; }
 async function brevoSetup(env) {
@@ -455,6 +455,11 @@ async function addToBrevo(env, email, d, listName) {
     if (d.style) attrs.STYLE = d.style;
     if (d.sms !== undefined) attrs.SMS_CONSENT = !!d.sms;
     if (d.joined) attrs.JOINED = String(d.joined).slice(0, 10);
+    if (d.card_status) attrs.ZI_CARD_STATUS = d.card_status;
+    if (d.card_id) attrs.ZI_CARD_ID = d.card_id;
+    if (d.order_count) attrs.ORDER_COUNT = d.order_count;
+    if (d.last_order) attrs.LAST_ORDER = String(d.last_order).slice(0, 10);
+    if (d.posted) attrs.POSTED = d.posted;
     const phone = String(d.phone || "").replace(/[^\d+]/g, "");
     if (/^\+\d{8,15}$/.test(phone)) attrs.SMS = phone;
     const body = { email, attributes: attrs, updateEnabled: true };
@@ -484,14 +489,26 @@ async function brevoWebhook(request, env) {
   } catch (e) { console.log("Unsubscribe update failed", String(e)); return json({ error: "Try again." }, 500); }
   return json({ ok: true });
 }
+async function syncCard(env, appId) {
+  try {
+    const r = await env.DB.prepare("SELECT u.email, u.first, u.last, a.status, a.card_id FROM applications a JOIN users u ON u.id = a.user_id WHERE a.id = ?").bind(appId).first();
+    if (r) await addToBrevo(env, r.email, { first: r.first, last: r.last, card_status: r.status, card_id: r.card_id }, "Zibura Accounts");
+  } catch (e) { console.log("Card sync error", String(e)); }
+}
 async function brevoBackfill(request, env) {
   if (!isAdmin(request, env)) return json({ error: "Not allowed." }, 401);
   if (!env.DB || !env.BREVO_API_KEY) return json({ error: "The database or the Brevo key is not set." }, 503);
-  const out = { waitlist: 0, newsletter: 0, failed: 0 };
+  const out = { waitlist: 0, newsletter: 0, accounts: 0, community: 0, customers: 0, failed: 0 };
   const w = await env.DB.prepare("SELECT email, first, last, country, city, birth_day, birth_month, phone, sms_consent, province, created_at FROM waitlist WHERE email_consent = 1").all();
   for (const r of w.results || []) { (await addToBrevo(env, r.email, { first: r.first, last: r.last, country: r.country, city: r.city, birth_day: r.birth_day, birth_month: r.birth_month, phone: r.phone, sms: r.sms_consent, style: r.province, source: "waitlist", joined: r.created_at }, "Zibura Waitlist")) ? out.waitlist++ : out.failed++; }
   const n = await env.DB.prepare("SELECT email, first, province, created_at FROM subscribers").all();
   for (const r of n.results || []) { (await addToBrevo(env, r.email, { first: r.first, style: r.province, source: "newsletter", joined: r.created_at }, "Zibura Newsletter")) ? out.newsletter++ : out.failed++; }
+  const u = await env.DB.prepare("SELECT u.email, u.first, u.last, u.birth_day, u.birth_month, u.created_at, p.city, p.country, p.phone, p.province, a.status AS card_status, a.card_id FROM users u LEFT JOIN profiles p ON p.user_id = u.id LEFT JOIN applications a ON a.user_id = u.id").all();
+  for (const r of u.results || []) { (await addToBrevo(env, r.email, { first: r.first, last: r.last, birth_day: r.birth_day, birth_month: r.birth_month, city: r.city, country: r.country, phone: r.phone, style: r.province, card_status: r.card_status, card_id: r.card_id, source: "account", joined: r.created_at }, "Zibura Accounts")) ? out.accounts++ : out.failed++; }
+  const c = await env.DB.prepare("SELECT email, name, kind, MIN(created_at) AS first_at FROM submissions WHERE email != '' GROUP BY email").all();
+  for (const r of c.results || []) { (await addToBrevo(env, r.email, { first: String(r.name || "").split(/\s+/)[0], posted: r.kind, source: r.kind === "story" ? "how-we-linked" : "signup", joined: r.first_at }, "Zibura Community")) ? out.community++ : out.failed++; }
+  const o = await env.DB.prepare("SELECT email, COUNT(*) AS n, MAX(created_at) AS last_at FROM orders WHERE email IS NOT NULL AND email != '' AND status != 'pending' GROUP BY email").all();
+  for (const r of o.results || []) { (await addToBrevo(env, r.email, { order_count: r.n, last_order: r.last_at, source: "order" }, "Zibura Customers")) ? out.customers++ : out.failed++; }
   return json({ ok: true, ...out });
 }
 async function notifyOwner(env, subject, lines) {
@@ -880,6 +897,7 @@ async function apply(request, env) {
     await env.DB.prepare("INSERT INTO applications (user_id, status, name, photo_key, submitted_at) VALUES (?, 'pending', ?, ?, ?)")
       .bind(user.id, name.toUpperCase(), key, now).run();
   }
+  { const ap = await env.DB.prepare("SELECT id FROM applications WHERE user_id = ?").bind(user.id).first(); if (ap) await syncCard(env, ap.id); }
   if (env.AUTO_APPROVE !== "false") {
     const row = await env.DB.prepare("SELECT id FROM applications WHERE user_id = ?").bind(user.id).first();
     const hours = env.CARD_DELAY_HOURS !== undefined && env.CARD_DELAY_HOURS !== "" ? parseFloat(env.CARD_DELAY_HOURS) : 48;
@@ -942,6 +960,7 @@ async function adminDecide(request, env) {
   const now = new Date();
   if (b.decision === "decline") {
     await env.DB.prepare("UPDATE applications SET status = 'declined', decided_at = ? WHERE id = ?").bind(now.toISOString(), id).run();
+    await syncCard(env, id);
     return json({ ok: true });
   }
   if (b.decision !== "approve") return json({ error: "Unknown decision." }, 400);
@@ -975,6 +994,7 @@ async function approveApplication(env, id, when) {
     try {
       await env.DB.prepare("UPDATE applications SET status = 'approved', decided_at = ?, card_seq = ?, card_id = ?, title = ? WHERE id = ?")
         .bind(now.toISOString(), seq, cardId, title, id).run();
+      await syncCard(env, id);
       return cardId;
     } catch (e) { /* number taken by a simultaneous approval, try the next one */ }
   }

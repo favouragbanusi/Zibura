@@ -1873,7 +1873,7 @@
       var m = document.getElementById("adm-brevo-msg"); bb.disabled = true; m.textContent = "Sending...";
       fetch("/api/admin/brevo-sync", { method: "POST", headers: { "content-type": "application/json", "x-admin-key": key }, body: "{}" })
         .then(function (r) { return r.json(); }).then(function (d) {
-          m.textContent = d.ok ? "Done. Waitlist: " + d.waitlist + ". Email list: " + d.newsletter + ". Not sent: " + d.failed + "." : (d.error || "Something went wrong.");
+          m.textContent = d.ok ? "Done. Waitlist: " + d.waitlist + ". Email list: " + d.newsletter + ". Accounts: " + d.accounts + ". Community: " + d.community + ". Customers: " + d.customers + ". Not sent: " + d.failed + "." : (d.error || "Something went wrong.");
           bb.disabled = false;
         }).catch(function () { m.textContent = "Something went wrong."; bb.disabled = false; });
     });
