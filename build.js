@@ -1077,6 +1077,8 @@ function waitlistPage() {
     <img src="/assets/zi-card-seal.png" alt="" width="304" height="300">
     <h2><span data-mu-name>${T("join.done-title", "You are on the list.")}</span></h2>
     <p>${T("join.done-text", "A confirmation is on its way to your inbox.")}</p>
+    <p>${T("join.done-account", "The list holds your spot. Your account is your key to the door, so make it now and you can shop the second we open.")}</p>
+    <a class="btn" href="/account/">${T("join.done-account-btn", "Make my account")}</a>
   </div>
 </dialog>
 </div>
@@ -1857,7 +1859,7 @@ for (const f of [
 // Email graphics and email sources. Missing files are skipped with a warning so a partial upload never stops the build.
 function writeIfThere(dest, rel) { const f = path.join(root, rel); if (fs.existsSync(f)) write(dest, fs.readFileSync(f)); else console.log("Skipped missing email file: " + rel); }
 for (let i = 1; i <= 10; i++) writeIfThere("assets/email/g" + i + ".png", "email/email-g" + i + ".png");
-for (const k of "blink marquee outfit types call meet mutual wear pass soon vip here polaroid result event cal stock sticky track stars open lock envelope cardq birthday thanks".split(" ")) writeIfThere("assets/email/" + k + ".png", "email/email-" + k + ".png");
+for (const k of "blink marquee outfit types call meet mutual wear pass soon vip here polaroid result event cal stock sticky track stars open lock envelope cardq birthday key thanks".split(" ")) writeIfThere("assets/email/" + k + ".png", "email/email-" + k + ".png");
 const emailSrcDir = path.join(root, "emailsrc");
 if (fs.existsSync(emailSrcDir)) for (const f of fs.readdirSync(emailSrcDir)) write("assets/email-src/" + f, fs.readFileSync(path.join(emailSrcDir, f)));
 write("assets/email/logo-wordmark-sky.png", fs.readFileSync(find("logo-wordmark-sky.png")));
