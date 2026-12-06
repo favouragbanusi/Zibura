@@ -1853,6 +1853,8 @@ for (const f of [
   write("assets/" + f, fs.readFileSync(find(f)));
 }
 for (let i = 1; i <= 10; i++) write("assets/email/g" + i + ".png", fs.readFileSync(find("email-g" + i + ".png")));
+for (const k of "blink marquee outfit types call meet mutual wear pass soon vip here polaroid result event cal stock sticky track stars open lock envelope cardq cake thanks".split(" ")) write("assets/email/" + k + ".png", fs.readFileSync(find("email-" + k + ".png")));
+for (const f of fs.readdirSync(path.join(__dirname, "emailsrc"))) write("assets/email-src/" + f, fs.readFileSync(path.join(__dirname, "emailsrc", f)));
 write("assets/email/logo-wordmark-sky.png", fs.readFileSync(find("logo-wordmark-sky.png")));
 for (const n of ["hero", "ruova"]) {
   const h = findImage(n);

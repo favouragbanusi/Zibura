@@ -403,7 +403,7 @@ async function sendTemplate(env, to, templateId, params, scheduledAt) {
 
 // ---------- Brevo as the CRM: every sign up becomes a contact with its details, on a named list ----------
 const BREVO = "https://api.brevo.com/v3";
-const BREVO_ATTRS = { COUNTRY: "text", CITY: "text", BIRTH_DAY: "float", BIRTH_MONTH: "float", SOURCE: "text", STYLE: "text", SMS_CONSENT: "boolean", JOINED: "date", ZI_CARD_STATUS: "text", ZI_CARD_ID: "text", ORDER_COUNT: "float", LAST_ORDER: "date", POSTED: "text" };
+const BREVO_ATTRS = { COUNTRY: "text", CITY: "text", BIRTH_DAY: "float", BIRTH_MONTH: "float", BIRTHDAY: "date", SOURCE: "text", STYLE: "text", SMS_CONSENT: "boolean", JOINED: "date", ZI_CARD_STATUS: "text", ZI_CARD_ID: "text", ORDER_COUNT: "float", LAST_ORDER: "date", POSTED: "text" };
 let brevoReady = null; const brevoLists = {};
 function brevoHeaders(env) { return { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" }; }
 async function brevoSetup(env) {
@@ -452,6 +452,7 @@ async function addToBrevo(env, email, d, listName) {
     if (d.city) attrs.CITY = d.city;
     if (d.birth_day) attrs.BIRTH_DAY = d.birth_day;
     if (d.birth_month) attrs.BIRTH_MONTH = d.birth_month;
+    if (d.birth_day && d.birth_month) attrs.BIRTHDAY = "2000-" + String(d.birth_month).padStart(2, "0") + "-" + String(d.birth_day).padStart(2, "0");
     if (d.style) attrs.STYLE = d.style;
     if (d.sms !== undefined) attrs.SMS_CONSENT = !!d.sms;
     if (d.joined) attrs.JOINED = String(d.joined).slice(0, 10);
