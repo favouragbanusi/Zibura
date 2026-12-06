@@ -498,12 +498,12 @@ ${full}
     <button class="btn" type="submit">${T("launch.pf-btn", "Send my postcard")}</button>
     <p class="lx-ok" role="status" hidden>${T("launch.pf-ok", "Postcard received. Keep an eye on the wall.")}</p>
   </form>`;
-  const pcPage = `<main class="lx lx-pcpage">
+  const pcPage = `<main class="lx lx-pcpage"><div class="lx-hd">
 <div class="lx-wrap">${ctx.crumbs([["Home", "/"], [T("launch.c-h", "New city, new links.")]])}</div>
 <section class="lx-sec lx-wrap lx-pc-grid">
   <div class="lx-pc-copy"><h1 class="lx-h1 sm" data-kinetic="scroll">${kin(TR("launch.c-h", "New city, new links."))}</h1><p class="lx-lede">${T("launch.pf-line", "Show us where you are. Your postcard could be featured here.")}</p></div>
   ${pcForm}
-</section>
+</section></div>
 <section class="lx-sec lx-wrap lx-city">${postcards(true)}</section>
 </main>
 <script src="/assets/lx.js?v=${BUILD_V}" defer></script>`;
@@ -520,9 +520,9 @@ ${full}
     title: TR("launch." + slug + "-title", title + " | Zibura"),
     description: desc,
     page: slug,
-    body: `<main class="lx lx-pcpage">
+    body: `<main class="lx lx-pcpage"><div class="lx-hd">
 <div class="lx-wrap">${ctx.crumbs([["Home", "/"], [crumbLabel]])}</div>
-<section class="lx-sec lx-wrap lx-pc-grid">${inner}</section>
+<section class="lx-sec lx-wrap lx-pc-grid">${inner}</section></div>
 </main>
 <script src="/assets/lx.js?v=${BUILD_V}" defer></script>`
   }));

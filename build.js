@@ -193,7 +193,7 @@ function waitlistForm(id) {
           <div class="full"><label for="${id}-phone">${T("forms.phone", "Phone")} <span class="opt-tag">${T("forms.optional", "optional")}</span></label><input id="${id}-phone" name="phone" type="tel" autocomplete="tel"></div>
           <div class="full checks">
             <label class="check"><input type="checkbox" name="email_consent" required><span>${T("forms.email-consent", "Send me the Zi Memo and news from Zibura and Zi Republic by email. I can unsubscribe at any time.")}</span></label>
-            <label class="check"><input type="checkbox" name="sms_consent"><span>${T("forms.sms-consent", "Text me the capsule collection announcements. Message and data rates may apply. Reply STOP to opt out.")}</span></label>
+            <label class="check"><input type="checkbox" name="sms_consent"><span>${T("forms.sms-consent", "Text me The Link updates. Message and data rates may apply. Reply STOP to opt out.")}</span></label>
           </div>
         </div>
       </div>
@@ -1098,7 +1098,7 @@ const POLICIES = {
     intro: "This policy explains what information Zibura collects, why we collect it and the choices you have. Zibura is the fashion and lifestyle brand of Zi Republic, based in Calgary, Alberta, Canada.",
     sections: [
       ["Information we collect", "We collect the details you give us: your name, email address, phone number, city, country, birthday month and day, delivery addresses, and the portrait photo you upload when you apply for a Zi Card. We also keep your orders, saved products, size preferences and Style Compass result. When you browse, your device keeps your cart, your chosen currency and your Style Compass progress in its own storage."],
-      ["How we use it", "We use your information to run your account, process and deliver orders, send the confirmations and updates you request, produce your Zi Card, send the Zi Memo and capsule collection announcements when you agree to receive them, answer your questions, and keep the website secure and working well."],
+      ["How we use it", "We use your information to run your account, process and deliver orders, send the confirmations and updates you request, produce your Zi Card, send the Zi Memo and The Link announcements when you agree to receive them, answer your questions, and keep the website secure and working well."],
       ["Who receives it", "We share information with the services that help us operate: Stripe processes payments, Brevo sends our emails, and Cloudflare hosts the website and stores account data. Delivery partners receive the name and address needed to deliver your order. These providers use your information only to carry out their service for us. We do not sell your personal information."],
       ["Email and text messages", "We send marketing email and text messages only when you give consent. Every email includes an unsubscribe link, and you can reply STOP to any text message to opt out. Order and account messages continue because they relate to your purchases."],
       ["Cookies and device storage", "Zibura uses small amounts of device storage to keep your cart, currency and session working. We use these items to provide the features you ask for."],
@@ -1188,7 +1188,7 @@ write("contact/index.html", layout({
 
 // Zi Residency
 const RIGHTS = [
-  ["Access to public content, collections, capsules and public information", "Yes", "Yes"],
+  ["Access to public content, new drops and public information", "Yes", "Yes"],
   ["Early insight into open opportunities, jobs, casting calls and creative openings", "Yes", "Yes"],
   ["Attend public Republic events", "Yes", "Yes"],
   ["Participate in selected community consultations", "Where open to all members", "Yes, where applicable"],
