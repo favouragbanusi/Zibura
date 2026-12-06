@@ -200,7 +200,8 @@ async function finalizeOrder(env, id) {
   const sd = s.shipping_details || (s.collected_information && s.collected_information.shipping_details) || null;
   const addr = sd && sd.address ? [sd.name, sd.address.line1, sd.address.line2, sd.address.city, sd.address.state, sd.address.postal_code, sd.address.country].filter(Boolean).map(esc).join(", ") : "";
   const first = esc((cd.name || "").split(" ")[0]) || "there";
-  await sendMail(env, email, "Your Zibura order" + (ref ? " " + ref : ""),
+  const sentTpl = await sendTemplate(env, email, TPL.orderConfirmation, { FIRSTNAME: first, ORDER_NUMBER: ref || id.slice(-8).toUpperCase(), TOTAL: total });
+  if (!sentTpl) await sendMail(env, email, "Your Zibura order" + (ref ? " " + ref : ""),
     "<p>Hi " + first + ",</p><p>Thank you for your order. We have it and we are getting it ready.</p>" +
     (ref ? "<p>Order number: " + ref + "</p>" : "") +
     "<p>" + (items.length ? items.join("<br>") : "Your Zibura order") + "</p><p>Total: " + total + "</p>" +
@@ -284,6 +285,11 @@ async function saveProfile(request, env) {
     await env.DB.prepare("UPDATE users SET first = ?, last = ?, birth_day = ?, birth_month = ? WHERE id = ?")
       .bind(first, last, parseInt(b.birth_day, 10) || null, parseInt(b.birth_month, 10) || null, user.id).run();
   }
+  // Keep the Brevo contact in step with the account.
+  try {
+    const u = await env.DB.prepare("SELECT first, last, birth_day, birth_month FROM users WHERE id = ?").bind(user.id).first();
+    await addToBrevo(env, user.email, { first: u && u.first, last: u && u.last, birth_day: u && u.birth_day, birth_month: u && u.birth_month, city: next.city, country: next.country, phone: next.phone, style: next.province }, "Zibura Accounts");
+  } catch (e) {}
   return json({ ok: true });
 }
 
@@ -382,6 +388,19 @@ async function sendMail(env, to, subject, html) {
   if (!res.ok) console.log("Brevo email failed", res.status, (await res.text()).slice(0, 200));
   return res.ok;
 }
+// Sends one of the designed Brevo templates. Returns false if Brevo refuses (for example the template is not active yet).
+const TPL = { accountWelcome: 2, applicationReceived: 3, cardReady: 4, orderConfirmation: 5 };
+async function sendTemplate(env, to, templateId, params, scheduledAt) {
+  if (!env.BREVO_API_KEY) return false;
+  try {
+    const body = { templateId, to: [{ email: to }], params: params || {} };
+    if (scheduledAt) body.scheduledAt = scheduledAt;
+    const res = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" }, body: JSON.stringify(body) });
+    if (!res.ok) console.log("Brevo template " + templateId + " failed", res.status, (await res.text()).slice(0, 200));
+    return res.ok;
+  } catch (e) { console.log("Brevo template error", String(e)); return false; }
+}
+
 // ---------- Brevo as the CRM: every sign up becomes a contact with its details, on a named list ----------
 const BREVO = "https://api.brevo.com/v3";
 const BREVO_ATTRS = { COUNTRY: "text", CITY: "text", BIRTH_DAY: "float", BIRTH_MONTH: "float", SOURCE: "text", STYLE: "text", SMS_CONSENT: "boolean", JOINED: "date" };
@@ -425,14 +444,16 @@ async function addToBrevo(env, email, d, listName) {
   try {
     await brevoSetup(env);
     const listId = await brevoListId(env, listName);
-    const attrs = { FIRSTNAME: d.first || "", SOURCE: d.source || "" };
+    const attrs = {};
+    if (d.first) attrs.FIRSTNAME = d.first;
+    if (d.source) attrs.SOURCE = d.source;
     if (d.last) attrs.LASTNAME = d.last;
     if (d.country) attrs.COUNTRY = d.country;
     if (d.city) attrs.CITY = d.city;
     if (d.birth_day) attrs.BIRTH_DAY = d.birth_day;
     if (d.birth_month) attrs.BIRTH_MONTH = d.birth_month;
     if (d.style) attrs.STYLE = d.style;
-    attrs.SMS_CONSENT = !!d.sms;
+    if (d.sms !== undefined) attrs.SMS_CONSENT = !!d.sms;
     if (d.joined) attrs.JOINED = String(d.joined).slice(0, 10);
     const phone = String(d.phone || "").replace(/[^\d+]/g, "");
     if (/^\+\d{8,15}$/.test(phone)) attrs.SMS = phone;
@@ -445,6 +466,24 @@ async function addToBrevo(env, email, d, listName) {
   } catch (e) { console.log("Brevo contact sync error", String(e)); return false; }
 }
 // Admin: sends everyone already in the database to Brevo. Run once after deploying.
+// Brevo tells us when someone unsubscribes or an address bounces. We ask Brevo to confirm before changing anything.
+async function brevoWebhook(request, env) {
+  if (!env.DB || !env.BREVO_API_KEY) return json({ ok: true });
+  let ev; try { ev = JSON.parse(await request.text()); } catch (e) { return json({ error: "Bad body." }, 400); }
+  const email = String((ev && ev.email) || "").trim().toLowerCase();
+  const kind = String((ev && ev.event) || "").toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !/unsub|hard_bounce|spam|blocked|invalid/.test(kind)) return json({ ok: true });
+  const r = await fetch(BREVO + "/contacts/" + encodeURIComponent(email), { headers: brevoHeaders(env) });
+  if (!r.ok) return json({ ok: true });
+  const c = await r.json();
+  const gone = c.emailBlacklisted === true || (Array.isArray(c.listUnsubscribed) && c.listUnsubscribed.length > 0);
+  if (!gone) return json({ ok: true });
+  try {
+    await env.DB.prepare("UPDATE waitlist SET email_consent = 0, sms_consent = 0 WHERE email = ?").bind(email).run();
+    await env.DB.prepare("DELETE FROM subscribers WHERE email = ?").bind(email).run();
+  } catch (e) { console.log("Unsubscribe update failed", String(e)); return json({ error: "Try again." }, 500); }
+  return json({ ok: true });
+}
 async function brevoBackfill(request, env) {
   if (!isAdmin(request, env)) return json({ error: "Not allowed." }, 401);
   if (!env.DB || !env.BREVO_API_KEY) return json({ error: "The database or the Brevo key is not set." }, 503);
@@ -759,6 +798,7 @@ async function signup(request, env) {
   const id = res.meta.last_row_id;
   const cookie = await startSession(env, id);
   await addToBrevo(env, email, { first, last, birth_day: bday, birth_month: bmonth, source: "account", joined: new Date().toISOString() }, "Zibura Accounts");
+  await sendTemplate(env, email, TPL.accountWelcome, { FIRSTNAME: first });
   return json({ ok: true }, 200, { "set-cookie": cookie });
 }
 
@@ -843,8 +883,12 @@ async function apply(request, env) {
   if (env.AUTO_APPROVE !== "false") {
     const row = await env.DB.prepare("SELECT id FROM applications WHERE user_id = ?").bind(user.id).first();
     const hours = env.CARD_DELAY_HOURS !== undefined && env.CARD_DELAY_HOURS !== "" ? parseFloat(env.CARD_DELAY_HOURS) : 48;
-    await approveApplication(env, row.id, new Date(Date.now() + (isNaN(hours) ? 48 : hours) * 3600 * 1000));
+    const readyAt = new Date(Date.now() + (isNaN(hours) ? 48 : hours) * 3600 * 1000);
+    await approveApplication(env, row.id, readyAt);
+    // Brevo can hold an email for up to 72 hours, so the Zi Card Ready email goes out when the card appears.
+    if (readyAt.getTime() - Date.now() <= 71 * 3600 * 1000) await sendTemplate(env, user.email, TPL.cardReady, { FIRSTNAME: user.first }, readyAt.toISOString());
   }
+  await sendTemplate(env, user.email, TPL.applicationReceived, { FIRSTNAME: user.first });
   return json({ ok: true });
 }
 
@@ -903,6 +947,7 @@ async function adminDecide(request, env) {
   if (b.decision !== "approve") return json({ error: "Unknown decision." }, 400);
   if (app.status === "approved") return json({ ok: true });
   const r = await approveApplication(env, id);
+  if (r) { try { const u = await env.DB.prepare("SELECT u.email, u.first FROM applications a JOIN users u ON u.id = a.user_id WHERE a.id = ?").bind(id).first(); if (u) await sendTemplate(env, u.email, TPL.cardReady, { FIRSTNAME: u.first }); } catch (e) {} }
   return r ? json({ ok: true, card_id: r }) : json({ error: "Could not assign a card number. Please try again." }, 500);
 }
 
@@ -997,6 +1042,7 @@ async function route(request, env) {
     if (url.pathname === "/api/admin/reset" && request.method === "POST") return adminReset(request, env);
     if (url.pathname === "/api/admin/decide" && request.method === "POST") return adminDecide(request, env);
     if (url.pathname === "/api/stripe/webhook" && request.method === "POST") return stripeWebhook(request, env);
+    if (url.pathname === "/api/brevo/webhook" && request.method === "POST") return brevoWebhook(request, env);
     if (url.pathname === "/api/admin/brevo-sync" && request.method === "POST") return brevoBackfill(request, env);
     if (url.pathname === "/api/postcard" && request.method === "POST") return postcardPost(request, env);
     if (url.pathname === "/api/submit" && request.method === "POST") return submitPost(request, env);
