@@ -2008,3 +2008,16 @@ body[data-page="policy"] .page-head h1::after, body[data-page="zicard"] .page-he
 .zq-cards.many .zq-card.alt .zq-d { color: rgba(255, 255, 255, .8); }
 .zq-res { margin-top: var(--s-4, 28px); scroll-margin-top: 96px; }
 .lx-other { margin-top: var(--s-6, 56px); }
+
+.lx-oform { display: grid; gap: var(--s-3); }
+.lx-step { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: var(--s-2); }
+.lx-step[hidden] { display: none; }
+.lx-step legend { font-family: var(--serif); font-size: var(--t-h3); letter-spacing: -.03em; line-height: 1.1; padding: 0; margin-bottom: var(--s-2); }
+.lx-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.lx-chip { font: inherit; font-size: var(--t-md); color: var(--navy); background: var(--white); border: 1px solid var(--navy); border-radius: 999px; padding: 11px 18px; min-height: 46px; cursor: pointer; transition: background-color .18s, color .18s; }
+.lx-chip:hover { background: #eaf2fc; }
+.lx-chip[aria-pressed="true"] { background: var(--navy); color: var(--white); }
+.lx-chip:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
+.lx-prev { padding: clamp(16px, 2.4vw, 26px); border: 1px solid var(--navy); border-radius: 10px 36px 36px 36px; background: var(--white); }
+.lx-prev[hidden] { display: none; }
+.lx-oform .lx-check input { margin-top: 2px; }

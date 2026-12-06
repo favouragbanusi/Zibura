@@ -969,3 +969,37 @@
   book.addEventListener("pointerup", function (e) { if (sx === null) return; var dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 50) { e.stopPropagation(); go(dx < 0 ? 1 : -1); } });
   show();
 })();
+
+// Not on the list: pick a category, pick or write the line, then sign off
+(function () {
+  var box = document.querySelector("[data-other]"); if (!box) return;
+  var f = box.querySelector("form"), s1 = f.querySelector('[data-step="1"]'), s2 = f.querySelector('[data-step="2"]'), s3 = f.querySelector('[data-step="3"]');
+  var sugg = f.querySelector("[data-sugg-box]"), type = f.querySelector('[name="type"]'), cat = f.querySelector('[name="category"]');
+  var prev = f.querySelector("[data-prev]"), prevT = f.querySelector("[data-prev-t]");
+  function show() {
+    var v = type.value.trim().replace(/^the one who\s*/i, "");
+    if (!v) { prev.hidden = true; s3.hidden = true; return; }
+    prevT.textContent = "You’re the one who " + v.replace(/^you\s+/i, "") + ".";
+    prev.hidden = false; s3.hidden = false;
+  }
+  Array.prototype.forEach.call(s1.querySelectorAll("[data-cat]"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(s1.querySelectorAll("[data-cat]"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      cat.value = b.getAttribute("data-cat");
+      var list = []; try { list = JSON.parse(b.getAttribute("data-sugg")); } catch (e) {}
+      sugg.innerHTML = "";
+      list.forEach(function (t) {
+        var c = document.createElement("button"); c.type = "button"; c.className = "lx-chip"; c.textContent = "The one who " + t; c.setAttribute("aria-pressed", "false");
+        c.addEventListener("click", function () {
+          Array.prototype.forEach.call(sugg.children, function (x) { x.setAttribute("aria-pressed", x === c ? "true" : "false"); });
+          type.value = "The one who " + t; show();
+        });
+        sugg.appendChild(c);
+      });
+      sugg.hidden = !list.length; s2.hidden = false;
+      if (!list.length) { type.value = ""; prev.hidden = true; s3.hidden = true; }
+      type.focus({ preventScroll: true });
+    });
+  });
+  type.addEventListener("input", show);
+})();

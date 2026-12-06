@@ -644,7 +644,7 @@ async function submitPost(request, env) {
   if (!kind) return json({ error: "The form could not be read." }, 400);
   const name = clean(body.name, 60), email = clean(body.email, 160).toLowerCase();
   if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "Please add your name and a valid email." }, 400);
-  const data = kind === "story" ? { friend: clean(body.friend, 60), story: clean(body.story, 600), consent: !!body.consent } : kind === "linktype" ? { type: clean(body.type, 80), line: clean(body.line, 200), consent: !!body.consent } : {};
+  const data = kind === "story" ? { friend: clean(body.friend, 60), story: clean(body.story, 600), consent: !!body.consent } : kind === "linktype" ? { category: clean(body.category, 30), type: clean(body.type, 80), line: clean(body.line, 200), consent: !!body.consent } : {};
   if (kind === "linktype" && !data.type) return json({ error: "Please tell us the kind of link you are." }, 400);
   if (kind === "story" && (!data.story || !data.friend || !data.consent)) return json({ error: "Please fill in every field." }, 400);
   try {
@@ -654,7 +654,7 @@ async function submitPost(request, env) {
     return json({ error: "Something went wrong on our side. Try again in a moment." }, 500);
   }
   if (kind !== "linktype" || data.consent) await addToBrevo(env, email, { first: name, source: kind === "story" ? "how-we-linked" : kind === "linktype" ? "link-type" : "signup", joined: new Date().toISOString() }, "Zibura Community");
-  await notifyOwner(env, "New " + (kind === "story" ? "How We Linked story" : kind === "linktype" ? "link type" : "sign up") + " from " + name, [name + " (" + email + ")", data.story || (data.type ? data.type + (data.line ? ": " + data.line : "") : "")]);
+  await notifyOwner(env, "New " + (kind === "story" ? "How We Linked story" : kind === "linktype" ? "link type" : "sign up") + " from " + name, [name + " (" + email + ")", data.story || (data.type ? (data.category ? data.category + ": " : "") + data.type + (data.line ? " | " + data.line : "") : "")]);
   return json({ ok: true });
 }
 async function postcardPost(request, env) {

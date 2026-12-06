@@ -566,8 +566,23 @@ ${full}
       { f: "them", at: 6600, t: T("launch.qz-4", "Booked.") }
     ] })}</div></div>
     ${quizAll()}
-    <div class="lx-pcform lx-tagbox lx-other" id="other"><p class="lx-h3">${T("qz.o-h", "Not on the list?")}</p><p class="lx-lede">${T("qz.o-line", "Tell us what kind of link you are. We read every one, and the best ones could join the list.")}</p>
-    ${subForm("linktype", field("f-name", T("qz.o-name", "Your name"), "text", 'autocomplete="given-name" maxlength="60"') + field("f-email", T("qz.o-email", "Your email"), "email", 'autocomplete="email" maxlength="160"') + field("f-type", T("qz.o-type", "The kind of link you are"), "text", 'maxlength="80" placeholder="The one who…"') + field("f-line", T("qz.o-say", "What your people say about you"), "text", 'maxlength="200"'), T("qz.o-consent", "Keep me posted on The Link."), T("qz.o-btn", "Send my link type"), T("qz.o-ok", "Got it. Thank you for sending your link type."))}</div>`);
+    <div class="lx-pcform lx-tagbox lx-other" id="other" data-other><p class="lx-h3">${T("qz.o-h", "Not on the list?")}</p><p class="lx-lede">${T("qz.o-line", "Tell us what kind of link you are. We read every one, and the best ones could join the list.")}</p>
+    <form class="lx-oform" data-submit="linktype" novalidate>
+      <fieldset class="lx-step" data-step="1"><legend>${T("qz.o-s1", "Where does your link show up?")}</legend><div class="lx-chips" role="group"><button type="button" class="lx-chip" data-cat="Plans" data-sugg='["makes the plan", "books the table", "sends the time and place"]' aria-pressed="false">Plans</button><button type="button" class="lx-chip" data-cat="Showing up" data-sugg='["is always early", "walks in and the night starts", "is already on the way"]' aria-pressed="false">Showing up</button><button type="button" class="lx-chip" data-cat="Style" data-sugg='["has the outfit sorted", "says you have to wear that", "knows what goes with what"]' aria-pressed="false">Style</button><button type="button" class="lx-chip" data-cat="Food" data-sugg='["brings the snack", "knows the best table", "orders for everyone"]' aria-pressed="false">Food</button><button type="button" class="lx-chip" data-cat="Places" data-sugg='["knows the town", "knows a spot nobody has heard of", "has the map"]' aria-pressed="false">Places</button><button type="button" class="lx-chip" data-cat="Support" data-sugg='["picks up on the first ring", "has your back", "shows up with help"]' aria-pressed="false">Support</button><button type="button" class="lx-chip" data-cat="Energy" data-sugg='["is always down", "starts the music", "makes everyone laugh"]' aria-pressed="false">Energy</button><button type="button" class="lx-chip" data-cat="Something else" data-sugg='[]' aria-pressed="false">Something else</button></div></fieldset>
+      <fieldset class="lx-step" data-step="2" hidden><legend>${T("qz.o-s2", "Finish the line. The one who…")}</legend><div class="lx-chips lx-sugg" data-sugg-box></div>
+        <div class="lx-field"><label for="f-type">${T("qz.o-type", "Your own words")}</label><input id="f-type" name="type" type="text" maxlength="80" placeholder="The one who…" required></div>
+        <div class="lx-prev" data-prev hidden><p class="zq-rb" data-prev-t></p></div></fieldset>
+      <fieldset class="lx-step" data-step="3" hidden><legend>${T("qz.o-s3", "Last bit")}</legend>
+        <div class="lx-field"><label for="f-line">${T("qz.o-say", "What your people say about you")}</label><input id="f-line" name="line" type="text" maxlength="200"></div>
+        <div class="lx-field"><label for="f-name">${T("qz.o-name", "Your name")}</label><input id="f-name" name="name" type="text" autocomplete="given-name" maxlength="60" required></div>
+        <div class="lx-field"><label for="f-email">${T("qz.o-email", "Your email")}</label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="160" required></div>
+        <label class="lx-check"><input type="checkbox" name="consent"><span>${T("qz.o-consent", "Keep me posted on The Link.")}</span></label>
+        <input type="hidden" name="category" value="">
+        <input class="lx-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn" type="submit">${T("qz.o-btn", "Send my link type")}</button>
+        <p class="lx-err" role="alert" hidden></p>
+        <p class="lx-ok" role="status" hidden>${T("qz.o-ok", "Got it. Thank you for sending your link type.")}</p></fieldset>
+    </form></div>`);
 
   shell("how-we-linked", "How We Linked", "So, how did you link? Who asked, and who said yes?", T("launch.h-h", "How We Linked"),
     `<div class="lx-pc-copy"><h1 class="lx-h1 sm" data-kinetic="scroll">${kin(TR("launch.h-h", "How We Linked"))}</h1>${HOWSTORY}<div class="lx-art" data-reveal>${phone({ name: T("launch.chat-n1", "Lincoln"), photo: "lk-face-m", sub: T("launch.chat-active", "Active now"), start: 500, cls: "rp-page", msgs: [
