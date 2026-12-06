@@ -640,11 +640,12 @@ async function submitPost(request, env) {
   let body; try { body = await request.json(); } catch (e) { return json({ error: "The form could not be read." }, 400); }
   if (body.website) return json({ ok: true });
   const clean = (v, n) => String(v || "").trim().slice(0, n);
-  const kind = body.kind === "story" || body.kind === "rsvp" ? body.kind : null;
+  const kind = body.kind === "story" || body.kind === "rsvp" || body.kind === "linktype" ? body.kind : null;
   if (!kind) return json({ error: "The form could not be read." }, 400);
   const name = clean(body.name, 60), email = clean(body.email, 160).toLowerCase();
   if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "Please add your name and a valid email." }, 400);
-  const data = kind === "story" ? { friend: clean(body.friend, 60), story: clean(body.story, 600), consent: !!body.consent } : {};
+  const data = kind === "story" ? { friend: clean(body.friend, 60), story: clean(body.story, 600), consent: !!body.consent } : kind === "linktype" ? { type: clean(body.type, 80), line: clean(body.line, 200), consent: !!body.consent } : {};
+  if (kind === "linktype" && !data.type) return json({ error: "Please tell us the kind of link you are." }, 400);
   if (kind === "story" && (!data.story || !data.friend || !data.consent)) return json({ error: "Please fill in every field." }, 400);
   try {
     await env.DB.prepare("INSERT INTO submissions (kind, name, email, data, created_at) VALUES (?, ?, ?, ?, ?)").bind(kind, name, email, JSON.stringify(data), new Date().toISOString()).run();
@@ -652,8 +653,8 @@ async function submitPost(request, env) {
     if (String(e).includes("no such table")) return json({ error: "The database needs its update. Run launch.sql in the D1 Console, then try again." }, 500);
     return json({ error: "Something went wrong on our side. Try again in a moment." }, 500);
   }
-  await addToBrevo(env, email, { first: name, source: kind === "story" ? "how-we-linked" : "signup", joined: new Date().toISOString() }, "Zibura Community");
-  await notifyOwner(env, "New " + (kind === "story" ? "How We Linked story" : "sign up") + " from " + name, [name + " (" + email + ")", data.story || ""]);
+  if (kind !== "linktype" || data.consent) await addToBrevo(env, email, { first: name, source: kind === "story" ? "how-we-linked" : kind === "linktype" ? "link-type" : "signup", joined: new Date().toISOString() }, "Zibura Community");
+  await notifyOwner(env, "New " + (kind === "story" ? "How We Linked story" : kind === "linktype" ? "link type" : "sign up") + " from " + name, [name + " (" + email + ")", data.story || (data.type ? data.type + (data.line ? ": " + data.line : "") : "")]);
   return json({ ok: true });
 }
 async function postcardPost(request, env) {

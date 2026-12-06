@@ -1996,3 +1996,15 @@ body[data-page="policy"] .page-head h1::after, body[data-page="zicard"] .page-he
 .lx-hd .lx-pc-copy .lx-lede { color: rgba(255, 255, 255, .88); }
 .lx-hd .lx-pc-copy .lx-body { color: rgba(255, 255, 255, .74); }
 .lx-hd .lx-pcform { box-shadow: 0 24px 60px rgba(0, 0, 0, .28); }
+
+/* ---- Which link are you: all types and the not-on-the-list form ---- */
+.zq-cards.many { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.zq-cards.many .zq-card { border-radius: 12px 40px 40px 40px; }
+.zq-cards.many .zq-card.alt { border-radius: 40px 12px 40px 40px; }
+.zq-cards.many .zq-art { aspect-ratio: 1 / .8; }
+.zq-cards.many .zq-foot { flex-direction: column; align-items: flex-start; }
+.zq-cards.many .zq-t { font-size: var(--t-h4, 1.35rem); }
+.zq-cards.many .zq-d { display: block; font-size: var(--t-sm); line-height: 1.45; margin-top: 8px; }
+.zq-cards.many .zq-card.alt .zq-d { color: rgba(255, 255, 255, .8); }
+.zq-res { margin-top: var(--s-4, 28px); scroll-margin-top: 96px; }
+.lx-other { margin-top: var(--s-6, 56px); }

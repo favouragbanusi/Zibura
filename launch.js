@@ -214,6 +214,20 @@ function install(ctx) {
     const arrow = (d, label, path) => `<button type="button" class="lm-arr ${d < 0 ? "prev" : "next"}" data-lm="${d}" aria-label="${label}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="${path}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
     return `<div class="zq lm" data-draw data-lm-root><div class="lm-view"><div class="lm-track" role="list" aria-label="${esc(TR("hp.q-h", "Which Link are you?"))}">${LM.map((c, i) => card(c, i, false)).join("")}${LM.map((c, i) => card(c, i, true)).join("")}</div></div><div class="lm-ctl">${arrow(-1, T("hp.lm-prev", "Previous"), "M15 5l-7 7 7 7")}${arrow(1, T("hp.lm-next", "Next"), "M9 5l7 7-7 7")}</div></div>`;
   };
+  const LMR = [
+    [T("launch.q-ra", "You’re the one with the plan."), T("launch.q-rna", "Every group needs someone who turns “we should do something” into Saturday at 7. That’s you. Your people show up because you made it easy to say yes, and the best nights start with a message from you.")],
+    [T("qz.r2h", "You’re the biggest fan."), T("qz.r2b", "First to like it. First to say you have to wear that. Your people walk out the door feeling good because you said so.")],
+    [T("launch.q-rb", "You’re the one who’s always down."), T("launch.q-rnb", "You say yes before the question is finished, and that’s what makes every plan feel like a good idea. You bring the energy, and the night gets better the moment you walk in.")],
+    [T("qz.r4h", "You’re the one who knows the town."), T("qz.r4b", "Best coffee, best table, best spot nobody has heard of yet. Your people never search for a place because you already know where to go.")],
+    [T("qz.r5h", "You’re the one who brings the snack."), T("qz.r5b", "There is something in your bag for everyone, and it’s always the right thing. Your people are glad you came.")],
+    [T("qz.r6h", "You’re the one who has their back."), T("qz.r6b", "Late call, early flight, big news. You pick up. Your people know who to call.")],
+    [T("qz.r7h", "You’re the one who’s fashionably late."), T("qz.r7b", "Everyone is seated. You walk in and the night starts.")],
+    [T("qz.r8h", "You’re the one who can’t wait."), T("qz.r8b", "Early, excited and already at the table. Your people love that you are there before the plan has even started.")]
+  ];
+  const quizAll = () => `<div class="zq" data-pick data-draw>
+    <div class="zq-cards many">${LM.map((c, i) => `<button type="button" class="zq-card${i % 2 ? " alt" : ""}" data-pick-btn="${i}" aria-pressed="false">${c.art()}<span class="zq-foot"><span class="zq-tx"><span class="zq-t">${c.t}</span><span class="zq-d">${c.d}</span></span><span class="zq-me">${T("launch.q-me", "That’s me")}</span></span></button>`).join("")}</div>
+    ${LMR.map((r, i) => `<div class="zq-res" data-result="${i}" role="status" hidden><p class="zq-rb">${r[0]}</p><p class="zq-rn">${r[1]}</p><button type="button" class="btn" data-share>${T("launch.share-b2", "Share your link")}</button></div>`).join("")}
+  </div>`;
   const FLAGS = {
     ng: `<rect width="60" height="40" fill="#fff"/><rect width="20" height="40" fill="#008751"/><rect x="40" width="20" height="40" fill="#008751"/>`,
     gb: `<rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#c8102e" stroke-width="7"/>`,
@@ -551,7 +565,9 @@ ${full}
       { f: "me", at: 4800, t: T("launch.qz-3", "The plan. Saturday, 7pm.") },
       { f: "them", at: 6600, t: T("launch.qz-4", "Booked.") }
     ] })}</div></div>
-    ${quizBlock()}`);
+    ${quizAll()}
+    <div class="lx-pcform lx-tagbox lx-other" id="other"><p class="lx-h3">${T("qz.o-h", "Not on the list?")}</p><p class="lx-lede">${T("qz.o-line", "Tell us what kind of link you are. We read every one, and the best ones could join the list.")}</p>
+    ${subForm("linktype", field("f-name", T("qz.o-name", "Your name"), "text", 'autocomplete="given-name" maxlength="60"') + field("f-email", T("qz.o-email", "Your email"), "email", 'autocomplete="email" maxlength="160"') + field("f-type", T("qz.o-type", "The kind of link you are"), "text", 'maxlength="80" placeholder="The one who…"') + field("f-line", T("qz.o-say", "What your people say about you"), "text", 'maxlength="200"'), T("qz.o-consent", "Keep me posted on The Link."), T("qz.o-btn", "Send my link type"), T("qz.o-ok", "Got it. Thank you for sending your link type."))}</div>`);
 
   shell("how-we-linked", "How We Linked", "So, how did you link? Who asked, and who said yes?", T("launch.h-h", "How We Linked"),
     `<div class="lx-pc-copy"><h1 class="lx-h1 sm" data-kinetic="scroll">${kin(TR("launch.h-h", "How We Linked"))}</h1>${HOWSTORY}<div class="lx-art" data-reveal>${phone({ name: T("launch.chat-n1", "Lincoln"), photo: "lk-face-m", sub: T("launch.chat-active", "Active now"), start: 500, cls: "rp-page", msgs: [

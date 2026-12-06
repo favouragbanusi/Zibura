@@ -296,6 +296,8 @@
         var k = b.getAttribute("data-pick-btn");
         $all("[data-pick-btn]", q).forEach(function (x) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
         $all("[data-result]", q).forEach(function (r) { r.hidden = r.getAttribute("data-result") !== k; });
+        var shown = q.querySelector("[data-result=\"" + k + "\"]");
+        if (shown && shown.scrollIntoView) { var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; shown.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" }); }
       });
     });
   });
