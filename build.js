@@ -33,18 +33,22 @@ const reg = (key, text) => { if (!REG.some((r) => r.key === key)) REG.push({ key
 const T = (key, fallback) => { reg(key, fallback); return COPY[key] ? esc(COPY[key]) : fallback; };
 const TR = (key, raw) => { reg(key, raw); return COPY[key] ? COPY[key] : raw; };
 const products = fromSheet("pieces.json") || JSON.parse(fs.readFileSync(find("products.json", "data/products.json"), "utf8"));
+// The gift card has its own pages (giftcard-build.js). A gift card product in the content source never builds a product page of its own.
+for (let i = products.length - 1; i >= 0; i--) if (products[i].slug === "gift-card") products.splice(i, 1);
 // Currencies without a price column use an indicative rate from the USD price. Set exact prices in the sheet with price_EUR, price_AUD, price_AED and price_ZAR.
 const EXTRA_RATES = { EUR: 0.63, AUD: 1.02, AED: 2.59, ZAR: 11.63 }; // per 1 CAD, only used when the sheet has no price
 products.forEach((p) => { Object.keys(EXTRA_RATES).forEach((c) => { if (!(p.prices[c] > 0)) p.prices[c] = Math.round(p.prices.CAD * EXTRA_RATES[c]); }); });
 // Launch mode (Visibility tab: site.launch-mode = yes) shows the one bag site. Without that row the full site builds as before.
 const LAUNCH = process.env.LAUNCH_MODE ? process.env.LAUNCH_MODE === "1" : VIS["site.launch-mode"] === true;
 const LAUNCH_SALE = process.env.LAUNCH_SALE ? process.env.LAUNCH_SALE === "1" : VIS["site.launch-sale"] === true;
+// The gift card pages build while the sale is on, or when GIFT_SALE=1 turns them on early (for example on a preview).
+const GIFT_SALE = process.env.GIFT_SALE ? process.env.GIFT_SALE === "1" : LAUNCH_SALE;
 const ALL_PRODUCTS = products.slice();
 const LAUNCH_BAG = { slug: "the-link", name: "The Link", category: "Bags", type: "Shoulder", description: "The bag you reach for when someone says, link up?", prices: { CAD: 0, USD: 0, GBP: 0, NGN: 0, EUR: 0, AUD: 0, AED: 0, ZAR: 0 }, colors: ["Navy"], sizes: ["One size"], audience: ["Women", "Men"], material: "The Link", inStock: true, isNew: true, collection: "Launch", capsule: "Launch" };
 if (LAUNCH) {
   const bag = products.find((p) => p.slug === "the-link") || LAUNCH_BAG;
   products.splice(0, products.length, bag);
-  ["page.explore", "page.looks", "page.style-compass", "page.shop"].forEach((k) => { VIS[k] = false; });
+  ["page.explore", "page.looks", "page.style-compass", ...(GIFT_SALE ? [] : ["page.shop"])].forEach((k) => { VIS[k] = false; });
 }
 
 function esc(s) {
@@ -319,7 +323,7 @@ ${c.types.map((t) => `      <a href="/shop/?category=${encodeURIComponent(c.name
 
 const SOCIAL = `<a class="soc" href="${LINKS.instagram || "https://www.instagram.com/thezibura/"}" target="_blank" rel="noopener" aria-label="Zibura on Instagram"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg><span>${T("forms.instagram", "Instagram")}</span></a><a class="soc" href="${LINKS.tiktok || "https://www.tiktok.com/@thezibura"}" target="_blank" rel="noopener" aria-label="Zibura on TikTok"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.2a3.7 3.7 0 11-3.7-3.7"/><path d="M14 3c.4 2.6 2 4.2 5 4.4"/></svg><span>${T("forms.tiktok", "TikTok")}</span></a>`;
 
-const LAUNCH_CHROME = LAUNCH ? require("./launch.js").chrome({ T, TR, esc, get SOCIAL() { return SOCIAL; }, sale: LAUNCH_SALE, bag: products[0] }) : null;
+const LAUNCH_CHROME = LAUNCH ? require("./launch.js").chrome({ T, TR, esc, get SOCIAL() { return SOCIAL; }, sale: LAUNCH_SALE, gift: GIFT_SALE, bag: products[0] }) : null;
 function layout(args) {
   const h = layoutFull(args);
   if (!LAUNCH) return h;
@@ -1905,6 +1909,7 @@ for (const d of [path.join(root, "audio"), root, path.join(root, "photos")]) { c
 // Email graphics and email sources. Missing files are skipped with a warning so a partial upload never stops the build.
 function writeIfThere(dest, rel) { const f = path.join(root, rel); if (fs.existsSync(f)) write(dest, fs.readFileSync(f)); else console.log("Skipped missing email file: " + rel); }
 for (let i = 1; i <= 10; i++) writeIfThere("assets/email/g" + i + ".png", "email/email-g" + i + ".png");
+writeIfThere("assets/email/gift-card.png", "email/email-gift-card.png");
 for (const k of "blink marquee outfit types call meet mutual wear pass soon vip here polaroid result event cal stock sticky track stars open lock envelope cardq birthday key welcome thanks".split(" ")) writeIfThere("assets/email/" + k + ".png", "email/email-" + k + ".png");
 const emailSrcDir = path.join(root, "emailsrc");
 if (fs.existsSync(emailSrcDir)) for (const f of fs.readdirSync(emailSrcDir)) write("assets/email-src/" + f, fs.readFileSync(path.join(emailSrcDir, f)));
@@ -1922,7 +1927,7 @@ if (LAUNCH) {
   const L = require("./launch.js");
   // The launch home page is The Link landing page, published at /the-link/.
   const launchWrite = (rel, content) => write(rel === "index.html" ? LINK_HOME.slice(1) + "index.html" : rel, content);
-  const LCTX = { T, TR, esc, write: launchWrite, layout, photo, waitlistForm, subscribeForm, flipCard, crumbs, media, film, words, dist, find, BUILD_V, sale: LAUNCH_SALE, bag: products[0], priceText: "" };
+  const LCTX = { T, TR, esc, write: launchWrite, layout, photo, waitlistForm, subscribeForm, flipCard, crumbs, media, film, words, dist, find, BUILD_V, sale: LAUNCH_SALE, gift: GIFT_SALE, giftLine: GIFT_SALE ? require("./giftcard-build.js").giftLine({ T }) : "", bag: products[0], priceText: "" };
   L.install(LCTX);
   fs.rmSync(path.join(dist, "index.html"), { force: true });
   // Built in wording that mentioned the capsule collection now names the bag.
@@ -1938,12 +1943,13 @@ if (LAUNCH) {
   })(dist);
   // Hidden pages send visitors to a live page with a temporary (302) redirect, so search engines keep the originals on record.
   LAUNCH_REDIRECTS = [
-    ...L.HIDDEN.map((h) => [h.from + "*", h.to, 302]),
+    ...L.HIDDEN.filter((h) => !(GIFT_SALE && h.vis === "page.shop")).map((h) => [h.from + "*", h.to, 302]),
     ...ALL_PRODUCTS.filter((p) => p.slug !== products[0].slug).map((p) => [`/product/${p.slug}/`, "/product/the-link/", 302])
   ];
 }
 // The Zibura home page is published at zibura.com/ in every mode (home.html, home.css, home.js).
 require("./home-build.js").install({ TR, write, layout, find, BUILD_V });
+if (GIFT_SALE) require("./giftcard-build.js").install({ T, TR, esc, write, layout, find, photo, crumbs, BUILD_V, launch: LAUNCH, dist });
 // Every redirect, in order. The first match wins. A from ending in * also covers every address under it, and :splat carries the rest over.
 // The site's own code (_worker.js) applies these, and keeps anything after the address (?phase=, #calendar, tracking tags).
 const REDIRECTS = (function () {

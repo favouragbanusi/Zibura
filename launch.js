@@ -609,6 +609,7 @@ ${full}
     <p class="lx-lede lx-pd-lede">${T("bag4.i1", "Designed to go everywhere your day takes you.")}</p>
     <p class="lx-lede lx-pd-lede">${T("bag3.i3", "Everybody needs a good bag. Everybody needs a link.")}</p>
     <div class="lx-actions lx-pd-act">${action}</div>
+    ${ctx.giftLine || ""}
     ${specs}
   </div>
 </section>
@@ -775,12 +776,14 @@ function chrome(ctx) {
   const notice = `<div class="notice">${sale ? T("launch.notice-sale", "The Link is on sale now.") : T("launch.notice", "The Link is coming.")} <a href="${sale ? "/product/the-link/" : "/waitlist/"}">${sale ? T("launch.notice-link-sale", "Grab your Link") : T("notice_link", "Join the waitlist")}</a></div>`;
   const nav = `<nav class="nav" aria-label="Main">
       <a href="/the-link/">${esc(NAME)}</a>
+      ${ctx.gift ? `<a href="/shop/">${T("site.shop", "Shop")}</a>` : ""}
       <a href="/zi-republic/">${T("site.zi-republic", "Zi Republic")}</a>
       <a href="/zi-in-chief/">${T("site.from-the-zi-in-chief", "From the Zi-in-Chief")}</a>
     </nav>`;
   const cta = `<a class="btn nav-cta" href="${sale ? "/product/the-link/" : "/waitlist/"}">${sale ? T("launch.nav-shop", "Grab your Link") : T("site.join-the-waitlist", "Join the waitlist")}</a>`;
   const drawer = `<div class="drawer-in">
     <a class="d-link big" href="/the-link/">${esc(NAME)}</a>
+    ${ctx.gift ? `<a class="d-link big" href="/shop/">${T("site.shop", "Shop")}</a>` : ""}
     <a class="d-link big" href="/zi-republic/">${T("site.zi-republic", "Zi Republic")}</a>
     <a class="d-link big" href="/zi-in-chief/">${T("site.from-the-zi-in-chief", "From the Zi-in-Chief")}</a>
     <a class="d-link" href="/zi-republic/zi-card/">${T("site.apply-for-zi-residency", "Apply for Zi Residency")}</a>
@@ -798,6 +801,7 @@ function chrome(ctx) {
       <div>
         <h2 class="foot-h">${T("launch.f-bag", "The Link")}</h2>
         <a href="/the-link/">${esc(NAME)}</a>
+        ${ctx.gift ? `<a href="/product/gift-card/">${T("gift.name", "Zibura Gift Card")}</a>` : ""}
         <a href="/cart/">${T("site.your-cart", "Your cart")}</a>
       </div>
       <div>
