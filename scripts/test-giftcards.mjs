@@ -10,7 +10,7 @@ const calls=[]; let sessN=0;
 globalThis.fetch = async (url, init={}) => {
   const u=String(url); const body=init.body||"";
   calls.push({u,body});
-  if(u.includes("api.stripe.com/v1/coupons")) return new Response(JSON.stringify({id:"co_"+(++sessN)}),{status:200});
+  if(u.includes("api.stripe.com/v1/coupons")) { if(globalThis.__noCoupon) return new Response(JSON.stringify({error:{message:"permission"}}),{status:403}); } if(u.includes("api.stripe.com/v1/coupons")) return new Response(JSON.stringify({id:"co_"+(++sessN)}),{status:200});
   if(u.includes("api.stripe.com/v1/checkout/sessions")) return new Response(JSON.stringify({id:"cs_test_"+(++sessN),url:"https://checkout.stripe.com/x",currency:"cad"}),{status:200});
   if(u.includes("api.brevo.com")) return new Response("{}",{status:201});
   return new Response("{}",{status:404});
@@ -93,6 +93,17 @@ ok(calls.filter(c=>c.u.includes("/coupons")).pop().body.includes("amount_off=470
 hold=db.prepare("select * from gift_card_tx where kind='hold' and state='held'").get();
 await hook("checkout.session.completed",{id:hold.session,payment_status:"no_payment_required",payment_intent:null,customer_details:{email:"b@c.co"},metadata:{},amount_total:0});
 r=await post("/api/giftcard/check",{code:shown}); j=await r.json(); ok(j.balance===0,"zero-total order spends card");
+// ---- Stripe key without coupon permission: the amount comes off the item prices instead
+globalThis.__noCoupon = true;
+db.exec("update gift_card_tx set state='released' where state='held'");
+await admin({code:shown,action:"adjust",amount:50,note:"top up"});
+await post("/api/checkout",{currency:"CAD",giftCode:shown,items:[{slug:"the-link",color:"Navy",size:"One size",qty:2}]});
+const lq=new URLSearchParams(calls.filter(c=>c.u.includes("checkout/sessions")).pop().body);
+const a0=Number(lq.get("line_items[0][price_data][unit_amount]")), a1=Number(lq.get("line_items[1][price_data][unit_amount]"));
+ok(!lq.has("discounts[0][coupon]"),"no coupon when Stripe refuses it");
+ok(a0+a1===94000-5000,"two units lowered by exactly the card amount (balance 50.00): "+(a0+a1));
+ok(/gift card applied/.test(lq.get("line_items[0][price_data][product_data][description]")),"description says gift card applied");
+globalThis.__noCoupon = false;
 // admin cancel + full refund of purchase
 r=await admin({code:shown,action:"cancel"}); r=await post("/api/giftcard/check",{code:shown}); ok(r.status===410,"cancelled card refused");
 // refund of purchase cancels
@@ -103,5 +114,6 @@ ok(db.prepare("select status from gift_cards where id=?").get(c2.id).status==="a
 ok(calls.filter(c=>c.u.includes("smtp/email")).map(c=>JSON.parse(c.body)).some(m=>m.to[0].email==="me@x.co"&&m.subject==="Your Zibura gift card"),"self email sent to buyer");
 await hook("charge.refunded",{id:"ch_9",payment_intent:"pi_9",refunded:true});
 ok(db.prepare("select status from gift_cards where id=?").get(c2.id).status==="cancelled","refunded purchase cancels card");
+
 // guesswork rate limit
 console.log(pass+" passed, "+fail+" failed");
