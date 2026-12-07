@@ -272,7 +272,7 @@ h2.display { font-size: var(--t-h2); }
 .plain-list dd { color: var(--ink-soft); max-width: 30em; margin-top: 4px; }
 .world-list { display: flex; flex-wrap: wrap; gap: 8px; }
 .world-list li { border: 1px solid var(--line); border-radius: 999px; padding: 10px 20px; font-size: var(--t-sm); }
-.steps { display: grid; gap: 22px; counter-reset: s; }
+.steps { display: grid; gap: 22px; counter-reset: s; padding-left: 0; list-style: none; }
 .steps li { counter-increment: s; display: grid; grid-template-columns: 36px 1fr; gap: 12px; }
 .steps li::before { content: counter(s); font-family: var(--serif); font-size: var(--t-lg); color: var(--ink-soft); }
 .steps b { font-weight: 500; display: block; }
@@ -2136,7 +2136,8 @@ main p a:not(.btn):hover, main li a:not(.btn):hover, main dd a:hover, .text-link
 .r-bar div, .wl-track, .r-bi .t { background: var(--tint-line); }
 
 /* Shapes. Buttons are pills. Photos have an even 24px curve. Product pictures carry the Z icon shape. */
-.hs-card, .cl, .cl.b, .cl.c { border-radius: 24px; overflow: hidden; }
+.cl, .cl.b, .cl.c { border-radius: 24px; overflow: hidden; }
+.hs-card { border-radius: 0; overflow: hidden; }
 .card .plate { border-radius: var(--shape); overflow: hidden; transition: transform .6s var(--play), background-color .3s; }
 .card:hover .plate { transform: rotate(-1.5deg) scale(1.02); }
 .rail .card:nth-child(even) { margin-top: 40px; }

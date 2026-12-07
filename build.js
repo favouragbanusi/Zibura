@@ -1275,7 +1275,6 @@ write(
       <li><div><b>${T("zi-card.collect-your-zi-card", "Collect your Zi Card.")}</b><span>${T("zi-card.once-your-application-is-accepted", "Once your application is accepted, your Zi Card appears in your account, ready to download. It is valid for five years from the date of issue. Republic Administration has noted the date.")}</span></div></li>
     </ol>
     <p style="margin-top:40px"><a class="btn" href="/account/">${T("zi-card.start-your-application", "Start your application")}</a></p>
-    <p class="small" style="margin-top:16px">${T("zi-card.want-first-word", "Want first word on the capsule collection?")} <a href="/waitlist/">${T("zi-card.join-the-waitlist", "Join the waitlist")}</a>.</p>
   </div>
 </div></section>
 

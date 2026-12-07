@@ -1934,7 +1934,7 @@ html, body, body * { touch-action: manipulation; -webkit-tap-highlight-color: tr
 .js .bk-flat-row, .js .bk-flat-row * { touch-action: pan-y; }
 
 /* ===== Sub pages (policies, contact, Zi Residency, cart, account): same navy heads, cards and faint dividers as the home page ===== */
-body[data-page="policy"] .page-head, body[data-page="zicard"] .page-head { position: relative; background: radial-gradient(90% 120% at 85% -20%, #2a3d84 0, transparent 60%), linear-gradient(160deg, #1a2a63, #111c44 62%); color: #fff; padding: clamp(40px, 6vw, 88px) 0 clamp(48px, 6.5vw, 96px); border-radius: 0 0 clamp(26px, 4vw, 52px) clamp(26px, 4vw, 52px); overflow: hidden; }
+body[data-page="policy"] .page-head, body[data-page="zicard"] .page-head { position: relative; background: radial-gradient(90% 120% at 85% -20%, #2a3d84 0, transparent 60%), linear-gradient(160deg, #1a2a63, #111c44 62%); color: #fff; padding: clamp(40px, 6vw, 88px) 0 clamp(48px, 6.5vw, 96px); border-radius: 0; overflow: hidden; }
 body[data-page="policy"] .page-head::before, body[data-page="zicard"] .page-head::before { content: ""; position: absolute; right: -4vw; top: -6vw; width: clamp(180px, 28vw, 420px); aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 28px rgba(255, 255, 255, .02), 0 0 0 28px rgba(255, 255, 255, .025); pointer-events: none; }
 body[data-page="policy"] .page-head h1, body[data-page="zicard"] .page-head h1 { color: #fff; font-size: clamp(40px, 6.4vw, 88px); line-height: 1; letter-spacing: -.035em; font-weight: 600; }
 body[data-page="policy"] .page-head h1::after, body[data-page="zicard"] .page-head h1::after, body[data-page="cart"] .page-head h1::after, body[data-page="account"] .page-head h1::after { content: ""; display: block; width: 92px; height: 12px; margin-top: 18px; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='92' height='12' viewBox='0 0 92 12'><path d='M2 6q7-8 14 0t14 0 14 0 14 0 14 0 14 0' fill='none' stroke='%23f0b04a' stroke-width='2.4' stroke-linecap='round'/></svg>") no-repeat; }
@@ -1959,7 +1959,7 @@ body[data-page="cart"] .page-head h1, body[data-page="account"] .page-head h1 { 
 @media (max-width: 700px) { .policy > section { grid-template-columns: 1fr; gap: 8px; } }
 
 /* Zi Residency */
-body[data-page="zicard"] .steps { gap: 14px; }
+body[data-page="zicard"] .steps { gap: 14px; padding-left: 0; list-style: none; }
 body[data-page="zicard"] .steps li { grid-template-columns: 52px 1fr; align-items: start; gap: 16px; padding: 20px 22px; border-radius: 20px; background: #eef2fb; border: 1px solid rgba(20, 33, 77, .07); }
 body[data-page="zicard"] .steps li::before { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--navy, #111c44); color: #fff; font-size: 18px; font-family: inherit; font-weight: 600; }
 body[data-page="zicard"] .steps b { font-weight: 600; font-size: 18px; letter-spacing: -.02em; margin-bottom: 4px; }
@@ -1985,7 +1985,7 @@ body[data-page="policy"] .page-head h1::after, body[data-page="zicard"] .page-he
 @media (pointer: coarse) { .crumbs a, .crumbs span { min-height: 44px; } .crumbs { row-gap: 0; } }
 
 /* ===== Launch sub pages (How We Linked, New city, Who's your link, Which link): navy head, bold title ===== */
-.lx-hd { background: radial-gradient(80% 120% at 85% -10%, #2a3d84 0, transparent 60%), linear-gradient(160deg, #1a2a63, #111c44 65%); border-radius: 0 0 clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px); padding-bottom: clamp(36px, 5vw, 72px); margin-bottom: clamp(44px, 6vw, 84px); }
+.lx-hd { background: radial-gradient(80% 120% at 85% -10%, #2a3d84 0, transparent 60%), linear-gradient(160deg, #1a2a63, #111c44 65%); border-radius: 0; padding-bottom: clamp(36px, 5vw, 72px); margin-bottom: clamp(44px, 6vw, 84px); }
 .lx-hd .lx-pc-grid { padding-top: clamp(12px, 2vw, 32px); padding-bottom: 0; }
 .lx-hd .crumbs, .lx-hd .crumbs a { color: rgba(255, 255, 255, .72); }
 .lx-hd .crumbs span:last-child { color: #fff; }
