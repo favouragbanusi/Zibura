@@ -2030,6 +2030,7 @@ write(
   write("site.webmanifest", JSON.stringify({ name: "Zibura", short_name: "Zibura", start_url: "/", display: "standalone", background_color: "#ffffff", theme_color: "#111c44", icons: [{ src: "/assets/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/assets/icon-512.png", sizes: "512x512", type: "image/png" }] }, null, 2));
   write("favicon.ico", fs.readFileSync(find("favicon.ico")));
   write("robots.txt", "User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\nDisallow: /reset/\nDisallow: /thanks/\n\nSitemap: https://zibura.com/sitemap.xml\n");
+  write("google1535d0b1ca93dfb5.html", "google-site-verification: google1535d0b1ca93dfb5.html");
   write("llms.txt", ("# Zibura\n\n> Zibura is a fashion and lifestyle brand. The site at zibura.com holds the shop, Zi Looks, the Archive and the Zi Republic residency.\n\n- [Shop](https://zibura.com/shop/)\n- [Zi Looks](https://zibura.com/looks/)\n- [Zi Archive](https://zibura.com/collections/)\n- [Sitemap](https://zibura.com/sitemap.xml)\n").split("\n").filter((l) => !HIDDEN_PREFIXES.some((p) => l.includes("https://zibura.com" + p))).join("\n"));
   if (LAUNCH) write("llms.txt", "# Zibura\n\n> Zibura is a lifestyle brand built around personal expression. The site at zibura.com presents The Link, a deep navy shoulder bag, and the Zi Republic residency.\n\n- [The Link](https://zibura.com/the-link/)\n- [The Link product page](https://zibura.com/product/the-link/)\n- [Zi Republic](https://zibura.com/zi-republic/)\n- [Sitemap](https://zibura.com/sitemap.xml)\n");
 })();
