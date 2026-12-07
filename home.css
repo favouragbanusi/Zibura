@@ -912,7 +912,7 @@
   background:
     linear-gradient(180deg, rgba(5,8,28,.55) 0, rgba(5,8,28,0) 3.2%),
     linear-gradient(180deg, rgba(255,255,255,.10) 3.2%, rgba(255,255,255,0) 9%),
-    radial-gradient(120% 90% at 30% 20%, #243479 0%, #1a2766 45%, #131e53 100%) !important;
+    radial-gradient(120% 90% at 30% 20%, #1a2a60 0%, #111C44 55%, #0d1638 100%) !important;
   box-shadow: inset 0 0 0 1px rgba(150,175,255,.14), inset 0 -2px 0 rgba(0,0,0,.35), inset 0 0 40px rgba(5,8,28,.35) !important; }
 .zh-env .zh-env-front::before { display: block !important; content: ""; position: absolute; inset: 0; background: var(--grain); opacity: .55; mix-blend-mode: overlay; border-radius: 3px; }
 .zh-env .zh-env-front::after { display: block !important; content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1.4cqw; background: linear-gradient(180deg, rgba(0,0,0,.5), rgba(0,0,0,0)); border-radius: 3px 3px 0 0; }
@@ -1197,3 +1197,10 @@
 .zh-d3-r2 { grid-template-columns: 1.5fr 1fr; } .zh-d3-r3 { grid-template-columns: 1.15fr 1.1fr 1fr; }
 .zh-d3-data u { white-space: normal; }
 @media (max-width: 480px) { .zh-d3-data span { font-size: 3.1cqw; } }
+
+/* Envelope in Zibura Blue (#111C44), light depth only */
+.zh-env .zh-env-back { background: #0c1536 !important; }
+.zh-ef-l { background: linear-gradient(100deg, #14214f, #111C44 70%) !important; }
+.zh-ef-r { background: linear-gradient(260deg, #0e1738, #111C44 70%) !important; }
+.zh-ef-b { background: linear-gradient(180deg, #16244f 0%, #111C44 60%, #0f1a3e 100%) !important; }
+.zh-env .zh-env-front { box-shadow: none !important; }
