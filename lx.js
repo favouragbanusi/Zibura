@@ -1040,7 +1040,24 @@
     });
   }
 
-  function setScene(i) { if (i === cur) return; cur = i; scenes.forEach(function (s, k) { s.classList.toggle("act", k === i); }); }
+  // Pen drawings: a [data-pen] path draws itself with a pen tip (.zhg-pen) riding the line, then its svg gets .drawn
+  function pens(sc, on) {
+    Array.prototype.forEach.call(sc.querySelectorAll("[data-pen]"), function (path) {
+      var svg = path.ownerSVGElement, pen = svg.querySelector(".zhg-pen"), L = path.getTotalLength(), dur = parseFloat(path.getAttribute("data-pen")) * 1000 || 2500;
+      cancelAnimationFrame(path._raf); path.style.strokeDasharray = L;
+      if (!on) { svg.classList.remove("drawn", "drawing"); path.style.strokeDashoffset = L; return; }
+      if (calm) { path.style.strokeDashoffset = 0; svg.classList.add("drawn"); return; }
+      var t0 = performance.now() + 250; svg.classList.add("drawing");
+      (function step(now) {
+        var q = Math.max(0, Math.min(1, (now - t0) / dur)), e = q < .5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2;
+        path.style.strokeDashoffset = L * (1 - e);
+        if (pen) { var pt = path.getPointAtLength(L * e); pen.setAttribute("cx", pt.x); pen.setAttribute("cy", pt.y); }
+        if (q < 1) path._raf = requestAnimationFrame(step); else { svg.classList.remove("drawing"); svg.classList.add("drawn"); }
+      })(performance.now());
+    });
+  }
+  scenes.forEach(function (s) { pens(s, false); });
+  function setScene(i) { if (i === cur) return; cur = i; scenes.forEach(function (s, k) { var on = k === i; if (s.classList.contains("act") !== on) { s.classList.toggle("act", on); pens(s, on); } }); }
   function sceneAt(t) { var k = 0; for (var i = 0; i < starts.length; i++) if (t >= starts[i]) k = i; return k; }
   function paint(t) {
     for (var i = 0; i < words.length; i++) {
