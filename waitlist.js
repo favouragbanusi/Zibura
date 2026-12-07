@@ -48,6 +48,21 @@
   });
   if (location.hash === "#waitlist") { window.scrollTo(0, endTop()); onScroll(); }
 
+
+  // Depth and touch for the designed tiles. The mouse (or the scroll, on touch) shifts the objects by different amounts. Tap a tile to play its hover moment.
+  if (document.querySelector(".mu-tile.has-g") && !reduce) {
+    var tx = 0, ty = 0, cx = 0, cy = 0, praf = 0;
+    var dloop = function () {
+      cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
+      root.style.setProperty("--mx", cx.toFixed(3)); root.style.setProperty("--my", cy.toFixed(3));
+      praf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.002 ? requestAnimationFrame(dloop) : 0;
+    };
+    var depth = function (x, y) { tx = x; ty = y; if (!praf) praf = requestAnimationFrame(dloop); };
+    window.addEventListener("pointermove", function (e) { if (e.pointerType === "touch") return; depth(e.clientX / window.innerWidth * 2 - 1, e.clientY / window.innerHeight * 2 - 1); }, { passive: true });
+    window.addEventListener("scroll", function () { if (window.matchMedia("(pointer: coarse)").matches) depth(Math.sin(window.pageYOffset / 380), Math.cos(window.pageYOffset / 520) * 0.6); }, { passive: true });
+    Array.prototype.forEach.call(document.querySelectorAll(".mu-tile.has-g"), function (t) { t.addEventListener("click", function () { t.classList.toggle("is-on"); }); });
+  }
+
   // Email first, then the rest of the form in a dialog.
   var mail = document.querySelector("[data-mu-mail]"), dlg = document.getElementById("mu-dialog");
   var formBox = document.querySelector("[data-mu-form]"), doneBox = document.querySelector("[data-mu-done]"), nameEl = document.querySelector("[data-mu-name]");

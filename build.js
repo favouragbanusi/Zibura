@@ -1015,7 +1015,8 @@ const ICON_IG = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" str
 const ICON_TT = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.2a3.7 3.7 0 11-3.7-3.7"/><path d="M14 3c.4 2.6 2 4.2 5 4.4"/></svg>`;
 function waitlistPage() {
   const tilesList = LAUNCH ? ["lk-t1", "lk-hero", "lk-t2", "lk-t4", "lk-gaze", "lk-table", "lk-t8", "lk-t5"] : WL_TILES;
-  const tiles = tilesList.map((n, i) => {
+  const ART = LAUNCH ? require("./waitlist-art.js") : null;
+  const tiles = ART ? ART.map((html, i) => `<div class="mu-tile mu-t${i + 1} has-g" aria-hidden="true">${html}</div>`).join("") : tilesList.map((n, i) => {
     const hit = findImage(n);
     if (hit) write(`assets/media/${n}.${hit.ext}`, fs.readFileSync(hit.file));
     return `<div class="mu-tile mu-t${i + 1}">${hit ? `<img src="/assets/media/${n}.${hit.ext}" alt="${esc(LAUNCH ? "The Link, a deep navy bag with gold links and a gold Z" : WL_ALTS[i])}" loading="lazy" draggable="false">` : `${LAUNCH && /^link-/.test(n) ? require("./launch.js").ph(n, "Photo placeholder") : '<div class="ph-empty"></div>'}`}</div>`;
@@ -1024,7 +1025,7 @@ function waitlistPage() {
     title: LAUNCH ? TR("waitlist.launch-meta-title", "Join the Zibura waitlist | The Link") : TR("waitlist.meta-title", "Zibura | Coming soon"),
     description: LAUNCH ? TR("waitlist.launch-meta-description", "Join the Zibura waitlist and be first to know when The Link goes live.") : TR("waitlist.meta-description", "Zi Republic is about to open its borders. Join the Zibura waitlist for first word on the capsule collection."),
     page: "waitlist",
-    body: `<div class="mu">
+    body: `${LAUNCH ? `<link rel="stylesheet" href="/assets/waitlist-art.css?v=${BUILD_V}">\n` : ""}<div class="mu">
 <header class="mu-top">
   <a class="mu-logo" href="/" aria-label="Zibura home"><img src="/assets/logo-wordmark-sky.png" alt="Zibura" width="636" height="120"></a>
   <nav class="mu-soc" aria-label="Social">
@@ -1087,6 +1088,10 @@ function waitlistPage() {
 }
 write("waitlist/index.html", waitlistPage());
 write("assets/waitlist.js", fs.readFileSync(find("waitlist.js")));
+if (LAUNCH) {
+  write("assets/waitlist-art.css", fs.readFileSync(find("waitlist-art.css")));
+  write("assets/media/city-skyline.jpg", fs.readFileSync(find("city-skyline.jpg")));
+}
 
 // Breadcrumbs: [[label, url], ..., [current label]]
 function crumbs(items) {
