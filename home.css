@@ -1042,3 +1042,4 @@
 .zh-eye.zh-eye2 { opacity: calc(.2 + var(--cp) * .3) !important; filter: saturate(.85); }
 .zh-close h2, .zh-close p, .zh-close .zh-lead { text-shadow: 0 0 14px rgba(8,14,40,.95), 0 0 34px rgba(8,14,40,.8); }
 @media (max-width: 760px) { .zh-eye.zh-eye2 { width: 100vw !important; transform: translate(-50%, -50%) scale(calc(2.6 - var(--cp) * 1.6)) !important; } }
+.zh-d2-dates span:last-child { font-size: 3.1cqw; letter-spacing: .02em; }
