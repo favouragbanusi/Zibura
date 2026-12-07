@@ -116,6 +116,18 @@ function gcItem(item, currency) {
   }
   return { line: g };
 }
+// Takes a gift card amount off the order by lowering the price of each item, one unit per line, so no extra Stripe permission is needed.
+// Tax is worked out on the lowered prices, the same as it is with a discount.
+function gcSpread(lines, currency, reduce) {
+  const units = [];
+  lines.forEach((l) => { for (let k = 0; k < (l.qty || 1); k++) units.push({ ...l, qty: 1, full: Math.round(l.piece.prices[currency] * 100) }); });
+  const total = units.reduce((a, u) => a + u.full, 0);
+  const share = units.map((u) => Math.min(u.full, Math.floor((reduce * u.full) / total)));
+  let rest = reduce - share.reduce((a, b) => a + b, 0);
+  units.forEach((u, i) => { const add = Math.min(rest, u.full - share[i]); share[i] += add; rest -= add; });
+  units.forEach((u, i) => { u.cents = u.full - share[i]; });
+  return units;
+}
 async function gcStripeCoupon(env, currency, minor) {
   const p = new URLSearchParams();
   p.set("amount_off", String(minor)); p.set("currency", currency.toLowerCase()); p.set("duration", "once"); p.set("max_redemptions", "1"); p.set("name", "Zibura gift card");
@@ -268,6 +280,7 @@ async function createSession(env, origin, lines, currency, opts) {
     });
   }
   if (tax) params.set("automatic_tax[enabled]", "true");
+  if (opts.reduce > 0) lines = gcSpread(lines, currency, opts.reduce);
   lines.forEach((line, i) => {
     const p = "line_items[" + i + "]";
     params.set(p + "[quantity]", String(line.qty || 1));
@@ -280,12 +293,12 @@ async function createSession(env, origin, lines, currency, opts) {
       if (tax && env.GIFT_TAX_CODE) params.set(p + "[price_data][product_data][tax_code]", env.GIFT_TAX_CODE);
       return;
     }
-    const amount = Math.round(line.piece.prices[currency] * 100);
+    const amount = line.cents != null ? line.cents : Math.round(line.piece.prices[currency] * 100);
     params.set(p + "[price_data][unit_amount]", String(amount));
     params.set(p + "[price_data][product_data][name]", line.piece.name);
     params.set(
       p + "[price_data][product_data][description]",
-      line.size ? line.color + ", " + line.size : line.color
+      (line.size ? line.color + ", " + line.size : line.color) + (line.cents != null ? " (gift card applied)" : "")
     );
   });
   if (opts.coupon) params.set("discounts[0][coupon]", opts.coupon);
@@ -388,9 +401,10 @@ async function checkout(request, env) {
     const expiresAt = Math.floor(Date.now() / 1000) + 31 * 60; // Stripe lets a checkout run out after 30 minutes or more
     holdKey = crypto.randomUUID();
     if (!(await gcHold(env, card.id, d, holdKey, (expiresAt + 600) * 1000))) return json({ error: "That gift card doesn't have enough left." }, 400);
-    const coupon = await gcStripeCoupon(env, currency, d);
-    if (!coupon) { await gcRelease(env, holdKey); return json({ error: "Something went wrong on our side. Try again in a moment." }, 502); }
-    opts.coupon = coupon; opts.expiresAt = expiresAt;
+    // A Stripe coupon shows the gift card as its own line. If the Stripe key cannot make coupons, the amount comes off the item prices instead.
+    const coupon = env.GIFT_NO_COUPON === "1" ? null : await gcStripeCoupon(env, currency, d);
+    if (coupon) opts.coupon = coupon; else opts.reduce = d;
+    opts.expiresAt = expiresAt;
   }
 
   let result = await createSession(env, origin, lines, currency, opts);
