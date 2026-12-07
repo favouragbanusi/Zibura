@@ -2168,3 +2168,6 @@ body[data-page="policy"] .page-head h1::after, body[data-page="zicard"] .page-he
 /* Waitlist hero: zoom in on her face so the bag stays out of view */
 .mu-sky img { transform: scale(calc(1.72 + var(--h, 0) * 1.1)); transform-origin: 62% 8%; }
 @media (max-aspect-ratio: 11/10) { .mu-sky img { transform: scale(calc(1.62 + var(--h, 0) * 1.1)); transform-origin: 60% 6%; object-position: 50% 20%; } }
+
+/* Zi iris as a postmark beside the postage stamp, the flag stays readable */
+.pc-b .pc-stamp::after { content: ""; position: absolute; right: calc(100% + 10px); top: 4px; width: 56px; height: 56px; background: url(/assets/zi-emblem-navy.png) center / contain no-repeat; opacity: .9; pointer-events: none; }

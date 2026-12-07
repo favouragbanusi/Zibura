@@ -1892,7 +1892,7 @@ for (const f of [
   "share.png",
   "ruova.jpg",
   "hero.jpg",
-  "zi-card-seal.png",
+  "zi-card-seal.png","zi-emblem-navy.png",
   "zi-emblem-light.png",
   "zi-card-bg.png",
   "zi-card-back.webp"

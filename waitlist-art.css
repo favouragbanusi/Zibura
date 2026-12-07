@@ -226,3 +226,7 @@
 
 
 
+
+/* Zi iris as the postmark, the stamp keeps its skyline */
+.gpc-pm { background: url(/assets/zi-card-seal.png) 0 50% / auto 100% no-repeat; }
+.gpc-pm circle { stroke: none; fill: none; }
