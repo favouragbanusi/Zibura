@@ -68,7 +68,7 @@ const MOVES = [
   ["/note/", "/zi-in-chief/"],
   ["/explore/", "/collections/"]
 ];
-// The Link landing page. While launch mode is on, zibura.com/ sends visitors here until the Zibura brand home page is built.
+// The Link landing page. While launch mode is on, The Link home is published here and zibura.com/ is the Zibura home page.
 const LINK_HOME = "/the-link/";
 function movedRel(rel) {
   for (const [a, b] of MOVES) if (("/" + rel).startsWith(a)) return b.slice(1) + rel.slice(a.length - 1);
@@ -1919,7 +1919,6 @@ if (LAUNCH) {
   const launchWrite = (rel, content) => write(rel === "index.html" ? LINK_HOME.slice(1) + "index.html" : rel, content);
   const LCTX = { T, TR, esc, write: launchWrite, layout, photo, waitlistForm, subscribeForm, flipCard, crumbs, media, film, words, dist, find, BUILD_V, sale: LAUNCH_SALE, bag: products[0], priceText: "" };
   L.install(LCTX);
-  // zibura.com/ redirects to The Link landing page until the Zibura brand home page is built.
   fs.rmSync(path.join(dist, "index.html"), { force: true });
   // Built in wording that mentioned the capsule collection now names the bag.
   (function swap(dir) {
@@ -1934,11 +1933,12 @@ if (LAUNCH) {
   })(dist);
   // Hidden pages send visitors to a live page with a temporary (302) redirect, so search engines keep the originals on record.
   LAUNCH_REDIRECTS = [
-    ["/", LINK_HOME, 302],
     ...L.HIDDEN.map((h) => [h.from + "*", h.to, 302]),
     ...ALL_PRODUCTS.filter((p) => p.slug !== products[0].slug).map((p) => [`/product/${p.slug}/`, "/product/the-link/", 302])
   ];
 }
+// The Zibura home page is published at zibura.com/ in every mode (home.html, home.css, home.js).
+require("./home-build.js").install({ TR, write, layout, find, BUILD_V });
 // Every redirect, in order. The first match wins. A from ending in * also covers every address under it, and :splat carries the rest over.
 // The site's own code (_worker.js) applies these, and keeps anything after the address (?phase=, #calendar, tracking tags).
 const REDIRECTS = (function () {
