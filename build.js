@@ -53,11 +53,38 @@ function esc(s) {
     .replace(/"/g, "&quot;");
 }
 
+// Site addresses. Every page keeps a short build name (bag, tag, brand) and this table sets the address it is published at.
+// Old addresses redirect to the new ones for good (see the redirects near the end of this file), so emails already sent keep working.
+// Rules for new pages: campaign pages under /campaign-name/, products under /product/name/, Republic pages under /zi-republic/,
+// collections under /collections/, test and ad landing pages under /lp/ (always hidden from search engines).
+const MOVES = [
+  ["/bag/", "/product/the-link/"],
+  ["/quiz/", "/the-link/quiz/"],
+  ["/tag/", "/the-link/whos-your-link/"],
+  ["/how-we-linked/", "/the-link/how-we-linked/"],
+  ["/postcards/", "/the-link/postcards/"],
+  ["/brand/", "/zi-republic/"],
+  ["/zi-card/", "/zi-republic/zi-card/"],
+  ["/note/", "/zi-in-chief/"],
+  ["/explore/", "/collections/"]
+];
+// The Link landing page. While launch mode is on, zibura.com/ sends visitors here until the Zibura brand home page is built.
+const LINK_HOME = "/the-link/";
+function movedRel(rel) {
+  for (const [a, b] of MOVES) if (("/" + rel).startsWith(a)) return b.slice(1) + rel.slice(a.length - 1);
+  return rel;
+}
+// Links typed in the sheet or left in older wording still point to old addresses. This sends them to the new ones.
+const MOVE_RE = new RegExp('href="(?:https://(?:www\\.)?zibura\\.com)?(' + MOVES.map(([a]) => a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ')', "g");
+function moveLinks(html) {
+  return html.replace(MOVE_RE, (m, a) => 'href="' + (m.includes("zibura.com") ? "https://zibura.com" : "") + MOVES.find((x) => x[0] === a)[1]);
+}
+
 function seoHead(rel, html) {
   if (!/\.html$/.test(rel) || !html.includes("<head>")) return html;
   let url = "/" + rel.replace(/index\.html$/, "").replace(/\.html$/, "");
   if (rel === "404.html") url = "/404";
-  const priv = /^(admin|reset|thanks|join|account|cart)\//.test(rel) || rel === "404.html";
+  const priv = /^(admin|reset|thanks|join|account|cart|lp)\//.test(rel) || rel === "404.html";
   const t = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || "Zibura";
   const d = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || "";
   let add = "";
@@ -67,7 +94,7 @@ function seoHead(rel, html) {
   const IG = (typeof LINKS !== "undefined" && LINKS.instagram) || "https://www.instagram.com/thezibura/";
   const TT = (typeof LINKS !== "undefined" && LINKS.tiktok) || "https://www.tiktok.com/@thezibura";
   const ld = [];
-  if (rel === "index.html") {
+  if (rel === "index.html" || (LAUNCH && rel === LINK_HOME.slice(1) + "index.html")) {
     ld.push({ "@context": "https://schema.org", "@type": "Organization", name: "Zibura", url: "https://zibura.com/", logo: "https://zibura.com/assets/share.png", email: "hello@zibura.com", sameAs: [IG, TT] });
     ld.push({ "@context": "https://schema.org", "@type": "WebSite", name: "Zibura", url: "https://zibura.com/" });
   }
@@ -78,7 +105,7 @@ function seoHead(rel, html) {
   }
   if (!priv && rel !== "index.html") {
     const segs = url.split("/").filter(Boolean);
-    const names = { shop: "Shop", looks: "Zi Looks", explore: "Zi Archive", product: "Shop", about: "About", faq: "FAQ" };
+    const names = { shop: "Shop", looks: "Zi Looks", explore: "Zi Archive", collections: "Zi Archive", product: "Shop", "the-link": "The Link", "zi-republic": "Zi Republic", "zi-in-chief": "From the Zi-in-Chief", about: "About", faq: "FAQ" };
     const items = [{ "@type": "ListItem", position: 1, name: "Home", item: "https://zibura.com/" }];
     segs.forEach((sg, i) => { if (sg === "product" && i === 0) return; items.push({ "@type": "ListItem", position: items.length + 1, name: i === segs.length - 1 ? t.split(" | ")[0] : (names[sg] || sg), item: "https://zibura.com/" + segs.slice(0, i + 1).join("/") + "/" }); });
     ld.push({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items });
@@ -96,9 +123,11 @@ function seoHead(rel, html) {
 }
 function lines(s) { return String(s).split(/(?<=[,.])\s+/).map((x) => `<span class="ln">${x}</span>`).join(""); }
 function write(rel, content) {
+  rel = movedRel(rel);
+  if (typeof content === "string" && /\.html$/.test(rel)) content = moveLinks(content);
   if (typeof content === "string") content = seoHead(rel, content).replace(/<main(?![^>]*id=)/, '<main id="main"');
   // The Archive shows full-screen images and capsule tiles that open on a tap, so they load up front.
-  if (rel === "explore/index.html" && typeof content === "string") content = content.replace(/ loading="lazy"/g, ' decoding="async"');
+  if (rel === "collections/index.html" && typeof content === "string") content = content.replace(/ loading="lazy"/g, ' decoding="async"');
   const file = path.join(dist, rel);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, content);
@@ -326,9 +355,9 @@ function layoutFull({ title, description, page, body }) {
     <button type="button" class="burger" id="burger" data-tip="Menu" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
     <nav class="nav" aria-label="Main">
       <div class="has-mega"><a href="/shop/">${T("site.shop", "Shop")}</a>${MEGA}</div>
-      <a href="/explore/">${T("site.collections", "Zi Archive")}</a>
-      <a href="/brand/">${T("site.zi-republic", "Zi Republic")}</a>
-      <a href="/note/">${T("site.from-the-zi-in-chief", "From the Zi-in-Chief")}</a>
+      <a href="/collections/">${T("site.collections", "Zi Archive")}</a>
+      <a href="/zi-republic/">${T("site.zi-republic", "Zi Republic")}</a>
+      <a href="/zi-in-chief/">${T("site.from-the-zi-in-chief", "From the Zi-in-Chief")}</a>
     </nav>
     <a class="brand" href="/" aria-label="Zibura home"><img src="/assets/logo-wordmark-navy.png" alt="Zibura" width="636" height="120"></a>
     <nav class="nav right" aria-label="Account and cart">
@@ -345,7 +374,7 @@ function layoutFull({ title, description, page, body }) {
         </select></label>
       <a class="icon-btn" href="/account/" id="acct-link" aria-label="Sign in" data-tip="Sign in"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6"/></svg></a>
       <a class="icon-btn" href="/cart/" id="cart-link" aria-label="Cart" data-tip="Cart"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg><span class="cart-badge" id="cart-count">0</span></a>
-      <a class="btn nav-cta" href="/zi-card/">${T("site.apply-for-zi-residency", "Apply for Zi Residency")}</a>
+      <a class="btn nav-cta" href="/zi-republic/zi-card/">${T("site.apply-for-zi-residency", "Apply for Zi Residency")}</a>
     </nav>
   </div>
 </header>
@@ -353,14 +382,14 @@ function layoutFull({ title, description, page, body }) {
   <div class="drawer-in">
     <a class="d-link big" href="/shop/">${T("site.shop", "Shop")}</a>
     <div class="d-sub">${TAX.map((c) => `<a href="/shop/?category=${encodeURIComponent(c.name)}">${esc(c.name)}</a>`).join("")}</div>
-    <a class="d-link big" href="/explore/">${T("site.collections", "Zi Archive")}</a>
-    <a class="d-link big" href="/brand/">${T("site.zi-republic", "Zi Republic")}</a>
-    <a class="d-link big" href="/note/">${T("site.from-the-zi-in-chief", "From the Zi-in-Chief")}</a>
+    <a class="d-link big" href="/collections/">${T("site.collections", "Zi Archive")}</a>
+    <a class="d-link big" href="/zi-republic/">${T("site.zi-republic", "Zi Republic")}</a>
+    <a class="d-link big" href="/zi-in-chief/">${T("site.from-the-zi-in-chief", "From the Zi-in-Chief")}</a>
     <a class="d-link" href="/account/" id="acct-link-m">${T("site.my-account", "My account")}</a>
     <a class="d-link" href="/cart/">${T("site.cart", "Cart")}</a>
     <div class="d-cur" role="group" aria-label="Currency">${["CAD", "USD", "GBP", "EUR", "AUD", "AED", "ZAR", "NGN"].map((c) => `<button type="button" data-cur="${c}">${c}</button>`).join("")}</div>
     <div class="socs d-socs">${SOCIAL}</div>
-    <a class="btn wide" href="/zi-card/">${T("site.apply-for-zi-residency", "Apply for Zi Residency")}</a>
+    <a class="btn wide" href="/zi-republic/zi-card/">${T("site.apply-for-zi-residency", "Apply for Zi Residency")}</a>
   </div>
 </div>
 ${body}
@@ -388,16 +417,16 @@ ${categories.map((c) => `        <a href="/shop/?category=${encodeURIComponent(c
       </div>
       <div>
         <h3>${T("site.zi-republic-heading", "Zi Republic")}</h3>
-        <a href="/brand/">${T("site.about-zi-republic", "About Zi Republic")}</a>
-        <a href="/brand/#ministries">${T("site.the-ministries", "The Ministries")}</a>
-        <a href="/zi-card/">${T("site.zi-residency", "Zi Residency")}</a>
-        <a href="/zi-card/#zitizenship">${T("site.zitizenship", "Zitizenship")}</a>
-        <a href="/brand/#calendar">${T("site.zi-day-and-ziesta", "Zi Day and Ziesta")}</a>
+        <a href="/zi-republic/">${T("site.about-zi-republic", "About Zi Republic")}</a>
+        <a href="/zi-republic/#ministries">${T("site.the-ministries", "The Ministries")}</a>
+        <a href="/zi-republic/zi-card/">${T("site.zi-residency", "Zi Residency")}</a>
+        <a href="/zi-republic/zi-card/#zitizenship">${T("site.zitizenship", "Zitizenship")}</a>
+        <a href="/zi-republic/#calendar">${T("site.zi-day-and-ziesta", "Zi Day and Ziesta")}</a>
       </div>
       <div>
         <h3>${T("site.explore-heading", "Explore")}</h3>
-        <a href="/explore/">${T("site.collections", "Zi Archive")}</a>
-        <a href="/note/">${T("site.from-the-zi-in-chief", "From the Zi-in-Chief")}</a>
+        <a href="/collections/">${T("site.collections", "Zi Archive")}</a>
+        <a href="/zi-in-chief/">${T("site.from-the-zi-in-chief", "From the Zi-in-Chief")}</a>
         <a href="/waitlist/">${T("site.join-the-waitlist", "Join the waitlist")}</a>
         <a href="/account/">${T("site.your-account", "Your account")}</a>
         <h3 class="f-follow">${T("site.follow-zibura", "Follow Zibura")}</h3>
@@ -450,7 +479,7 @@ write(
       <div class="he-copy">
         <h1 class="he-title">${lines(T("home.hero1-title", "Your expression, your world."))}</h1>
         <div class="he-actions">
-          <a class="he-btn" href="/explore/">${T("home.hero1-button", "Explore Zibura")}</a>
+          <a class="he-btn" href="/collections/">${T("home.hero1-button", "Explore Zibura")}</a>
           <a class="he-btn ghost" href="/waitlist/">${T("home.hero1-button3", "Join the waitlist")}</a>
         </div>
       </div>
@@ -460,7 +489,7 @@ write(
       <div class="he-copy">
         <h2 class="he-title two">${T("home.hero2-title", "A country of our own. A style of your own.").replace(". ", ".<br>")}</h2>
         <p class="he-lede">${T("home.hero2-sub", "Welcome to Zibura and Zi Republic.")}</p>
-        <div class="he-actions"><a class="he-btn" href="/brand/">${T("home.hero2-button", "Enter the Republic")}</a><a class="he-btn ghost" href="/zi-card/">${T("home.hero2-button2", "Apply for Zi Residency")}</a></div>
+        <div class="he-actions"><a class="he-btn" href="/zi-republic/">${T("home.hero2-button", "Enter the Republic")}</a><a class="he-btn ghost" href="/zi-republic/zi-card/">${T("home.hero2-button2", "Apply for Zi Residency")}</a></div>
       </div>
     </article>` : ""}
     ${HERO2 ? `<article class="he-slide">
@@ -468,7 +497,7 @@ write(
       <div class="he-copy">
         <h2 class="he-title">${T("home.hero3-title", "Back to the basics.")}</h2>
         <p class="he-lede">${T("home.hero3-sub", "Our capsule collection is launching soon. A capsule just for you, carefully created to bring you back to the basics.")}</p>
-        <div class="he-actions"><a class="he-btn" href="/explore/collection-1/">${T("home.hero3-button", "Explore the collection")}</a><a class="he-btn ghost" href="/waitlist/">${T("home.hero3-button2", "Join the waitlist")}</a></div>
+        <div class="he-actions"><a class="he-btn" href="/collections/collection-1/">${T("home.hero3-button", "Explore the collection")}</a><a class="he-btn ghost" href="/waitlist/">${T("home.hero3-button2", "Join the waitlist")}</a></div>
       </div>
     </article>` : ""}
   </div>
@@ -476,7 +505,7 @@ write(
     <a href="/shop/?audience=Women">${T("home.shop-women", "Shop women")}</a>
     <a href="/shop/?audience=Men">${T("home.shop-men", "Shop men")}</a>
     <a href="/style-compass/">${T("home.style-profile", "Style Compass")}</a>
-    <a href="/brand/#calendar">${T("home.calendar", "Calendar")}</a>
+    <a href="/zi-republic/#calendar">${T("home.calendar", "Calendar")}</a>
   </nav>
   <div class="he-ctrl">
     ${SLIDE_N > 1 ? `<button type="button" class="he-prev" aria-label="Previous slide"><svg viewBox="0 0 40 12" width="40" height="12" aria-hidden="true"><path d="M40 6H2M7 1L2 6l5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button><span class="he-count"><b>1</b> / ${SLIDE_N}</span><button type="button" class="he-next" aria-label="Next slide"><svg viewBox="0 0 40 12" width="40" height="12" aria-hidden="true"><path d="M0 6h38M33 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>` : ""}
@@ -506,7 +535,7 @@ ${products.slice(0, 8).map(card).join("\n")}
     <div class="wrap hs-head"><h2>${T("home.the-look-book", "The look book")}</h2><p>${T("home.look-book-sub", "Back to the basics.")}</p></div>
     <div class="hs-track">
 ${[TR("home.opening-frame", "People are complex."), TR("home.movement", "Every way of existing deserves space."), TR("home.detail", "Expression is personal."), TR("home.group", "Identity can change."), TR("home.still-life", "Belonging does not require conformity."), TR("home.closing-frame", "Structure should serve freedom.")].map((c, i) => `      <figure class="hs-card${i % 2 ? " low" : ""}">${media("collection-1-" + (i + 1), c)}<figcaption>${c}</figcaption></figure>`).join("\n")}
-      <a class="hs-end" href="/explore/collection-1/"><span>${T("home.read-about-collection", "Read about the capsule collection")}</span></a>
+      <a class="hs-end" href="/collections/collection-1/"><span>${T("home.read-about-collection", "Read about the capsule collection")}</span></a>
     </div>
     <div class="hs-bar" aria-hidden="true"><i></i></div>
   </div>
@@ -541,7 +570,7 @@ ${TAX.map((c) => {
       <figure class="cl c" data-parallax="0.32">${media("collection-1-6", "Editorial frame")}</figure>
     </div>
     <p class="scrollwords" data-scrollwords>${T("home.supporting", "A brand built around personal expression. A world with its own identity. Design, individual style and a point of view that leaves room for you to exist in all your dimensions.")}</p>
-    <p style="margin-top:40px" data-reveal><a class="btn line" href="/brand/">${T("home.read-republic-story", "Read the Republic story")}</a></p>
+    <p style="margin-top:40px" data-reveal><a class="btn line" href="/zi-republic/">${T("home.read-republic-story", "Read the Republic story")}</a></p>
   </div>
 </section><!--/vis:home.brand-statement-->
 
@@ -560,7 +589,7 @@ ${TAX.map((c) => {
     <div data-reveal>
       <h2 class="display">${T("home.residency-title", "Apply for Zi Residency.")}</h2>
       <p class="lead">${T("home.residency-lead", "Anyone may apply. Apply and receive your Zi Card.")}</p>
-      <p class="cta-pair" style="margin-top:32px"><a class="btn light" href="/zi-card/">${T("home.residency-button", "Apply for Zi Residency")}</a><a class="btn ghost-light" href="/zi-card/#rights">${T("home.residency-button2", "How residency works")}</a></p>
+      <p class="cta-pair" style="margin-top:32px"><a class="btn light" href="/zi-republic/zi-card/">${T("home.residency-button", "Apply for Zi Residency")}</a><a class="btn ghost-light" href="/zi-republic/zi-card/#rights">${T("home.residency-button2", "How residency works")}</a></p>
     </div>
   </div>
 </section><!--/vis:home.residency-->
@@ -640,7 +669,7 @@ write(
     <p>${T("brand.story-2", "The idea began with a question: what would a place look like if people did not have to reduce themselves to one version in order to belong?")}</p>
     <p>${T("brand.story-3", "Zibura exists to make room beyond The Box. Its work moves through different styles, references, products and forms of expression, all connected by the belief that expression belongs to the individual.")}</p>
     <p>${T("brand.story-4", "Zi Republic gives that belief a public life. It has its own identity, membership, institutions and traditions. It is a country built around an idea that leaves room for more than one way to be.")}</p>
-    <p><a class="btn line" href="/explore/">${T("brand.explore-collections", "Explore the collections")}</a></p>
+    <p><a class="btn line" href="/collections/">${T("brand.explore-collections", "Explore the collections")}</a></p>
   </div>
 </div></section><!--/vis:brand.story-->
 
@@ -712,7 +741,7 @@ ${CALENDAR.map(([n, d, dt, iso], i) => `        <li><button type="button" class=
   <h2 class="display" data-reveal>${T("brand.cta-title", "Apply for Zi Residency.")}</h2>
   <div class="prose" data-reveal>
     <p class="big">${T("brand.cta-lead", "Anyone may apply. Join the waitlist to hear when the capsule collection launches.")}</p>
-    <p style="margin-top:28px"><a class="btn light" href="/zi-card/">${T("brand.cta-apply", "Apply for Zi Residency")}</a> <a class="btn light" href="/waitlist/">${T("brand.cta-waitlist", "Join the waitlist")}</a></p>
+    <p style="margin-top:28px"><a class="btn light" href="/zi-republic/zi-card/">${T("brand.cta-apply", "Apply for Zi Residency")}</a> <a class="btn light" href="/waitlist/">${T("brand.cta-waitlist", "Join the waitlist")}</a></p>
   </div>
 </div></section><!--/vis:brand.apply-->
 </main>`
@@ -779,12 +808,12 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
 function capsuleTile(colId, a) {
   if (a.soon) return `<div class="arc arc-soon" aria-disabled="true"><h3>${a.name}</h3><p class="arc-line">${T("story.coming-soon", "Coming soon")}</p></div>`;
-  return `<a class="arc arc-link" href="/explore/${colId}/${a.id}/"><h3>${a.name}</h3><p class="arc-line">${esc(a.tag)}</p><p>${esc(a.lead)}</p><span class="text-link">${T("story.view-the-capsule", "View the capsule")}</span></a>`;
+  return `<a class="arc arc-link" href="/collections/${colId}/${a.id}/"><h3>${a.name}</h3><p class="arc-line">${esc(a.tag)}</p><p>${esc(a.lead)}</p><span class="text-link">${T("story.view-the-capsule", "View the capsule")}</span></a>`;
 }
 function storyPage(item, parent) {
   const isCap = !!parent;
   const col = parent || item;
-  const url = isCap ? `/explore/${col.id}/${item.id}/` : `/explore/${item.id}/`;
+  const url = isCap ? `/collections/${col.id}/${item.id}/` : `/collections/${item.id}/`;
   const prefix = isCap ? `${col.id}-${item.id}` : item.id;
   const list = isCap ? products.filter(item.products) : products.filter((p) => p.collection === col.name);
   const siblings = isCap ? CAPSULES.filter((a) => a.collection === col.id && a.id !== item.id) : CAPSULES.filter((a) => a.collection === item.id);
@@ -801,7 +830,7 @@ function storyPage(item, parent) {
       page: "story",
       body: `<main>
 <section class="story-head"><div class="wrap">
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">${T("site.home", "Home")}</a> <span aria-hidden="true">/</span> <a href="/explore/">${T("story.collections", "Zi Archive")}</a> <span aria-hidden="true">/</span> ${isCap ? `<a href="/explore/${col.id}/">${col.name}</a> <span>/</span> ${item.name}` : item.name}</nav>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">${T("site.home", "Home")}</a> <span aria-hidden="true">/</span> <a href="/collections/">${T("story.collections", "Zi Archive")}</a> <span aria-hidden="true">/</span> ${isCap ? `<a href="/collections/${col.id}/">${col.name}</a> <span>/</span> ${item.name}` : item.name}</nav>
   <p class="small">${esc(item.status)}</p>
   <h1 class="display rise">${words(item.name)}</h1>
   <p class="story-tag fade">${esc(item.tag)}</p>
@@ -884,13 +913,13 @@ ${COLLECTIONS.filter((x) => !x.soon).map((x) => `  <article class="sg-scene" dat
       <p class="sg-lead">${esc(x.lead)}</p>
       <div class="sg-actions">
         <button type="button" class="sg-open" aria-expanded="false" aria-controls="caps-${x.id}"><span class="o">${esc(TR("explore.open-collection", "Open {name}").replace("{name}", x.name))}</span><span class="c">${esc(TR("explore.close-collection", "Close {name}").replace("{name}", x.name))}</span></button>
-        <a class="sg-read" href="/explore/${x.id}/">${esc(TR("explore.view-collection", "View {name}").replace("{name}", x.name))}</a>
+        <a class="sg-read" href="/collections/${x.id}/">${esc(TR("explore.view-collection", "View {name}").replace("{name}", x.name))}</a>
       </div>
       <div class="sg-arcs" id="caps-${x.id}">
         <div class="sg-arcs-in">
           <p class="sg-arcs-label">${esc(TR("explore.capsules-inside", "The capsules in {name}").replace("{name}", x.name))}</p>
           <div class="sg-arc-row">
-${CAPSULES.filter((a) => a.collection === x.id).map((a) => a.soon ? `            <div class="sg-arc soon" aria-disabled="true">${media(x.id + "-" + a.id + "-cover", a.name + " cover image")}<div class="sga-txt"><h3>${a.name}</h3><span class="tag-soon">${T("explore.coming-soon", "Coming soon")}</span></div></div>` : `            <a class="sg-arc" href="/explore/${x.id}/${a.id}/">${media(x.id + "-" + a.id + "-cover", a.name + " cover image")}<div class="sga-txt"><h3>${a.name}</h3><p>${esc(a.tag)}</p><span class="text-link">${T("explore.view-the-capsule", "View the capsule")}</span></div></a>`).join("\n")}
+${CAPSULES.filter((a) => a.collection === x.id).map((a) => a.soon ? `            <div class="sg-arc soon" aria-disabled="true">${media(x.id + "-" + a.id + "-cover", a.name + " cover image")}<div class="sga-txt"><h3>${a.name}</h3><span class="tag-soon">${T("explore.coming-soon", "Coming soon")}</span></div></div>` : `            <a class="sg-arc" href="/collections/${x.id}/${a.id}/">${media(x.id + "-" + a.id + "-cover", a.name + " cover image")}<div class="sga-txt"><h3>${a.name}</h3><p>${esc(a.tag)}</p><span class="text-link">${T("explore.view-the-capsule", "View the capsule")}</span></div></a>`).join("\n")}
           </div>
         </div>
       </div>
@@ -1875,7 +1904,6 @@ for (const n of ["hero", "ruova"]) {
   const h = findImage(n);
   if (h) write("assets/" + n + ".jpg", fs.readFileSync(h.file));
 }
-write("_worker.js", fs.readFileSync(find("_worker.js")));
 write("catalog.json", JSON.stringify(products.map((p) => ({ ...p, photos: [1, 2].map((n) => { const m = photo(`${p.slug}-${n}`, "").match(/src="([^"]+)"/); return m ? m[1] : null; }).filter(Boolean) }))));
 write("taxonomy.json", JSON.stringify(TAX));
 write("colors.json", JSON.stringify(COLORS));
@@ -1883,8 +1911,12 @@ write("colors.json", JSON.stringify(COLORS));
 let LAUNCH_REDIRECTS = [];
 if (LAUNCH) {
   const L = require("./launch.js");
-  const LCTX = { T, TR, esc, write, layout, photo, waitlistForm, subscribeForm, flipCard, crumbs, media, film, words, dist, find, BUILD_V, sale: LAUNCH_SALE, bag: products[0], priceText: "" };
+  // The launch home page is The Link landing page, published at /the-link/.
+  const launchWrite = (rel, content) => write(rel === "index.html" ? LINK_HOME.slice(1) + "index.html" : rel, content);
+  const LCTX = { T, TR, esc, write: launchWrite, layout, photo, waitlistForm, subscribeForm, flipCard, crumbs, media, film, words, dist, find, BUILD_V, sale: LAUNCH_SALE, bag: products[0], priceText: "" };
   L.install(LCTX);
+  // zibura.com/ redirects to The Link landing page until the Zibura brand home page is built.
+  fs.rmSync(path.join(dist, "index.html"), { force: true });
   // Built in wording that mentioned the capsule collection now names the bag.
   (function swap(dir) {
     for (const n of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -1898,23 +1930,29 @@ if (LAUNCH) {
   })(dist);
   // Hidden pages send visitors to a live page with a temporary (302) redirect, so search engines keep the originals on record.
   LAUNCH_REDIRECTS = [
-    ...L.HIDDEN.map((h) => `${h.from} ${h.to} 302`),
-    "/explore/* /brand/ 302",
-    ...ALL_PRODUCTS.filter((p) => LAUNCH_SALE ? p.slug !== products[0].slug : true).map((p) => `/product/${p.slug}/ /bag/ 302`)
+    ["/", LINK_HOME, 302],
+    ...L.HIDDEN.map((h) => [h.from + "*", h.to, 302]),
+    ...ALL_PRODUCTS.filter((p) => p.slug !== products[0].slug).map((p) => [`/product/${p.slug}/`, "/product/the-link/", 302])
   ];
-  if (!LAUNCH_SALE) fs.rmSync(path.join(dist, "product", products[0].slug), { recursive: true, force: true });
 }
-write("_redirects", [
-  "/piece/* /product/:splat 301",
-  "/province/ /style-compass/ 301",
-  "/province /style-compass/ 301",
-  "/explore/signal-1/arc-1/ /explore/collection-1/capsule-1/ 301",
-  "/explore/signal-1/arc-2/ /explore/collection-1/ 301",
-  "/explore/signal-1/ /explore/collection-1/ 301",
-  "/join /waitlist/ 301",
-  "/join/ /waitlist/ 301",
-  ...LAUNCH_REDIRECTS
-].join("\n") + "\n");
+// Every redirect, in order. The first match wins. A from ending in * also covers every address under it, and :splat carries the rest over.
+// The site's own code (_worker.js) applies these, and keeps anything after the address (?phase=, #calendar, tracking tags).
+const REDIRECTS = (function () {
+  const live = (to) => { const h = LAUNCH_REDIRECTS.find((r) => r[0].endsWith("*") && to.startsWith(r[0].slice(0, -1))); return h ? [h[1], 302] : [to, 301]; };
+  const perm = (from, to) => { const [dest, code] = live(to.replace(":splat", "")); return [from, dest === to.replace(":splat", "") ? to : dest, code]; };
+  return [
+    ...LAUNCH_REDIRECTS.filter((r) => !r[0].endsWith("*")),
+    perm("/explore/signal-1/arc-1/", "/collections/collection-1/capsule-1/"),
+    perm("/explore/signal-1/arc-2/", "/collections/collection-1/"),
+    perm("/explore/signal-1/*", "/collections/collection-1/"),
+    ...MOVES.map(([a, b]) => perm(a + "*", b + ":splat")),
+    perm("/piece/*", "/product/:splat"),
+    perm("/province/", "/style-compass/"),
+    perm("/join/", "/waitlist/"),
+    ...LAUNCH_REDIRECTS.filter((r) => r[0].endsWith("*"))
+  ];
+})();
+write("_worker.js", fs.readFileSync(find("_worker.js"), "utf8").replace("const REDIRECTS = [];", "const REDIRECTS = " + JSON.stringify(REDIRECTS) + ";"));
 write(
   "404.html",
   layout({
@@ -1931,8 +1969,8 @@ write(
 
 // Visibility: remove hidden pages and sections, and every link to them, from the finished site.
 (function applyVisibility() {
-  const PAGES = { shop: "/shop/", looks: "/looks/", explore: "/explore/", brand: "/brand/", note: "/note/", "style-compass": "/style-compass/", "zi-card": "/zi-card/", contact: "/contact/" };
-  const ANCHORS = { "brand.calendar": "/brand/#calendar" };
+  const PAGES = { shop: "/shop/", looks: "/looks/", explore: "/collections/", brand: "/zi-republic/", note: "/zi-in-chief/", "style-compass": "/style-compass/", "zi-card": "/zi-republic/zi-card/", contact: "/contact/" };
+  const ANCHORS = { "brand.calendar": "/zi-republic/#calendar" };
   const hiddenPages = Object.keys(PAGES).filter((k) => isHidden("page." + k));
   const hiddenSections = Object.keys(VIS).filter((k) => !/^page\./.test(k) && VIS[k] === false);
   const add = (k) => { if (!hiddenSections.includes(k)) hiddenSections.push(k); };
@@ -1943,7 +1981,12 @@ write(
   const seen = new Set();
   const esc = (x) => x.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&");
   const links = [...HIDDEN_PREFIXES.map((p) => p), ...hiddenSections.map((k) => ANCHORS[k]).filter(Boolean)];
-  hiddenPages.forEach((k) => fs.rmSync(path.join(dist, k), { recursive: true, force: true }));
+  // A hidden page can have live pages under it (Zi Card sits under Zi Republic). Those keep their files and their links.
+  const hasLiveChild = (p) => Object.keys(PAGES).some((k) => !hiddenPages.includes(k) && PAGES[k] !== p && PAGES[k].startsWith(p));
+  hiddenPages.forEach((k) => {
+    if (!hasLiveChild(PAGES[k])) fs.rmSync(path.join(dist, PAGES[k]), { recursive: true, force: true });
+    else fs.rmSync(path.join(dist, PAGES[k], "index.html"), { force: true });
+  });
   (function walk(dir) {
     for (const n of fs.readdirSync(dir, { withFileTypes: true })) {
       const f = path.join(dir, n.name);
@@ -1953,7 +1996,7 @@ write(
       const before = h;
       for (const m of h.matchAll(/<!--vis:([^>]+?)-->/g)) seen.add(m[1]);
       for (const k of hiddenSections) h = h.replace(new RegExp("<!--vis:" + esc(k) + "-->[\\s\\S]*?<!--/vis:" + esc(k) + "-->", "g"), "");
-      for (const p of links) h = h.replace(new RegExp('<a\\b[^>]*\\bhref="(?:https://zibura\\.com)?' + esc(p) + '[^"]*"[^>]*>[\\s\\S]*?</a>', "g"), "<!--rm-->");
+      for (const p of links) h = h.replace(new RegExp('<a\\b[^>]*\\bhref="(?:https://zibura\\.com)?' + esc(p) + (hasLiveChild(p) ? '(?:[#?][^"]*)?"' : '[^"]*"') + '[^>]*>[\\s\\S]*?</a>', "g"), "<!--rm-->");
       // Only tidy paragraphs and list items that held a link we just removed. Empty ones the page scripts fill in (error and status lines) stay.
       if (links.length) h = h.replace(/<(p|li)\b[^>]*>\s*(?:<!--rm-->\s*)+<\/\1>/g, "");
       h = h.replace(/<!--rm-->/g, "");
@@ -1968,7 +2011,7 @@ write(
 
 // Search engine files
 (function () {
-  const skip = /^\/(admin|reset|thanks|join|account|cart|404\.html)/;
+  const skip = /^\/(admin|reset|thanks|join|account|cart|lp|404\.html)/;
   const urls = [];
   (function walk(dir) {
     for (const n of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -1987,8 +2030,8 @@ write(
   write("site.webmanifest", JSON.stringify({ name: "Zibura", short_name: "Zibura", start_url: "/", display: "standalone", background_color: "#ffffff", theme_color: "#111c44", icons: [{ src: "/assets/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/assets/icon-512.png", sizes: "512x512", type: "image/png" }] }, null, 2));
   write("favicon.ico", fs.readFileSync(find("favicon.ico")));
   write("robots.txt", "User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\nDisallow: /reset/\nDisallow: /thanks/\n\nSitemap: https://zibura.com/sitemap.xml\n");
-  write("llms.txt", ("# Zibura\n\n> Zibura is a fashion and lifestyle brand. The site at zibura.com holds the shop, Zi Looks, the Archive and the Zi Republic residency.\n\n- [Shop](https://zibura.com/shop/)\n- [Zi Looks](https://zibura.com/looks/)\n- [Archive](https://zibura.com/explore/)\n- [Sitemap](https://zibura.com/sitemap.xml)\n").split("\n").filter((l) => !HIDDEN_PREFIXES.some((p) => l.includes("https://zibura.com" + p))).join("\n"));
-  if (LAUNCH) write("llms.txt", "# Zibura\n\n> Zibura is a lifestyle brand built around personal expression. The site at zibura.com presents The Link, a deep navy shoulder bag, and the Zi Republic residency.\n\n- [The Link](https://zibura.com/bag/)\n- [Zi Republic](https://zibura.com/brand/)\n- [Sitemap](https://zibura.com/sitemap.xml)\n");
+  write("llms.txt", ("# Zibura\n\n> Zibura is a fashion and lifestyle brand. The site at zibura.com holds the shop, Zi Looks, the Archive and the Zi Republic residency.\n\n- [Shop](https://zibura.com/shop/)\n- [Zi Looks](https://zibura.com/looks/)\n- [Zi Archive](https://zibura.com/collections/)\n- [Sitemap](https://zibura.com/sitemap.xml)\n").split("\n").filter((l) => !HIDDEN_PREFIXES.some((p) => l.includes("https://zibura.com" + p))).join("\n"));
+  if (LAUNCH) write("llms.txt", "# Zibura\n\n> Zibura is a lifestyle brand built around personal expression. The site at zibura.com presents The Link, a deep navy shoulder bag, and the Zi Republic residency.\n\n- [The Link](https://zibura.com/the-link/)\n- [The Link product page](https://zibura.com/product/the-link/)\n- [Zi Republic](https://zibura.com/zi-republic/)\n- [Sitemap](https://zibura.com/sitemap.xml)\n");
 })();
 
 console.log("Built " + products.length + " products into dist/");
