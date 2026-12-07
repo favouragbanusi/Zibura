@@ -1004,17 +1004,42 @@
   type.addEventListener("input", show);
 })();
 
-// Founder note: voiceover scroll page. Scenes follow the recording, words light up as they are spoken.
+// Founder note: voiceover scroll page. Scenes follow the recording, words light up as they are spoken,
+// graphics appear on their cue word, and the page scrolls itself with the voice.
 (function () {
   var root = document.querySelector("[data-zn]"); if (!root) return;
-  var audio = root.querySelector("[data-zaudio]"), bar = root.querySelector("[data-zbar]");
+  var audio = root.querySelector("[data-zaudio]"), bar = root.querySelector("[data-zbar]"), chip = root.querySelector("[data-zfollow]");
   var scenes = Array.prototype.slice.call(root.querySelectorAll(".zs[data-scene]"));
   var words = Array.prototype.slice.call(root.querySelectorAll(".zw")).map(function (el) { return { el: el, s: parseFloat(el.getAttribute("data-s")), e: parseFloat(el.getAttribute("data-e")) }; });
   var starts = scenes.map(function (s, i) { return parseFloat(s.getAttribute("data-start")) - (i ? 0.7 : 0.2); });
   var track = root.querySelector("[data-ztrack]"), fill = root.querySelector("[data-zfill]"), timeEl = root.querySelector("[data-ztime]");
   var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var dur = parseFloat(root.getAttribute("data-dur")) || 150, cur = -1, started = false, raf = 0, lastUser = 0, ready = false;
+  var dur = parseFloat(root.getAttribute("data-dur")) || 150, cur = -1, started = false, raf = 0, ready = false;
   function fmt(t) { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2); }
+  function clean(w) { return String(w).toLowerCase().replace(/[^a-z0-9']/g, ""); }
+
+  // Cues: each [data-cue] piece shows when its word is first spoken in its scene.
+  // They match by word, so a new recording only needs a new note-timing.json.
+  var cues = [];
+  scenes.forEach(function (sc, si) {
+    var ws = Array.prototype.slice.call(sc.querySelectorAll(".zw"));
+    Array.prototype.forEach.call(sc.querySelectorAll("[data-cue]"), function (el, k) {
+      var want = clean(el.getAttribute("data-cue")), at = null;
+      for (var i = 0; i < ws.length; i++) { var w = clean(ws[i].textContent); if (w === want || w.indexOf(want) === 0) { at = parseFloat(ws[i].getAttribute("data-s")); break; } }
+      if (at === null) at = parseFloat(sc.getAttribute("data-start")) + k; // word not found: show in order from the start of the scene
+      cues.push({ el: el, t: at - 0.05, scene: si, k: k });
+    });
+  });
+  function paintCues(t) { cues.forEach(function (c) { var on = t >= c.t; if (c.on !== on) { c.on = on; c.el.classList.toggle("in", on); } }); }
+  // Reading without the voice: a scene's cues come in one after another once it is in view
+  function readCues(si) {
+    cues.forEach(function (c) {
+      if (c.scene !== si || c.on) return; c.on = true;
+      if (calm) { c.el.classList.add("in"); return; }
+      setTimeout(function () { if (!started || audio.paused) c.el.classList.add("in"); }, 500 + c.k * 700);
+    });
+  }
+
   function setScene(i) { if (i === cur) return; cur = i; scenes.forEach(function (s, k) { s.classList.toggle("act", k === i); }); }
   function sceneAt(t) { var k = 0; for (var i = 0; i < starts.length; i++) if (t >= starts[i]) k = i; return k; }
   function paint(t) {
@@ -1023,53 +1048,95 @@
       if (w.on !== on) { w.on = on; w.el.classList.toggle("on", on); }
       if (w.now !== now) { w.now = now; w.el.classList.toggle("now", now); }
     }
+    paintCues(t);
     if (fill) fill.style.width = Math.min(100, (t / dur) * 100) + "%";
     if (timeEl) timeEl.textContent = fmt(t);
   }
-  function follow(i) {
-    if (Date.now() - lastUser < 2500) return;
-    var s = scenes[i]; if (s && s.scrollIntoView) s.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+
+  // Auto scroll. While the voice plays, the page rests on the scene being spoken.
+  // A scene taller than the screen (long text on a phone) moves down with the words.
+  // Scrolling by hand lets go of the page; "Follow along", or resting on the spoken scene, picks it back up.
+  var follow = true, lastSet = -1, lastUser = 0;
+  function sceneTop(el) { return el.getBoundingClientRect().top + window.pageYOffset; }
+  function wantY(t) {
+    var i = sceneAt(t), sc = scenes[i]; if (!sc) return null;
+    var top = sceneTop(sc), extra = Math.max(0, sc.offsetHeight - window.innerHeight);
+    if (!extra) return top;
+    var s = parseFloat(sc.getAttribute("data-start")), e = parseFloat(sc.getAttribute("data-end"));
+    var p = Math.max(0, Math.min(1, (t - s) / Math.max(1, e - s)));
+    return top + extra * p;
   }
+  function jump(to) { lastSet = Math.round(to); window.scrollTo({ top: to, left: 0, behavior: "instant" }); }
+  function steer(t) {
+    if (!follow) return;
+    var to = wantY(t); if (to === null) return;
+    var now = window.pageYOffset;
+    if (lastSet >= 0 && Math.abs(now - lastSet) > 4) { letGo(); return; } // moved by something other than us
+    if (calm) { if (Math.abs(to - now) > 2) jump(to); return; }
+    var d = to - now;
+    if (Math.abs(d) < 1) { lastSet = Math.round(now); return; }
+    jump(Math.abs(d) < 10 ? to : now + d * 0.085 + (d > 0 ? 1 : -1));
+  }
+  function letGo() { if (!follow) return; follow = false; lastSet = -1; showChip(); }
+  function pickUp() { follow = true; lastSet = -1; showChip(); }
+  function showChip() { if (chip) chip.hidden = follow || audio.paused || !started; }
+  function userMoved() { lastUser = Date.now(); if (!audio.paused) letGo(); }
+  window.addEventListener("wheel", userMoved, { passive: true });
+  window.addEventListener("touchmove", userMoved, { passive: true });
+  window.addEventListener("keydown", function (e) {
+    var t = e.target, tag = t && t.tagName;
+    if (tag === "BUTTON" || tag === "INPUT" || tag === "TEXTAREA" || (t && t.getAttribute && t.getAttribute("role") === "slider")) return;
+    if (/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| |Spacebar)$/.test(e.key)) userMoved();
+  });
+  if (chip) chip.addEventListener("click", function () { pickUp(); });
+  // Resting on the scene being spoken picks the follow back up
+  setInterval(function () {
+    if (follow || audio.paused || Date.now() - lastUser < 1500) return;
+    var sc = scenes[cur]; if (!sc) return;
+    var r = sc.getBoundingClientRect(), vis = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+    if (vis > window.innerHeight * 0.6) pickUp();
+  }, 500);
+
   function tick() {
     var t = audio.currentTime; paint(t);
-    var i = sceneAt(t); if (i !== cur) { setScene(i); follow(i); }
-    if (!audio.paused && !audio.ended) raf = requestAnimationFrame(tick);
+    setScene(sceneAt(t));
+    if (!audio.paused && !audio.ended) { steer(t); raf = requestAnimationFrame(tick); }
   }
   function begin() {
-    if (!started) { started = true; root.classList.add("vo"); scenes.forEach(function (s) { s.classList.remove("read"); }); }
+    if (!started) { started = true; root.classList.add("vo"); scenes.forEach(function (s) { s.classList.remove("read"); }); cues.forEach(function (c) { c.on = null; }); }
   }
   function toggle() {
     if (!ready) return;
     if (audio.ended) audio.currentTime = 0;
-    if (audio.paused) { begin(); var p = audio.play(); if (p && p.catch) p.catch(function () {}); } else audio.pause();
+    if (audio.paused) { begin(); pickUp(); var p = audio.play(); if (p && p.catch) p.catch(function () {}); } else audio.pause();
   }
   Array.prototype.forEach.call(root.querySelectorAll("[data-zn-play]"), function (b) { b.addEventListener("click", toggle); });
-  audio.addEventListener("play", function () { root.classList.add("playing"); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); });
-  audio.addEventListener("pause", function () { root.classList.remove("playing"); tick(); });
-  audio.addEventListener("ended", function () { root.classList.remove("playing"); tick(); });
+  audio.addEventListener("play", function () { root.classList.add("playing"); showChip(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); });
+  audio.addEventListener("pause", function () { root.classList.remove("playing"); showChip(); tick(); });
+  audio.addEventListener("ended", function () { root.classList.remove("playing"); showChip(); tick(); });
   audio.addEventListener("seeked", function () { tick(); });
   function ok() { if (ready) return; ready = true; if (bar) bar.hidden = false; root.classList.add("has-audio"); }
   audio.addEventListener("loadedmetadata", function () { if (audio.duration > 20) { dur = audio.duration; ok(); } });
   audio.addEventListener("error", function () { ready = false; if (bar) bar.hidden = true; var pl = root.querySelector(".zs-cover .zplay"); if (pl) pl.hidden = true; var h = root.querySelector(".zhint"); if (h) h.textContent = "Scroll to read"; });
   if (audio.readyState >= 1 && audio.duration > 20) ok();
-  // Seeking from the bar, the scene ticks and the words
-  function seek(t) { audio.currentTime = Math.max(0, Math.min(dur - 0.05, t)); begin(); if (audio.paused) { var p = audio.play(); if (p && p.catch) p.catch(function () {}); } tick(); }
+  // Seeking from the bar or a word brings the page back to the voice
+  function seek(t) { audio.currentTime = Math.max(0, Math.min(dur - 0.05, t)); begin(); pickUp(); if (audio.paused) { var p = audio.play(); if (p && p.catch) p.catch(function () {}); } tick(); }
   if (track) {
     track.addEventListener("click", function (e) { var r = track.getBoundingClientRect(); seek(((e.clientX - r.left) / r.width) * dur); });
     track.addEventListener("keydown", function (e) { if (e.key === "ArrowRight") seek(audio.currentTime + 5); else if (e.key === "ArrowLeft") seek(audio.currentTime - 5); });
   }
-  words.forEach(function (w) { w.el.addEventListener("click", function () { if (ready) { lastUser = 0; seek(w.s); } }); });
-  ["wheel", "touchmove", "keydown"].forEach(function (ev) { window.addEventListener(ev, function () { lastUser = Date.now(); }, { passive: true }); });
-  // Reading mode: scenes show in full once they come into view, and move when seen
+  words.forEach(function (w) { w.el.addEventListener("click", function () { if (ready) seek(w.s); }); });
+  // Reading mode: scenes show in full once they come into view, and their graphics come in one by one
   var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
     es.forEach(function (e) {
       if (!e.isIntersecting) return;
       var i = scenes.indexOf(e.target);
-      if (!started) e.target.classList.add("read");
+      if (!started) { e.target.classList.add("read"); readCues(i); }
       if (audio.paused || !started) setScene(i);
+      if (started && audio.paused) readCues(i);
     });
-  }, { threshold: 0.55 }) : null;
-  scenes.forEach(function (s) { if (io) io.observe(s); else s.classList.add("read", "act"); });
+  }, { threshold: 0.3 }) : null;
+  scenes.forEach(function (s, i) { if (io) io.observe(s); else { s.classList.add("read", "act"); readCues(i); } });
   var cover = root.querySelector(".zs-cover");
   if (cover) cover.classList.add("read");
 })();
