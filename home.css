@@ -971,3 +971,74 @@
   .zh-hero-copy { max-width: 56% !important; }
 }
 @media (max-width: 560px) { .zh-hero-photo { height: 40% !important; right: -22% !important; } }
+
+/* ---- round 2 (Dec 6): photo fills the hero, wider spacing, passport, eye ---- */
+.zh-hero-photo { left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important; width: 100% !important; height: 100% !important; min-width: 0 !important; max-width: none !important; object-fit: cover !important; object-position: center bottom !important; -webkit-mask-image: none !important; mask-image: none !important; filter: brightness(1.06) drop-shadow(0 0 1px rgba(210,234,255,.3)) !important; }
+@media (max-width: 1024px) { .zh-hero-photo { width: 100% !important; height: auto !important; object-fit: contain !important; } }
+@media (min-width: 1025px) { .zh-hero-shade { background: linear-gradient(90deg, rgba(8,14,40,.97) 0%, rgba(8,14,40,.93) 30%, rgba(8,14,40,.7) 42%, rgba(8,14,40,.25) 55%, rgba(8,14,40,0) 66%), linear-gradient(180deg, rgba(8,14,40,0) 74%, rgba(8,14,40,.55) 100%) !important; } }
+@media (min-width: 1025px) {
+  .zh-h1 { font-size: clamp(30px, min(3.5vw, 5.4vh), 54px) !important; }
+  .zh-hero-copy { max-width: 470px !important; }
+  .zh-hero-shade { background: linear-gradient(90deg, rgba(8,14,40,.97) 0%, rgba(8,14,40,.92) 24%, rgba(8,14,40,.55) 37%, rgba(8,14,40,.12) 46%, rgba(8,14,40,0) 52%), linear-gradient(180deg, rgba(8,14,40,0) 74%, rgba(8,14,40,.55) 100%) !important; }
+}
+@media (max-width: 1024px) { .zh-hero-photo { -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%) !important; mask-image: linear-gradient(180deg, transparent 0%, #000 22%) !important; } }
+@media (max-width: 1024px) and (orientation: portrait) { .zh-hero-photo { height: 58% !important; object-fit: cover !important; object-position: 38% bottom !important; } }
+/* more room between sections on desktop */
+@media (min-width: 1025px) {
+  .zh-release { padding-top: clamp(150px, 13vw, 230px) !important; padding-bottom: clamp(160px, 14vw, 250px) !important; }
+  .zh-doors { padding-block: clamp(150px, 13vw, 230px) !important; }
+  .zh-door + .zh-door { margin-top: clamp(48px, 5vw, 96px) !important; }
+  .zh-doors-head { margin-bottom: clamp(56px, 6vw, 110px) !important; }
+  .zh-versions { padding-block: clamp(150px, 13vw, 230px) !important; }
+  .zh-close { padding-block: clamp(190px, 16vw, 280px) !important; }
+  .zh-memo { padding-block: clamp(160px, 14vw, 250px) !important; }
+}
+@media (min-width: 561px) and (max-width: 1024px) {
+  .zh-release, .zh-doors, .zh-versions, .zh-memo { padding-block: clamp(110px, 12vw, 150px) !important; }
+  .zh-close { padding-block: clamp(130px, 14vw, 180px) !important; }
+}
+
+/* passport: no box round APPROVED, proper data page */
+.zh-in-box { display: none !important; }
+.zh-inner .zh-entry { left: 50% !important; bottom: auto !important; top: 46% !important; width: 88% !important; margin-left: -44%; margin-top: -29%; }
+.zh-cover-in { container-type: inline-size; padding: 0 !important; background: #f3eee0 !important; }
+.zh-cover-in::before { background: repeating-radial-gradient(circle at 12% 112%, rgba(60,90,170,.09) 0 1px, transparent 1px 6px), repeating-radial-gradient(circle at 92% -8%, rgba(60,90,170,.08) 0 1px, transparent 1px 6px) !important; }
+.zh-dp2 { position: relative; height: 100%; padding: 7cqw 7cqw 6cqw 9cqw; color: #1b2a5c; font-family: "Public Sans", sans-serif; display: flex; flex-direction: column; }
+.zh-d2-top { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 2.4cqw; border-bottom: .4cqw solid rgba(27,42,92,.55); }
+.zh-d2-top b { font: 700 4.4cqw/1 "Times New Roman", Georgia, "Liberation Serif", serif; letter-spacing: .24em; }
+.zh-d2-top i { font: 600 2.4cqw/1 "Public Sans", sans-serif; letter-spacing: .24em; font-style: normal; opacity: .75; }
+.zh-d2-ids { display: grid; grid-template-columns: .6fr .8fr 1.6fr; gap: 3cqw; margin: 3.4cqw 0 4cqw; }
+.zh-d2-main { display: grid; grid-template-columns: 38% 1fr; gap: 4.5cqw; align-items: start; }
+.zh-dp2 u { display: block; text-decoration: none; font: 500 1.9cqw/1 "Public Sans", sans-serif; letter-spacing: .12em; text-transform: uppercase; color: rgba(27,42,92,.62); margin-bottom: 1cqw; }
+.zh-dp2 span { display: block; font: 700 3.5cqw/1.1 "Public Sans", sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+.zh-d2-f { display: grid; gap: 3.2cqw; }
+.zh-d2-photo { position: relative; }
+.zh-d2-photo img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 24%; filter: grayscale(1) contrast(1.05); border: .35cqw solid rgba(27,42,92,.5); }
+.zh-d2-sig { display: block; width: 90%; margin: 2cqw 0 0 4%; opacity: .85; }
+.zh-d2-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqw 4cqw; margin-top: 4cqw; }
+.zh-d2-dates span:last-child { grid-column: 1 / -1; }
+.zh-d2-ghost { position: absolute; right: 7cqw; bottom: 21cqw; width: 17cqw; opacity: .32; mix-blend-mode: multiply; }
+.zh-d2-ghost img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 24%; filter: grayscale(1) contrast(1.3); -webkit-mask-image: radial-gradient(ellipse at center, #000 40%, transparent 78%); mask-image: radial-gradient(ellipse at center, #000 40%, transparent 78%); }
+.zh-mrz2 { position: absolute; left: 6cqw; right: 6cqw; bottom: 4cqw; margin: 0; padding: 2.2cqw 0 0; border-top: .3cqw solid rgba(27,42,92,.3); font: 500 3.15cqw/1.35 "Courier New", "Liberation Mono", monospace; letter-spacing: 0; white-space: nowrap; color: #1b2a5c; }
+.zh-inner .zh-entry { width: 78% !important; margin-left: -39%; margin-top: -26%; top: 44% !important; }
+.zh-d2-main { grid-template-columns: 42% 1fr; gap: 4cqw; }
+.zh-d2-f { gap: 3.6cqw; }
+.zh-d2-dates { margin-top: 6cqw; }
+.zh-d2-ghost { bottom: 19cqw; }
+
+/* eye: starts close on the iris and zooms out until the whole eye is in view */
+.zh-eye.zh-eye2 { --cp: 0; position: absolute !important; left: 50% !important; top: 50% !important; width: min(1120px, 90vw) !important; max-width: none !important; height: auto !important; overflow: visible !important; color: #d2eaff !important; transform: translate(-50%, -50%) scale(calc(2.4 - var(--cp) * 1.4)) !important; transform-origin: center !important; opacity: calc(.28 + var(--cp) * .5); pointer-events: none; z-index: 1; will-change: transform; }
+.zh-eye2 .zh-eye-rose { transform: rotate(calc(var(--cp) * 90deg)) !important; transform-box: view-box; transform-origin: 0 0; }
+.zh-eye2 .zh-eye-fib { transform-box: view-box; transform-origin: 0 0; animation: zhFib 120s linear infinite; }
+.zh-eye2 .zh-eye-look { animation: zhLook 11s ease-in-out infinite; }
+.zh-eye2 .zh-eye-pupil { transform-box: view-box; transform-origin: 0 0; animation: zhPupil 6s ease-in-out infinite; }
+.zh-eye2 .zh-eye-all { transform-box: view-box; transform-origin: 0 0; animation: zhBlink 9s ease-in-out infinite; }
+@keyframes zhFib { to { transform: rotate(-360deg); } }
+@keyframes zhLook { 0%, 100% { transform: translate(0, 0); } 28% { transform: translate(18px, -5px); } 55% { transform: translate(-16px, 6px); } 78% { transform: translate(7px, 2px); } }
+@keyframes zhPupil { 0%, 100% { transform: scale(1); } 50% { transform: scale(.8); } }
+@keyframes zhBlink { 0%, 91%, 100% { transform: scaleY(1); } 94.5% { transform: scaleY(.05); } }
+@media (prefers-reduced-motion: reduce) { .zh-eye2 .zh-eye-fib, .zh-eye2 .zh-eye-look, .zh-eye2 .zh-eye-pupil, .zh-eye2 .zh-eye-all { animation: none; } }
+@media (max-width: 760px) { .zh-eye.zh-eye2 { width: 150vw !important; } }
+.zh-eye.zh-eye2 { opacity: calc(.2 + var(--cp) * .3) !important; filter: saturate(.85); }
+.zh-close h2, .zh-close p, .zh-close .zh-lead { text-shadow: 0 0 14px rgba(8,14,40,.95), 0 0 34px rgba(8,14,40,.8); }
+@media (max-width: 760px) { .zh-eye.zh-eye2 { width: 100vw !important; transform: translate(-50%, -50%) scale(calc(2.6 - var(--cp) * 1.6)) !important; } }
