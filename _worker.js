@@ -1145,7 +1145,7 @@ function cardView(app, env) {
   const d = new Date(app.decided_at);
   const mo = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
   const years = parseInt(env.CARD_VALID_YEARS, 10) || 5;
-  return { id: app.card_id, name: app.name, issued: mo[d.getUTCMonth()] + " " + d.getUTCFullYear(), status: "ZI RESIDENT", validity: mo[d.getUTCMonth()].slice(0, 3) + " " + (d.getUTCFullYear() + years), title: app.title || "" };
+  return { id: app.card_id, name: app.name, issued: mo[d.getUTCMonth()] + " " + d.getUTCFullYear(), status: "ZI CARD HOLDER", validity: mo[d.getUTCMonth()].slice(0, 3) + " " + (d.getUTCFullYear() + years), title: app.title || "" };
 }
 
 async function me(request, env) {
@@ -1180,7 +1180,7 @@ async function apply(request, env) {
     return json({ error: "Please upload a JPG, PNG, or WebP photo." }, 400);
   }
   const existing = await env.DB.prepare("SELECT status FROM applications WHERE user_id = ?").bind(user.id).first();
-  if (existing && existing.status === "approved") return json({ error: "Your Zi Residency application is already approved." }, 409);
+  if (existing && existing.status === "approved") return json({ error: "Your Zi Card application is already approved." }, 409);
   const key = "photos/" + user.id;
   const bytes = await file.arrayBuffer();
   const kind = imageKind(bytes);
@@ -1306,7 +1306,7 @@ async function adminDecide(request, env) {
   return r ? json({ ok: true, card_id: r }) : json({ error: "Could not assign a card number. Please try again." }, 500);
 }
 
-// Card titles are government and community offices, so a Zi Card reads like a real post in the Republic.
+// Card appointments are government and community offices, so a Zi Card reads like a real post in the Republic.
 const OFFICES_OF = ["Minister", "Vice President", "Ambassador", "Counsellor", "Commissioner", "Secretary", "Envoy", "Governor", "Chancellor", "Deputy Minister", "Under-Secretary", "Attorney General", "Senator", "Speaker", "Magistrate", "Treasurer", "Consul", "Chief Justice", "Mayor", "Registrar", "Prime Minister", "Director General", "Chief of Staff", "Ombudsman", "Chief Whip", "High Commissioner", "Auditor General", "Minister of State", "Lord Chancellor", "Chief Counsel", "Solicitor General", "Postmaster General", "Surgeon General", "Lord Mayor", "Premier", "Deputy Premier", "Chief Magistrate", "Cabinet Secretary", "Press Secretary", "Chief Minister", "Chief Envoy", "Grand Chancellor", "Justice", "Marshal", "Warden", "Steward", "Controller", "Archivist", "Curator", "Provost", "Director of State"];
 const OFFICE_DOMAINS = ["Style", "Colour", "Fit", "Mood", "Light", "Trade", "Culture", "Rhythm", "Texture", "Craft", "Taste", "Silhouette", "Movement", "Music", "Fabric", "Layering", "Accessories", "Denim", "Glamour", "Comfort", "Confidence", "Attitude", "Print", "Tailoring", "Detail", "Streetwear", "Footwear", "Vision", "Nightlife", "Heritage", "Fashion", "Form", "Motion", "Sound", "Hues", "Linen", "Leather", "Knitwear", "Outerwear", "Silk", "Cotton", "Wool", "Pattern", "Shape", "Proportion", "Elegance", "Ease", "Boldness", "Charm", "Grace", "Flair", "Edge", "Ritual", "Sunday Best", "Weekends", "Travel", "Evenings", "Layers", "Neutrals", "Statement Pieces", "Dressing", "Wardrobe", "Looks", "Trends", "Elements", "Essentials", "Finish", "Fusion", "Swagger"];
 function pickTitle() {

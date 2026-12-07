@@ -645,7 +645,7 @@ ${sale ? "" : closeBlock("lb", false)}
     ["people", T("rep.m2n", "Ministry of Community and Culture"), T("rep.m2t", "Looking after our people, traditions and shared experiences."), T("rep.m2d", "This Ministry oversees community programmes, cultural initiatives, Republic events, Zi Day and Ziesta.")],
     ["voice", T("rep.m3n", "Ministry of Communications"), T("rep.m3t", "Our official voice."), T("rep.m3d", "Responsible for public announcements, campaigns, editorial and media relations. We do occasionally have things to say.")],
     ["trade", T("rep.m4n", "Ministry of Commerce and Trade"), T("rep.m4t", "Where business gets done."), T("rep.m4d", "This Ministry oversees our products, sales, orders, partnerships, Zillar and commercial activity.")],
-    ["admin", T("rep.m5n", "Ministry of Republic Administration"), T("rep.m5t", "Someone has to keep the official business in order."), T("rep.m5d", "This Ministry looks after Zi Cards, passports, residency applications, Zitizenship Calls and our official records.")]
+    ["admin", T("rep.m5n", "Ministry of Republic Administration"), T("rep.m5t", "Someone has to keep the official business in order."), T("rep.m5d", "This Ministry looks after Zi Cards, passports, Zi Card applications, Zitizenship Calls and our official records.")]
   ];
   const DAYS = [
     ["2027-01-09", "January", "9", T("rep.c1n", "Zigzag Day"), T("rep.c1d", "Straight lines are overrated. Today, we celebrate the detours, unexpected turns and wonderfully unconventional ways of doing things. If it isn’t a little zigzag, are you even participating?")],
@@ -669,7 +669,7 @@ ${sale ? "" : closeBlock("lb", false)}
   <p class="fade big">${T("rep.hero-l", "Welcome to Zi Republic, the country of Zibura.")}</p>
   <p class="fade">${T("rep.hero-1", "Built around expression, individuality and belonging, we’re a country with an identity of our own. We have our institutions, membership, traditions, calendar and rewards system. As any self-respecting country should.")}</p>
   <p class="fade">${T("rep.hero-2", "There’s quite a bit going on around here. Come have a look.")}</p>
-  <p class="cta-pair fade" style="margin-top:28px"><a class="btn" href="#introduction">${T("rep.cta-explore", "Explore the Republic")}</a><a class="btn line" href="/zi-republic/zi-card/">${T("rep.cta-apply", "Apply for Zi Residency")}</a></p>
+  <p class="cta-pair fade" style="margin-top:28px"><a class="btn" href="#introduction">${T("rep.cta-explore", "Explore the Republic")}</a><a class="btn line" href="/zi-republic/zi-card/">${T("rep.cta-apply", "Apply for your Zi Card")}</a></p>
 </div></section>
 
 
@@ -736,12 +736,12 @@ ${sale ? "" : closeBlock("lb", false)}
 </div></section>
 </div>
 
-<section class="hscroll" data-hscroll aria-label="Residency, Zitizenship and Zillar"><div class="hs-pin">
+<section class="hscroll" data-hscroll aria-label="Zi Card, Zitizenship and Zillar"><div class="hs-pin">
   <div class="wrap hs-head"><h2>${T("rep.me-h", "Find your place in the Republic.")}</h2><p>${T("rep.me-l", "Every country has its people. Here’s how membership works around here.")}</p></div>
   <div class="hs-track">
-    <div class="hs-card tier" id="residency"><div class="hs-bg">${ctx.media("tier-resident", "")}</div><h3>${T("rep.t1n", "Zi Residency")}</h3><p class="what">${T("rep.t1s", "Your first step into the Republic.")}</p><p>${T("rep.t1a", "Apply for Zi Residency to become a Zi Resident. Once your application is processed, you’ll receive a Zi Card, your everyday credential of membership.")} ${T("rep.t1b", "Consider it your official introduction to the Republic. You’ll want to keep it handy.")}</p></div>
-    <div class="hs-card tier" id="zitizenship"><div class="hs-bg">${ctx.media("tier-zitizen", "")}</div><h3>${T("rep.t2n", "Zitizenship")}</h3><p class="what">${T("rep.t2s", "A little more history with the Republic.")}</p><p>${T("rep.t2a", "Zitizenship is an additional recognition for residents who have made a meaningful contribution to the Republic over time.")} ${T("rep.t2b", "Zi Residents can apply during designated Zitizenship Calls. Applications are reviewed based on participation and contribution.")} ${T("rep.t2c", "Approved Zitizens receive a Zi Republic passport, an additional credential that recognises their place in the Republic. Your Zi Card stays with you.")}</p></div>
-    <div class="hs-card tier" id="zillar"><div class="hs-bg">${ctx.media("tier-zillar", "")}</div><h3>${T("rep.t3n", "Zillar")}</h3><p class="what">${T("rep.t3s", "Our official currency and rewards system.")}</p><p>${T("rep.t3a", "Zillar gives residents another way to participate in the Republic.")} ${T("rep.t3b", "Earn Zillar through eligible purchases and selected activities, then redeem it for designated rewards, benefits and experiences.")} ${T("rep.t3c", "Think of it as having a little Republic currency of your own. Product prices, of course, remain listed in standard currencies. We haven’t gone that far.")}</p></div>
+    <div class="hs-card tier" id="residency"><div class="hs-bg">${ctx.media("tier-resident", "")}</div><h3>${T("rep.t1n", "Zi Card")}</h3><p class="what">${T("rep.t1s", "Your first step into the Republic.")}</p><p>${T("rep.t1a", "Apply for your Zi Card to become a Zi Card holder. Once your application is processed, you’ll receive a Zi Card, your everyday credential of membership.")} ${T("rep.t1b", "Consider it your official introduction to the Republic. You’ll want to keep it handy.")}</p></div>
+    <div class="hs-card tier" id="zitizenship"><div class="hs-bg">${ctx.media("tier-zitizen", "")}</div><h3>${T("rep.t2n", "Zitizenship")}</h3><p class="what">${T("rep.t2s", "A little more history with the Republic.")}</p><p>${T("rep.t2a", "Zitizenship is an additional recognition for Zi Card holders who have made a meaningful contribution to the Republic over time.")} ${T("rep.t2b", "Zi Card holders can apply during designated Zitizenship Calls. Applications are reviewed based on participation and contribution.")} ${T("rep.t2c", "Approved Zitizens receive a Zi Republic passport, an additional credential that recognises their place in the Republic. Your Zi Card stays with you.")}</p></div>
+    <div class="hs-card tier" id="zillar"><div class="hs-bg">${ctx.media("tier-zillar", "")}</div><h3>${T("rep.t3n", "Zillar")}</h3><p class="what">${T("rep.t3s", "Our official currency and rewards system.")}</p><p>${T("rep.t3a", "Zillar gives Zi Card holders another way to participate in the Republic.")} ${T("rep.t3b", "Earn Zillar through eligible purchases and selected activities, then redeem it for designated rewards, benefits and experiences.")} ${T("rep.t3c", "Think of it as having a little Republic currency of your own. Product prices, of course, remain listed in standard currencies. We haven’t gone that far.")}</p></div>
   </div>
   <div class="hs-bar" aria-hidden="true"><i></i></div>
 </div></section>
@@ -751,7 +751,7 @@ ${sale ? "" : closeBlock("lb", false)}
   <div class="prose" data-reveal>
     <p class="big">${T("rep.j-1", "Whether you’re here for the style, the ideas or the community, there’s a place for you in the Republic.")}</p>
     <p>${T("rep.j-2", "We’d love to have you.")}</p>
-    <p style="margin-top:28px"><a class="btn light" href="/zi-republic/zi-card/">${T("rep.cta-apply", "Apply for Zi Residency")}</a></p>
+    <p style="margin-top:28px"><a class="btn light" href="/zi-republic/zi-card/">${T("rep.cta-apply", "Apply for your Zi Card")}</a></p>
   </div>
 </div></section>
 
@@ -785,7 +785,7 @@ function chrome(ctx) {
     ${ctx.gift ? `<a class="d-link big" href="/shop/">${T("site.shop", "Shop")}</a>` : ""}
     <a class="d-link big" href="/zi-republic/">${T("site.zi-republic", "Zi Republic")}</a>
     <a class="d-link big" href="/zi-in-chief/">${T("site.from-the-zi-in-chief", "From the Zi-in-Chief")}</a>
-    <a class="d-link" href="/zi-republic/zi-card/">${T("site.apply-for-zi-residency", "Apply for Zi Residency")}</a>
+    <a class="d-link" href="/zi-republic/zi-card/">${T("site.apply-for-zi-residency", "Apply for your Zi Card")}</a>
     <a class="d-link" href="/account/" id="acct-link-m">${T("site.my-account", "My account")}</a>
     <a class="d-link" href="/cart/">${T("site.cart", "Cart")}</a>
     <div class="d-cur" role="group" aria-label="Currency">${["CAD", "USD", "GBP", "EUR", "AUD", "AED", "ZAR", "NGN"].map((c) => `<button type="button" data-cur="${c}">${c}</button>`).join("")}</div>
@@ -807,7 +807,7 @@ function chrome(ctx) {
         <h3>${T("site.zi-republic-heading", "Zi Republic")}</h3>
         <a href="/zi-republic/">${T("site.about-zi-republic", "About Zi Republic")}</a>
         <a href="/zi-republic/#ministries">${T("site.the-ministries", "The Ministries")}</a>
-        <a href="/zi-republic/zi-card/">${T("site.zi-residency", "Zi Residency")}</a>
+        <a href="/zi-republic/zi-card/">${T("site.zi-residency", "Zi Card")}</a>
         <a href="/zi-republic/#calendar">${T("site.zi-day-and-ziesta", "Zi Day and Ziesta")}</a>
       </div>
       <div>
