@@ -997,7 +997,7 @@
       if (window.ZiGiftCard) { renderGift(); return; }
       var cart = getCart().filter(function (l) { return bySlug(l.slug); });
       if (!cart.length) {
-        box.innerHTML = '<p class="empty">Your cart is empty. The Republic has plenty to show you. <a href="/shop/">Explore the collection</a>.</p>';
+        box.innerHTML = '<p class="empty">Your cart is empty. <a href="/shop/">Take a look around the shop</a>.</p>';
         return;
       }
       var total = 0;
@@ -1529,7 +1529,7 @@
         }).join("");
         var ship = o.ship && o.ship.address ? '<p class="small">Ships to ' + esc(o.ship.name || "") + ", " + [o.ship.address.line1, o.ship.address.city, o.ship.address.postal_code, o.ship.address.country].filter(Boolean).map(esc).join(", ") + ".</p>" : "";
         return '<details class="order"><summary><span><b>' + o.number + "</b> " + fmtDate(o.at) + '</span><span class="badge ' + o.status + '">' + (o.status === "paid" ? "Paid" : "Awaiting payment") + "</span><em>" + fmtMoney(o.total, o.currency) + "</em></summary><ul>" + rows + "</ul>" + ship + '<p class="small">' + (o.status === "paid" ? "The Ministry of Commerce and Trade is preparing your order. Tracking appears here when it is available." : "This order has not been paid. Return to your cart to complete it.") + "</p></details>";
-      }).join("") : empty("No orders yet. Paid orders appear here.", "/shop/", "Shop the collection");
+      }).join("") : empty("No orders yet. Paid orders appear here.", "/shop/", "Go to the shop");
       panel("orders").innerHTML = '<h2 class="display h2">Orders</h2>' + ord;
 
       // Style

@@ -334,7 +334,7 @@ async function checkout(request, env) {
   let currency = CURRENCIES.includes(body.currency) ? body.currency : "USD";
   const items = Array.isArray(body.items) ? body.items.slice(0, 50) : [];
   if (items.length === 0) {
-    return json({ error: "Your cart is empty. The Republic has plenty to show you." }, 400);
+    return json({ error: "Your cart is empty. Take a look around the shop." }, 400);
   }
 
   const origin = new URL(request.url).origin;
