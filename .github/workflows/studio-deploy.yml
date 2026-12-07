@@ -1,0 +1,23 @@
+name: Publish the Sanity Studio
+# Publishes zibura.sanity.studio whenever the studio folder changes on main. Can also be started by hand.
+on:
+  push:
+    branches: [main]
+    paths: ["studio/**"]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npx sanity deploy -y
+        env:
+          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}

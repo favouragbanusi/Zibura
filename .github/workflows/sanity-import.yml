@@ -1,0 +1,21 @@
+name: Copy the Sheet into Sanity
+# Start this by hand: Actions tab, then "Copy the Sheet into Sanity", then Run workflow.
+# It is safe to run again. Entries keep fixed ids, so a second run updates them in place.
+on:
+  workflow_dispatch:
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Read the Sheet and list every wording key
+        run: COPY_EXPORT=$RUNNER_TEMP/copy-keys.json LAUNCH_MODE=1 node build.js
+      - name: Copy it into Sanity
+        env:
+          SANITY_WRITE_TOKEN: ${{ secrets.SANITY_WRITE_TOKEN }}
+          COPY_EXPORT: ${{ runner.temp }}/copy-keys.json
+        run: node scripts/import-sheet-to-sanity.js
