@@ -383,7 +383,7 @@ function layoutFull({ title, description, page, body }) {
         </select></label>
       <a class="icon-btn" href="/account/" id="acct-link" aria-label="Sign in" data-tip="Sign in"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6"/></svg></a>
       <a class="icon-btn" href="/cart/" id="cart-link" aria-label="Cart" data-tip="Cart"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg><span class="cart-badge" id="cart-count">0</span></a>
-      <a class="btn nav-cta" href="/zi-republic/zi-card/">${T("site.apply-for-zi-residency", "Apply for Zi Residency")}</a>
+      <a class="btn nav-cta" href="/zi-republic/zi-card/">${T("site.apply-for-zi-residency", "Apply for your Zi Card")}</a>
     </nav>
   </div>
 </header>
@@ -398,7 +398,7 @@ function layoutFull({ title, description, page, body }) {
     <a class="d-link" href="/cart/">${T("site.cart", "Cart")}</a>
     <div class="d-cur" role="group" aria-label="Currency">${["CAD", "USD", "GBP", "EUR", "AUD", "AED", "ZAR", "NGN"].map((c) => `<button type="button" data-cur="${c}">${c}</button>`).join("")}</div>
     <div class="socs d-socs">${SOCIAL}</div>
-    <a class="btn wide" href="/zi-republic/zi-card/">${T("site.apply-for-zi-residency", "Apply for Zi Residency")}</a>
+    <a class="btn wide" href="/zi-republic/zi-card/">${T("site.apply-for-zi-residency", "Apply for your Zi Card")}</a>
   </div>
 </div>
 ${body}
@@ -428,7 +428,7 @@ ${categories.map((c) => `        <a href="/shop/?category=${encodeURIComponent(c
         <h3>${T("site.zi-republic-heading", "Zi Republic")}</h3>
         <a href="/zi-republic/">${T("site.about-zi-republic", "About Zi Republic")}</a>
         <a href="/zi-republic/#ministries">${T("site.the-ministries", "The Ministries")}</a>
-        <a href="/zi-republic/zi-card/">${T("site.zi-residency", "Zi Residency")}</a>
+        <a href="/zi-republic/zi-card/">${T("site.zi-residency", "Zi Card")}</a>
         <a href="/zi-republic/zi-card/#zitizenship">${T("site.zitizenship", "Zitizenship")}</a>
         <a href="/zi-republic/#calendar">${T("site.zi-day-and-ziesta", "Zi Day and Ziesta")}</a>
       </div>
@@ -499,7 +499,7 @@ write(
       <div class="he-copy">
         <h2 class="he-title two">${T("home.hero2-title", "A country of our own. A style of your own.").replace(". ", ".<br>")}</h2>
         <p class="he-lede">${T("home.hero2-sub", "Welcome to Zibura and Zi Republic.")}</p>
-        <div class="he-actions"><a class="he-btn" href="/zi-republic/">${T("home.hero2-button", "Enter the Republic")}</a><a class="he-btn ghost" href="/zi-republic/zi-card/">${T("home.hero2-button2", "Apply for Zi Residency")}</a></div>
+        <div class="he-actions"><a class="he-btn" href="/zi-republic/">${T("home.hero2-button", "Enter the Republic")}</a><a class="he-btn ghost" href="/zi-republic/zi-card/">${T("home.hero2-button2", "Apply for your Zi Card")}</a></div>
       </div>
     </article>` : ""}
     ${HERO2 ? `<article class="he-slide">
@@ -597,9 +597,9 @@ ${TAX.map((c) => {
   <div class="wrap split">
     <div data-reveal>${flipCard()}</div>
     <div data-reveal>
-      <h2 class="display">${T("home.residency-title", "Apply for Zi Residency.")}</h2>
+      <h2 class="display">${T("home.residency-title", "Apply for your Zi Card.")}</h2>
       <p class="lead">${T("home.residency-lead", "Anyone may apply. Apply and receive your Zi Card.")}</p>
-      <p class="cta-pair" style="margin-top:32px"><a class="btn light" href="/zi-republic/zi-card/">${T("home.residency-button", "Apply for Zi Residency")}</a><a class="btn ghost-light" href="/zi-republic/zi-card/#rights">${T("home.residency-button2", "How residency works")}</a></p>
+      <p class="cta-pair" style="margin-top:32px"><a class="btn light" href="/zi-republic/zi-card/">${T("home.residency-button", "Apply for your Zi Card")}</a><a class="btn ghost-light" href="/zi-republic/zi-card/#rights">${T("home.residency-button2", "How the Zi Card works")}</a></p>
     </div>
   </div>
 </section><!--/vis:home.residency-->
@@ -634,18 +634,18 @@ const CAL_ICONS = {
 const CAL_ICON_DEFAULT = SV('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>');
 const MINISTRIES = [
   ["Ministry of Creative and Design", "Responsible for creative direction, design, visual identity and product concepts."],
-  ["Ministry of Community and Culture", "Responsible for residents, community programs, cultural initiatives, Republic events, Zi Day and Ziesta."],
+  ["Ministry of Community and Culture", "Responsible for Zi Card holders, community programs, cultural initiatives, Republic events, Zi Day and Ziesta."],
   ["Ministry of Communications", "Responsible for public announcements, campaigns, editorial and media relations."],
   ["Ministry of Commerce and Trade", "Responsible for products, sales, orders, partnerships, Zillar and commercial activity."],
-  ["Ministry of Republic Administration", "Responsible for Zi Cards, passports, residency applications, Zitizenship Calls and official records."]
+  ["Ministry of Republic Administration", "Responsible for Zi Cards, passports, Zi Card applications, Zitizenship Calls and official records."]
 ].map(([n, d], i) => [TR(`brand.ministry-${i + 1}-name`, n), TR(`brand.ministry-${i + 1}-role`, d)]);
 // PLACEHOLDER EVENTS AND DATES: invented for design. Replace or override in the Copy sheet (keys brand.calendar-<name>-description, -iso, -date).
 const CALENDAR = [
   ["Zigzag Day", "No straight lines allowed. Take the scenic route to everything.", "", "2027-01-09"],
-  ["Zibra Crossing Day", "Residents cross the street like it is a runway. Yes, we spell it \"Zibra\".", "", "2027-03-12"],
+  ["Zibra Crossing Day", "Zi Card holders cross the street like it is a runway. Yes, we spell it \"Zibra\".", "", "2027-03-12"],
   ["Zillar Day", "A day to celebrate the Republic's currency and everything it can be spent on.", "", "2027-02-05"],
   ["Ziesta", "Ziesta is the Republic's festival of rest, a time to slow down and gather.", "", "2027-06-12"],
-  ["Zi Day", "Zi Day is the Republic's founding day. Zi Residents and Zitizens mark it each year.", "", "2027-04-18"]
+  ["Zi Day", "Zi Day is the Republic's founding day. Zi Card holders and Zitizens mark it each year.", "", "2027-04-18"]
 ];
 const CAL_ICON_BY_NAME = {};
 CALENDAR.forEach((c) => {
@@ -737,21 +737,21 @@ ${CALENDAR.map(([n, d, dt, iso], i) => `        <li><button type="button" class=
   </div>
 </div></section><!--/vis:brand.calendar-->
 
-<!--vis:brand.membership--><section class="hscroll" data-hscroll aria-label="Residency, Zitizenship and Zillar"><div class="hs-pin">
-  <div class="wrap hs-head"><h2>${T("brand.tiers-title", "Residency, Zitizenship and Zillar.")}</h2><p>${T("brand.tiers-sub", "Three parts of membership in Zi Republic.")}</p></div>
+<!--vis:brand.membership--><section class="hscroll" data-hscroll aria-label="Zi Card, Zitizenship and Zillar"><div class="hs-pin">
+  <div class="wrap hs-head"><h2>${T("brand.tiers-title", "Zi Card, Zitizenship and Zillar.")}</h2><p>${T("brand.tiers-sub", "Three parts of membership in Zi Republic.")}</p></div>
   <div class="hs-track">
-    <div class="hs-card tier" id="residency"><div class="hs-bg">${media("tier-resident", "")}</div><h3>${T("brand.zi-residency", "Zi Residency")}</h3><p class="what">${T("brand.zi-residency-what", "The Republic's membership")}</p><p>${T("brand.zi-residency-text", "Anyone may apply. Republic Administration processes each completed application. Applicants become Zi Residents and receive a Zi Card, the everyday credential of membership.")}</p></div>
-    <div class="hs-card tier" id="zitizenship"><div class="hs-bg">${media("tier-zitizen", "")}</div><h3>${T("brand.zitizenship", "Zitizenship")}</h3><p class="what">${T("brand.zitizenship-what", "An additional recognition")}</p><p>${T("brand.zitizenship-text", "Zi Residents may apply during a Zitizenship Call. Applications are reviewed based on meaningful participation over time. Every approved Zitizen keeps their Zi Card and receives a Zi Republic passport as an additional credential.")}</p></div>
+    <div class="hs-card tier" id="residency"><div class="hs-bg">${media("tier-resident", "")}</div><h3>${T("brand.zi-residency", "Zi Card")}</h3><p class="what">${T("brand.zi-residency-what", "The Republic's membership")}</p><p>${T("brand.zi-residency-text", "Anyone may apply. Republic Administration processes each completed application. Approved applicants become Zi Card holders, and the Zi Card is the everyday credential of membership.")}</p></div>
+    <div class="hs-card tier" id="zitizenship"><div class="hs-bg">${media("tier-zitizen", "")}</div><h3>${T("brand.zitizenship", "Zitizenship")}</h3><p class="what">${T("brand.zitizenship-what", "An additional recognition")}</p><p>${T("brand.zitizenship-text", "Zi Card holders may apply during a Zitizenship Call. Applications are reviewed based on meaningful participation over time. Every approved Zitizen keeps their Zi Card and receives a Zi Republic passport as an additional credential.")}</p></div>
     <div class="hs-card tier" id="zillar"><div class="hs-bg">${media("tier-zillar", "")}</div><h3>${T("brand.zillar", "Zillar")}</h3><p class="what">${T("brand.zillar-what", "Currency and rewards")}</p><p>${T("brand.zillar-text", "Zillar is Zi Republic's official currency and rewards system. It can be earned through eligible purchases and selected participation, then redeemed for designated rewards, benefits and experiences. Product prices remain listed in standard currencies.")}</p></div>
   </div>
   <div class="hs-bar" aria-hidden="true"><i></i></div>
 </div></section><!--/vis:brand.membership-->
 
 <!--vis:brand.apply--><section class="section navy-band"><div class="wrap split">
-  <h2 class="display" data-reveal>${T("brand.cta-title", "Apply for Zi Residency.")}</h2>
+  <h2 class="display" data-reveal>${T("brand.cta-title", "Apply for your Zi Card.")}</h2>
   <div class="prose" data-reveal>
     <p class="big">${T("brand.cta-lead", "Anyone may apply. Join the waitlist to hear when the capsule collection launches.")}</p>
-    <p style="margin-top:28px"><a class="btn light" href="/zi-republic/zi-card/">${T("brand.cta-apply", "Apply for Zi Residency")}</a> <a class="btn light" href="/waitlist/">${T("brand.cta-waitlist", "Join the waitlist")}</a></p>
+    <p style="margin-top:28px"><a class="btn light" href="/zi-republic/zi-card/">${T("brand.cta-apply", "Apply for your Zi Card")}</a> <a class="btn light" href="/waitlist/">${T("brand.cta-waitlist", "Join the waitlist")}</a></p>
   </div>
 </div></section><!--/vis:brand.apply-->
 </main>`
@@ -1167,7 +1167,7 @@ const POLICIES = {
       ["Products and pricing", "We describe and photograph our products as accurately as we can. Colours can look different on different screens. Prices are shown in the currency you choose. Prices in currencies other than Canadian dollars are converted for your convenience, and the amount confirmed at checkout is the amount you pay. Taxes, shipping and any duties are shown or explained before you pay."],
       ["Orders and payment", "An order is complete when we send your confirmation email. Payments are handled by Stripe on a secure payment page. We may cancel and refund an order if a product is out of stock, a price was shown in error or we cannot verify the payment."],
       ["Shipping and returns", "Delivery and returns follow our Shipping and returns page, which forms part of these terms."],
-      ["Zi Residency, Zitizenship and Zi Card", "Zi Residency is open to anyone who applies. Zi Cards are issued after an application is accepted and remain the property of Zibura. Residency, Zitizenship, the Zi Card and Zillar are brand experiences and carry no legal citizenship, identity or government status. We may update, pause or end them with notice on the website."],
+      ["Zi Card, Zitizenship and Zillar", "The Zi Card is open to anyone who applies. Zi Cards are issued after an application is accepted and remain the property of Zibura. The Zi Card, Zitizenship and Zillar are brand experiences and carry no legal citizenship, identity or government status. We may update, pause or end them with notice on the website."],
       ["Your content", "When you upload a portrait, write a review or send us other content, you confirm it belongs to you or you have permission to share it. You give Zibura permission to use it to operate the service, including displaying your review and producing your Zi Card. Content that is unlawful, offensive or misleading may be removed."],
       ["Our content", "The Zibura name, logos, photography, copy, designs and the Zi Republic world belong to Zibura or its licensors. Please ask for written permission before copying or reusing them."],
       ["Limits on our responsibility", "We provide the website and products with reasonable care. To the extent the law allows, Zibura is responsible only for direct losses that result from our failure to meet these terms, and the total is limited to the amount you paid for the order concerned. Nothing in these terms limits rights that the law gives you as a consumer."],
@@ -1217,13 +1217,13 @@ ${pol.sections.map((s, i) => `  <section><h2>${T(`policy.${slug}.s${i + 1}-h`, s
 // Contact
 write("contact/index.html", layout({
   title: TR("contact.meta-title", "Contact | Zibura"),
-  description: TR("contact.meta-description", "Email Zibura at hello@zibura.com for questions about orders, returns, Zi Residency or anything else."),
+  description: TR("contact.meta-description", "Email Zibura at hello@zibura.com for questions about orders, returns, Zi Card or anything else."),
   page: "policy",
   body: `<main>
 <section class="page-head"><div class="wrap">
   ${crumbs([[T("site.home", "Home"), "/"], [T("contact.title", "Contact")]])}
   <h1 class="display rise">${words(TR("contact.title", "Contact"))}</h1>
-  <p class="fade">${T("contact.intro", "Questions about an order, a return, Zi Residency or anything else go to one inbox.")}</p>
+  <p class="fade">${T("contact.intro", "Questions about an order, a return, Zi Card or anything else go to one inbox.")}</p>
 </div></section>
 <section class="section" style="padding-top:clamp(8px,2vw,24px)"><div class="wrap"><div class="policy">
   <section><h2>${T("contact.email-h", "Email us")}</h2><p><a class="contact-mail" href="mailto:${esc(P_EMAIL)}">${esc(P_EMAIL)}</a></p></section>
@@ -1235,46 +1235,46 @@ write("contact/index.html", layout({
 </main>`
 }));
 
-// Zi Residency
+// Zi Card
 const RIGHTS = [
   ["Access to public content, new launches and public information", "Yes", "Yes"],
   ["Early insight into open opportunities, jobs, casting calls and creative openings", "Yes", "Yes"],
   ["Attend public Republic events", "Yes", "Yes"],
   ["Participate in selected community consultations", "Where open to all members", "Yes, where applicable"],
-  ["Vouch for a Zi Resident during a Zitizenship Call", "No", "Yes"],
+  ["Vouch for a Zi Card holder during a Zitizenship Call", "No", "Yes"],
   ["Eligibility for Republic appointments and Ministry roles", "No", "Yes"],
   ["Zi Card", "Yes", "Yes"],
   ["Zi Republic passport", "No", "Yes"]
 ].map((r, i) => [TR(`zi-card.right-${i + 1}`, r[0]), TR(`zi-card.right-${i + 1}-resident`, r[1]), TR(`zi-card.right-${i + 1}-zitizen`, r[2])]);
 const FAQS = [
   ["What is Zi Republic?", "Zi Republic is Zibura's country. It has a flag, a currency, public institutions and a membership open to anyone who applies. International relations remain a work in progress."],
-  ["What is Zi Residency?", "Zi Residency is the Republic's membership. Anyone may apply. Applicants become Zi Residents and receive a Zi Card."],
-  ["Does a Zi Card make someone a Zitizen?", "No. A Zi Card confirms Zi Residency. Zitizenship is an additional recognition based on meaningful participation over time."],
+  ["What is the Zi Card?", "The Zi Card is the Republic's membership. Anyone may apply. Approved applicants become Zi Card holders."],
+  ["Does a Zi Card make someone a Zitizen?", "No. A Zi Card confirms membership. Zitizenship is an additional recognition based on meaningful participation over time."],
   ["Do Zitizens keep their Zi Cards?", "Yes. Every Zitizen keeps their Zi Card and receives a Zi Republic passport as an additional credential."],
   ["Does a Zi Card expire?", "A Zi Card is valid for five years from the date of issue. The date through which it is valid shows on the card. Renew from your account before that date. A change of favourite colour does not affect it."],
-  ["Can Zillar buy Zi Residency or Zitizenship?", "No. Zillar cannot be used to purchase Zi Residency or Zitizenship."],
-  ["What is Zi Day?", "Zi Day is the Republic's founding day. Zi Residents and Zitizens mark it each year."],
+  ["Can Zillar buy a Zi Card or Zitizenship?", "No. Zillar cannot be used to purchase a Zi Card or Zitizenship."],
+  ["What is Zi Day?", "Zi Day is the Republic's founding day. Zi Card holders and Zitizens mark it each year."],
   ["What is Ziesta?", "Ziesta is the Republic's festival of rest, a time to slow down and gather."],
-  ["Does a change in style affect residency?", "No. A change in personal style does not affect residency status, and no new application is required. The Republic recognizes that wardrobes may change."]
+  ["Does a change in style affect a Zi Card?", "No. A change in personal style does not affect Zi Card status, and no new application is required. The Republic recognizes that wardrobes may change."]
 ].map((r, i) => [TR(`zi-card.faq-${i + 1}-q`, r[0]), TR(`zi-card.faq-${i + 1}-a`, r[1])]);
 write(
   "zi-card/index.html",
   layout({
-    title: TR("zi-card.meta-title", "Apply for Zi Residency | Zibura"),
-    description: TR("zi-card.meta-description", "Zi Residency is the Republic's membership. Anyone may apply. Applicants become Zi Residents and receive a Zi Card."),
+    title: TR("zi-card.meta-title", "Apply for your Zi Card | Zibura"),
+    description: TR("zi-card.meta-description", "The Zi Card is the Republic's membership. Anyone may apply. Approved applicants become Zi Card holders."),
     page: "zicard",
     body: `<main>
 <section class="page-head"><div class="wrap">
-  ${crumbs([[T("site.home", "Home"), "/"], [T("site.zi-residency", "Zi Residency")]])}
-  <p class="small">${T("zi-card.eyebrow", "Residency is open.")}</p>
-  <h1 class="display rise">${words(TR("zi-card.title", "Apply for Zi Residency."))}</h1>
-  <p class="fade">${T("zi-card.lead", "Completed applications are processed by Republic Administration. Applicants become Zi Residents and receive a Zi Card, the everyday credential of membership.")}</p>
+  ${crumbs([[T("site.home", "Home"), "/"], [T("site.zi-residency", "Zi Card")]])}
+  <p class="small">${T("zi-card.eyebrow", "Zi Card applications are open.")}</p>
+  <h1 class="display rise">${words(TR("zi-card.title", "Apply for your Zi Card."))}</h1>
+  <p class="fade">${T("zi-card.lead", "Completed applications are processed by Republic Administration. Approved applicants become Zi Card holders, and the Zi Card is the everyday credential of membership.")}</p>
 </div></section>
 <section class="section" style="padding-top:clamp(16px,3vw,40px)"><div class="wrap split">
   <div data-reveal>${flipCard()}</div>
   <div data-reveal>
     <ol class="steps">
-      <li><div><b>${T("zi-card.create-your-account", "Create your account.")}</b><span>${T("zi-card.create-your-account-text", "Your Zi Residency application begins in your account. The Republic has enough paperwork already.")}</span></div></li>
+      <li><div><b>${T("zi-card.create-your-account", "Create your account.")}</b><span>${T("zi-card.create-your-account-text", "Your Zi Card application begins in your account. The Republic has enough paperwork already.")}</span></div></li>
       <li><div><b>${T("zi-card.upload-your-portrait-and-apply", "Upload your portrait and apply.")}</b><span>${T("zi-card.your-portrait-appears-on-your", "Your portrait appears on your Zi Card, so choose one that looks like you. The Republic recommends a good photo.")}</span></div></li>
       <li><div><b>${T("zi-card.collect-your-zi-card", "Collect your Zi Card.")}</b><span>${T("zi-card.once-your-application-is-accepted", "Once your application is accepted, your Zi Card appears in your account, ready to download. It is valid for five years from the date of issue. Republic Administration has noted the date.")}</span></div></li>
     </ol>
@@ -1283,10 +1283,10 @@ write(
 </div></section>
 
 <section class="section" id="rights" style="padding-top:0"><div class="wrap">
-  <h2 class="display" data-reveal>${T("zi-card.rights-title", "Rights of Zi Residents and Zitizens.")}</h2>
+  <h2 class="display" data-reveal>${T("zi-card.rights-title", "Rights of Zi Card holders and Zitizens.")}</h2>
   <div class="table-wrap" data-reveal>
     <table class="rights">
-      <thead><tr><th scope="col">${T("zi-card.rights-col-right", "Right")}</th><th scope="col">${T("zi-card.rights-col-resident", "Zi Resident")}</th><th scope="col">${T("zi-card.rights-col-zitizen", "Zitizen")}</th></tr></thead>
+      <thead><tr><th scope="col">${T("zi-card.rights-col-right", "Right")}</th><th scope="col">${T("zi-card.rights-col-resident", "Zi Card holder")}</th><th scope="col">${T("zi-card.rights-col-zitizen", "Zitizen")}</th></tr></thead>
       <tbody>
 ${RIGHTS.map(([r, a, c]) => `        <tr><th scope="row">${r}</th><td>${a}</td><td>${c}</td></tr>`).join("\n")}
       </tbody>
@@ -1295,10 +1295,10 @@ ${RIGHTS.map(([r, a, c]) => `        <tr><th scope="row">${r}</th><td>${a}</td><
 </div></section>
 
 <section class="section navy-band" id="zitizenship"><div class="wrap split">
-  <h2 class="display" data-reveal>${T("zi-card.parts-title", "Residency, Zitizenship and Zillar.")}</h2>
+  <h2 class="display" data-reveal>${T("zi-card.parts-title", "Zi Card, Zitizenship and Zillar.")}</h2>
   <dl class="plain-list light" data-reveal>
-    <div><dt>${T("zi-card.zi-residency", "Zi Residency")}</dt><dd>${T("zi-card.zi-residency-text", "The Republic's membership. Anyone may apply. Applicants become Zi Residents and receive a Zi Card.")}</dd></div>
-    <div><dt>${T("zi-card.zitizenship", "Zitizenship")}</dt><dd>${T("zi-card.zitizenship-text", "An additional recognition. Zi Residents may apply during a Zitizenship Call. Applications are reviewed based on meaningful participation over time. Every approved Zitizen keeps their Zi Card and receives a Zi Republic passport.")}</dd></div>
+    <div><dt>${T("zi-card.zi-residency", "Zi Card")}</dt><dd>${T("zi-card.zi-residency-text", "The Republic's membership. Anyone may apply. Approved applicants become Zi Card holders.")}</dd></div>
+    <div><dt>${T("zi-card.zitizenship", "Zitizenship")}</dt><dd>${T("zi-card.zitizenship-text", "An additional recognition. Zi Card holders may apply during a Zitizenship Call. Applications are reviewed based on meaningful participation over time. Every approved Zitizen keeps their Zi Card and receives a Zi Republic passport.")}</dd></div>
     <div id="zillar"><dt>${T("zi-card.zillar", "Zillar")}</dt><dd>${T("zi-card.zillar-text", "The Republic's official currency and rewards system. Zillar can be earned through eligible purchases and selected participation, then redeemed for designated rewards, benefits and experiences. Product prices remain listed in standard currencies.")}</dd></div>
   </dl>
 </div></section>
@@ -1404,7 +1404,7 @@ write(
   </div>
 
   <div id="v-pending" class="form-card" hidden>
-    <h2 class="display" style="font-size:clamp(28px,3.4vw,40px)">${T("account.your-application-is-on-the", "Your Zi Residency application is received.")}</h2>
+    <h2 class="display" style="font-size:clamp(28px,3.4vw,40px)">${T("account.your-application-is-on-the", "Your Zi Card application is received.")}</h2>
     <p class="sub">${T("account.the-ministry-of-zi-interior", "Republic Administration is processing it now. Check your account in a few days for your Zi Card.")}</p>
   </div>
 
@@ -2047,7 +2047,7 @@ write(
   write("assets/zibura-consent.js", CONSENT_JS);
   write("robots.txt", "User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\nDisallow: /reset/\nDisallow: /thanks/\n\nSitemap: https://zibura.com/sitemap.xml\n");
   write("google1535d0b1ca93dfb5.html", "google-site-verification: google1535d0b1ca93dfb5.html");
-  write("llms.txt", ("# Zibura\n\n> Zibura is a fashion and lifestyle brand. The site at zibura.com holds the shop, Zi Looks, the Archive and the Zi Republic residency.\n\n- [Shop](https://zibura.com/shop/)\n- [Zi Looks](https://zibura.com/looks/)\n- [Zi Archive](https://zibura.com/collections/)\n- [Sitemap](https://zibura.com/sitemap.xml)\n").split("\n").filter((l) => !HIDDEN_PREFIXES.some((p) => l.includes("https://zibura.com" + p))).join("\n"));
+  write("llms.txt", ("# Zibura\n\n> Zibura is a fashion and lifestyle brand. The site at zibura.com holds the shop, Zi Looks, the Archive and the Zi Card.\n\n- [Shop](https://zibura.com/shop/)\n- [Zi Looks](https://zibura.com/looks/)\n- [Zi Archive](https://zibura.com/collections/)\n- [Sitemap](https://zibura.com/sitemap.xml)\n").split("\n").filter((l) => !HIDDEN_PREFIXES.some((p) => l.includes("https://zibura.com" + p))).join("\n"));
   if (LAUNCH) write("llms.txt", "# Zibura\n\n> Zibura is a lifestyle brand built around personal expression. The site at zibura.com presents The Link, our first bag, and Zi Republic, the country of Zibura.\n\n- [The Link](https://zibura.com/the-link/)\n- [Zi Republic](https://zibura.com/zi-republic/)\n- [Sitemap](https://zibura.com/sitemap.xml)\n");
 })();
 

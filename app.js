@@ -1436,7 +1436,7 @@
     });
   }
 
-  var SAMPLE_CARD = { name: "YOUR NAME", id: "ZIYYMM000000", status: "ZI RESIDENT", issued: "MONTH YEAR", validity: "MONTH YEAR", title: "Minister of Style" };
+  var SAMPLE_CARD = { name: "YOUR NAME", id: "ZIYYMM000000", status: "ZI CARD HOLDER", issued: "MONTH YEAR", validity: "MONTH YEAR", title: "Minister of Style" };
   function initSampleCards() {
     $all("canvas[data-sample]").forEach(function (c) { drawCard(c, SAMPLE_CARD, true); });
   }
@@ -1482,7 +1482,7 @@
         if (nm && !nm.value) nm.value = (d.user.first + " " + d.user.last).toUpperCase();
         var a = d.application;
         if (d.card) {
-          sub.textContent = "Welcome, Zi Resident. Your card is ready.";
+          sub.textContent = "Welcome, Zi Card holder. Your card is ready.";
           show(null, "v-card");
           currentCard = d.card;
           drawCard(document.getElementById("card-canvas"), d.card);
@@ -1543,7 +1543,7 @@
       var meta = [];
       if (prov) meta.push("Style Compass: " + legName(prov));
       if (me.card) meta.push(me.card.id);
-      meta.push("Zi Resident since " + fmtDate(u.since));
+      meta.push("Zi Card holder since " + fmtDate(u.since));
       document.getElementById("d-meta").textContent = meta.join(", ");
       document.getElementById("acct-who").textContent = u.email;
       document.getElementById("acct-sub").textContent = "Your orders, Zi Card, Style Compass, wish list and saved details.";
@@ -1557,7 +1557,7 @@
         '<button type="button" class="tile" data-go="saved"><b>' + acct.saved.length + '</b><span>Wish list</span></button>' +
         '<button type="button" class="tile" data-go="style"><b>' + esc(prov ? legName(prov) : "Not set") + '</b><span>Style Compass</span></button></div>';
       var todo = [];
-      if (!me.card && !me.application) todo.push(['Apply for Zi Residency', "card"]);
+      if (!me.card && !me.application) todo.push(['Apply for your Zi Card', "card"]);
       if (!st) todo.push(['Take the Style Compass', "style"]);
       if (!pf.avatar) todo.push(['Add your photo', "profile"]);
       if (!acct.addresses.length) todo.push(['Add a shipping address', "addresses"]);
@@ -1583,7 +1583,7 @@
       var quizHtml = '<div id="quiz" class="quiz" data-quiz hidden><div class="q-bar"><span id="q-step"></span><div class="q-track"><i id="q-fill"></i></div></div><h2 class="display q-title" id="q-title" tabindex="-1"></h2><div class="q-opts" id="q-opts"></div></div><div id="result" class="result" hidden></div>';
       if (st) {
         var bars = (st.shares || []).map(function (s) { return '<div class="r-bar"><span>' + esc(legName(s.n)) + '</span><div><i style="width:' + Math.max(Number(s.pct) || 0, 2) + '%"></i></div><b>' + (Number(s.pct) || 0) + "%</b></div>"; }).join("");
-        panel("style").innerHTML = '<h2 class="display h2">Your Style Compass</h2><div id="sty-sum"><div class="box"><p class="r-big">' + esc(st.style) + '.</p><p class="prose">Taken ' + fmtDate(st.at) + '. A Style Compass describes your preferences. It does not affect your Zi Residency or Zitizenship.</p><div class="r-bars">' + bars + '</div></div><p><button type="button" class="btn line" id="start-quiz">Retake the Style Compass</button></p></div>' + quizHtml;
+        panel("style").innerHTML = '<h2 class="display h2">Your Style Compass</h2><div id="sty-sum"><div class="box"><p class="r-big">' + esc(st.style) + '.</p><p class="prose">Taken ' + fmtDate(st.at) + '. A Style Compass describes your preferences. It does not affect your Zi Card or Zitizenship.</p><div class="r-bars">' + bars + '</div></div><p><button type="button" class="btn line" id="start-quiz">Retake the Style Compass</button></p></div>' + quizHtml;
       } else panel("style").innerHTML = '<h2 class="display h2">Your Style Compass</h2><div id="sty-sum">' + empty("Eighteen questions match you to one of ten style leanings.", "", "") + '<p><button type="button" class="btn" id="start-quiz">Take the Style Compass</button></p></div>' + quizHtml;
       var sq = document.getElementById("start-quiz");
       if (sq) sq.addEventListener("click", function () { document.getElementById("sty-sum").hidden = true; initQuiz(); });
@@ -2044,7 +2044,7 @@
         '<div class="r-cols"><section><h3>Your palette</h3><div class="r-sws">' + swatches + '</div></section><section><h3>You probably love</h3><ul class="r-list">' + best.loves.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + '</ul></section></div>' +
         '<section class="r-stretch"><h3>Try something different</h3><p class="prose">' + esc(best.stretch) + "</p></section>" +
         '<section><h3>Matching products</h3><div class="r-picks" id="r-picks">' + picks.concat(sPick ? [sPick] : []).map(cardHtml).join("") + '</div></section>' +
-        '<p class="small">A Style Compass describes your preferences. It does not affect your Zi Residency or Zitizenship, and you can retake it at any time.</p>' +
+        '<p class="small">A Style Compass describes your preferences. It does not affect your Zi Card or Zitizenship, and you can retake it at any time.</p>' +
         '<div class="r-actions"><a class="btn" href="/shop/">Shop the collection</a><a class="btn line" href="/account/#style">Save to my account</a><button type="button" class="btn line" id="retake">Retake the Style Compass</button></div>';
       function paint() { Array.prototype.forEach.call(res.querySelectorAll(".r-sw"), function (el) { var c = window.__colors && window.__colors[el.getAttribute("data-c")]; if (c) el.firstChild.style.background = c; }); }
       if (window.__colors) paint(); else fetch("/colors.json").then(function (r) { return r.json(); }).then(function (m) { window.__colors = m; paint(); });
