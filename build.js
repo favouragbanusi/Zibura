@@ -293,7 +293,7 @@ function flipCard() {
   return `<div class="flip" tabindex="0" role="button" aria-label="Turn the Zi Card over" data-flip>
   <div class="inner">
     <div class="face front">${zcard()}</div>
-    <div class="face back"><img src="/assets/zi-card-back.png" alt="" width="1011" height="637"></div>
+    <div class="face back"><img src="/assets/zi-card-back.webp" alt="" width="1011" height="637"></div>
   </div>
   <span class="hint">${T("forms.turn-card-over", "Click to turn it over")}</span>
 </div>`;
@@ -346,7 +346,7 @@ function layoutFull({ title, description, page, body }) {
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Public+Sans:wght@400;500;600&family=Lexend:wght@400;500;600&family=Lexend+Zetta:wght@700&family=Yellowtail&family=Mrs+Saint+Delafield&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Public+Sans:wght@400;500;600;700&family=Caveat:wght@600&family=Lexend:wght@400;500;600&family=Lexend+Zetta:wght@700&family=Yellowtail&family=Mrs+Saint+Delafield&display=swap">
 <link rel="stylesheet" href="/assets/styles.css?v=${BUILD_V}">
 <script>document.documentElement.className = "js";</script>
 </head>
@@ -444,6 +444,7 @@ ${categories.map((c) => `        <a href="/shop/?category=${encodeURIComponent(c
   </div>
 </footer>
 ${MODAL}
+<script src="/assets/zicard.js?v=${BUILD_V}" defer></script>
 <script src="/assets/app.js?v=${BUILD_V}" defer></script>
 </body>
 </html>
@@ -1107,7 +1108,7 @@ function waitlistPage() {
   <button class="mu-x" type="button" aria-label="Close" data-mu-close>&times;</button>
   <div class="mu-form" data-mu-form>${arrivalCard("w")}</div>
   <div class="mu-done" data-mu-done hidden tabindex="-1">
-    <img src="/assets/zi-card-seal.png" alt="" width="304" height="300">
+    <img src="/assets/zi-emblem-light.png" alt="" width="304" height="304">
     <h2><span data-mu-name>${T("join.done-title", "You are on the list.")}</span></h2>
     <p>${T("join.done-text", "A confirmation is on its way to your inbox.")}</p>
     <p>${T("join.done-account", "The list holds your spot. Your account is your key to the door, so make it now and you can shop the second we open.")}</p>
@@ -1859,7 +1860,7 @@ function bare({ title, description, page, body }) {
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Public+Sans:wght@400;500;600&family=Lexend:wght@400;500;600&family=Noto+Serif:ital,wght@0,400;1,400&family=Noto+Sans:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Public+Sans:wght@400;500;600;700&family=Caveat:wght@600&family=Lexend:wght@400;500;600&family=Noto+Serif:ital,wght@0,400;1,400&family=Noto+Sans:wght@300;400;500&display=swap">
 <link rel="stylesheet" href="/assets/styles.css?v=${BUILD_V}">${LAUNCH ? `
 <link rel="stylesheet" href="/assets/launch.css?v=${BUILD_V}">` : ""}
 <script>document.documentElement.className = "js";</script>
@@ -1867,6 +1868,7 @@ function bare({ title, description, page, body }) {
 <body data-page="${page}">
 <a class="skip" href="#main">${T("site.skip", "Skip to content")}</a>
 ${body}
+<script src="/assets/zicard.js?v=${BUILD_V}" defer></script>
 <script src="/assets/app.js?v=${BUILD_V}" defer></script>
 </body>
 </html>
@@ -1875,6 +1877,7 @@ ${body}
 // Assets and data
 write("assets/styles.css", fs.readFileSync(find("styles.css")));
 write("assets/app.js", fs.readFileSync(find("app.js")));
+write("assets/zicard.js", fs.readFileSync(find("zicard.js")));
 write("assets/looks.js", fs.readFileSync(find("looks.js")));
 for (const f of [
   "logo-wordmark-sky.png",
@@ -1890,8 +1893,9 @@ for (const f of [
   "ruova.jpg",
   "hero.jpg",
   "zi-card-seal.png",
+  "zi-emblem-light.png",
   "zi-card-bg.png",
-  "zi-card-back.png"
+  "zi-card-back.webp"
 ]) {
   write("assets/" + f, fs.readFileSync(find(f)));
 }
