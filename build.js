@@ -1197,7 +1197,7 @@ write("contact/index.html", layout({
 
 // Zi Residency
 const RIGHTS = [
-  ["Access to public content, new drops and public information", "Yes", "Yes"],
+  ["Access to public content, new launches and public information", "Yes", "Yes"],
   ["Early insight into open opportunities, jobs, casting calls and creative openings", "Yes", "Yes"],
   ["Attend public Republic events", "Yes", "Yes"],
   ["Participate in selected community consultations", "Where open to all members", "Yes, where applicable"],
