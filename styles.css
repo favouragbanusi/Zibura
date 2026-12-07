@@ -1378,7 +1378,7 @@ dialog#wl-modal.memo[open] { display: grid; grid-template-columns: 1.05fr 1fr; a
 dialog#wl-modal.memo[open]::backdrop { animation: memo-fade .4s ease-out; background: rgba(11, 18, 48, .62); }
 @keyframes memo-in { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes memo-fade { from { opacity: 0; } to { opacity: 1; } }
-.memo-art { position: relative; background: linear-gradient(155deg, #16245f 0%, #0f1a4a 55%, #2b2f78 100%); color: var(--white); padding: clamp(28px, 4vw, 52px); display: flex; flex-direction: column; justify-content: flex-end; min-height: 460px; overflow: hidden; }
+.memo-art { position: relative; background: radial-gradient(90% 80% at 85% 0%, rgba(210, 234, 255, .12), transparent 60%), var(--navy); color: var(--white); padding: clamp(28px, 4vw, 52px); display: flex; flex-direction: column; justify-content: flex-end; min-height: 460px; overflow: hidden; }
 .memo-art .ring { position: absolute; border: 2px solid rgba(255, 255, 255, .32); border-radius: 50%; pointer-events: none; }
 .memo-art .r1 { width: 340px; height: 340px; right: -120px; top: -100px; }
 .memo-art .r2 { width: 220px; height: 220px; left: -80px; bottom: 120px; border-color: rgba(255, 255, 255, .16); }
