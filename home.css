@@ -1092,3 +1092,23 @@
 .zh-d2-grid span:nth-child(3) { grid-column: 1 / -1 !important; }
 .zh-d2-grid span:nth-child(5) { grid-column: auto; }
 .zh-close { overflow: hidden !important; position: relative; }
+
+/* Hero type, round 3: bigger headline, readable intro on every screen */
+.zh-eyebrow { font-size: clamp(12px, 1.05vw, 15px); letter-spacing: .16em; margin-bottom: 18px; }
+@media (max-width: 760px) {
+  .zh-h1 { font-size: clamp(28px, 9.2vw, 42px) !important; line-height: 1.04; }
+  .zh-hero .zh-hero-copy p.zh-sub { font-size: 17px !important; line-height: 1.55; }
+  .zh-eyebrow { font-size: 12px; letter-spacing: .14em; }
+}
+@media (min-width: 761px) and (max-width: 1099px) {
+  .zh-hero-copy { max-width: 640px !important; }
+  .zh-h1 { font-size: clamp(40px, 6.2vw, 62px) !important; line-height: 1.02; }
+  .zh-hero .zh-hero-copy p.zh-sub { font-size: clamp(17px, 2.1vw, 20px) !important; line-height: 1.55; max-width: 30em; }
+  .zh-eyebrow { font-size: 13px; }
+}
+@media (min-width: 1100px) {
+  .zh-h1 { font-size: clamp(40px, min(3.7vw, 6.4vh), 74px) !important; }
+}
+@media (min-width: 1100px) { .zh-hero-copy { max-width: 560px !important; } .zh-h1 .zh-l1, .zh-h1 .zh-l2 { white-space: nowrap !important; } }
+@media (min-width: 1700px) { .zh-hero-copy { max-width: 680px !important; } }
+@media (min-width: 1100px) { .zh-hero .zh-hero-copy p.zh-sub { max-width: 26em !important; } }
