@@ -1723,6 +1723,12 @@
     fetch("/api/orders/confirm", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ session_id: id }) }).then(function (r) { return r.json(); }).then(function (d) {
       var el = document.getElementById("order-no");
       if (el && d.ok && d.number) { el.textContent = "Your order number is " + d.number + ". It is filed in your account."; el.hidden = false; }
+      // Analytics and the Meta pixel count the purchase once per order, with its real value, and only after a cookie yes.
+      if (d.ok) {
+        var k = "zibura_bought_" + id, seen = false;
+        try { seen = !!localStorage.getItem(k); localStorage.setItem(k, "1"); } catch (e) {}
+        if (!seen) document.dispatchEvent(new CustomEvent("zibura:purchase", { detail: { id: d.number || id, value: (d.total || 0) / 100, currency: d.currency || "CAD" } }));
+      }
     }).catch(function () {});
   }
 

@@ -45,7 +45,7 @@ module.exports = function noteVo(ctx) {
   <span class="zdown" aria-hidden="true"></span>
 </section>`;
 
-  const bar = `<div class="zbar" data-zbar hidden><button type="button" class="zb-btn" data-zn-play aria-label="Play or pause"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><svg class="pa" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg></button><span class="ztime" data-ztime>0:00</span><div class="ztrack" data-ztrack role="slider" aria-label="Voiceover position" tabindex="0"><i data-zfill></i>${data.scenes.map((sc) => `<b style="left:${((sc.start / data.duration) * 100).toFixed(2)}%"></b>`).join("")}</div><span class="ztime">${Math.floor(data.duration / 60)}:${String(Math.round(data.duration % 60)).padStart(2, "0")}</span></div>`;
+  const bar = `<div class="zbar" data-zbar hidden><button type="button" class="zb-btn" data-zn-play aria-label="Play or pause"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><svg class="pa" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg></button><span class="ztime" data-ztime>0:00</span><div class="ztrack" data-ztrack role="slider" aria-label="Voiceover position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i data-zfill></i>${data.scenes.map((sc) => `<b style="left:${((sc.start / data.duration) * 100).toFixed(2)}%"></b>`).join("")}</div><span class="ztime">${Math.floor(data.duration / 60)}:${String(Math.round(data.duration % 60)).padStart(2, "0")}</span></div>`;
 
   return `<main class="zn" data-zn data-dur="${data.duration}">
 ${cover}

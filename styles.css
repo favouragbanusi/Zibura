@@ -118,7 +118,7 @@ h2.display { font-size: var(--t-h2); }
 .flip .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .flip .face.back { transform: rotateY(180deg); }
 .flip .face.back img { width: 100%; height: 100%; border-radius: 4.4%; box-shadow: 0 24px 60px rgba(17, 28, 68, .3); }
-.flip .hint { display: block; margin-top: 18px; font-size: var(--t-xs); opacity: .7; }
+.flip .hint { display: block; margin-top: 18px; font-size: var(--t-xs); opacity: .85; }
 .navy-band .flip .hint { color: var(--white); }
 
 /* Lead text and light lists on navy */

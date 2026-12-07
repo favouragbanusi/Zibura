@@ -71,14 +71,14 @@ function install(ctx) {
       <p class="mu-count-done" hidden>${T("join.count-done", "The doors are open.")}</p>
     </div>`;
   const specs = "";
-  const ALT_MAIN = T("launch.alt-main", "The Link, a deep navy bag with gold links and a gold Z, on a marble cafe table");
+  const ALT_MAIN = T("launch.alt-main", "The Link on a marble cafe table");
   const eager = (h) => h.replace(' loading="lazy"', "");
   const pos = (h, p, m) => h.replace("<img ", `<img style="--op:${p}${m ? ";--opm:" + m : ""}" `);
   const VIEWS = [
     ["Front", "lk-front", ALT_MAIN],
-    ["Back", "lk-back", T("launch.alt-back", "The back of The Link, deep navy with a soft, fine grain")],
+    ["Back", "lk-back", T("launch.alt-back", "The back of The Link")],
     ["Side", "lk-side", T("launch.alt-side", "The Link from the side, showing its soft curve and the gold ring on the handle")],
-    ["Gold rings", "lk-rings", T("launch.alt-rings", "Two gold rings joining the handle to the deep navy bag")],
+    ["Gold rings", "lk-rings", T("launch.alt-rings", "Where the handle meets The Link")],
     ["At the cafe", "lk-seated", T("launch.alt-seated", "A woman at a cafe table with The Link on the chair beside her")]
   ];
   const viewer = () => `<div class="lx-viewer" data-viewer>
@@ -105,7 +105,7 @@ function install(ctx) {
     ["bag2.n3", "But we liked what the name meant beyond the design, too."],
     ["bag2.n4", "A link is also a connection. Between people, places and sometimes two people who really should have met sooner."],
     ["bag2.n5", "And that’s how The Link got its name."]
-  ]), "lk-side", T("launch.alt-rings", "A gold-tone ring joining the handle to the deep navy bag"), "50% 50%", [2.3, "57% 31%"])}
+  ]), "lk-side", T("launch.alt-rings", "A close look at where the handle meets The Link"), "50% 50%", [2.3, "57% 31%"])}
   ${dblock(T("bag2.d-h", "Made for the days that fill up."), para([
     ["bag2.d1", "You know how a day can start with one plan and end with five?"],
     ["bag2.d2", "A quick coffee turns into lunch. Lunch turns into a little shopping. Then someone suggests dinner, and suddenly you’re glad you didn’t go straight home."],
@@ -354,7 +354,7 @@ function install(ctx) {
   const posterFile = fs.existsSync(path.join(__dirname, "link-film-poster.jpg")) ? "link-film-poster.jpg" : null;
   if (posterFile) write("assets/media/" + posterFile, fs.readFileSync(path.join(__dirname, posterFile)));
 
-  const kin = (s) => s.split(" ").map((w) => `<span class="kw">${Array.from(w).map((c) => `<span class="kl" aria-hidden="true">${esc(c)}</span>`).join("")}</span>`).join(" ");
+  const kin = (s) => `<span class="sr">${esc(s)}</span>` + s.split(" ").map((w) => `<span class="kw">${Array.from(w).map((c) => `<span class="kl" aria-hidden="true">${esc(c)}</span>`).join("")}</span>`).join(" ");
   const H1 = T("launch.h1", "Everybody needs a link.");
   const DECK = [
     ["lk-cover", "50% 50%", T("launch.alt-cover", "A woman at a cafe table with The Link beside her, resting her chin on her hand"), ".61", "70"],
@@ -462,7 +462,7 @@ ${moments}
 </div></section>
 
 <section class="lx-sign" id="waitlist" aria-label="${esc(TR("launch.statement", "Good things happen when we link."))}"><div class="lx-wrap lx-sign-in">
-  <p class="lx-h1 sign-h" data-kinetic="scroll" aria-label="${esc(TR("launch.statement", "Good things happen when we link."))}">${kin("Good things happen")}<br><span class="lx-it sign-it">${kin("when we link.")}</span></p>
+  <p class="lx-h1 sign-h" data-kinetic="scroll"><span class="sr">${esc(TR("launch.statement", "Good things happen when we link."))}</span><span aria-hidden="true">${kin("Good things happen")}<br><span class="lx-it sign-it">${kin("when we link.")}</span></span></p>
   <p class="sign-l">${T("hp.f-l", "Your Link is coming. Join the waitlist and we’ll let you know when it’s available.")}</p>
   <div class="cta-pair sign-cta"><a class="btn" href="/waitlist/">${T("site.join-the-waitlist", "Join the waitlist")}</a></div>
 </div></section>
@@ -606,7 +606,7 @@ ${full}
   <div class="lx-info">
     <h1 class="lx-h1 sm lx-bag-h">${T("bag4.h", "The Link")}</h1>
     ${price ? `<p class="lx-price">${price}</p>` : ""}
-    <p class="lx-lede lx-pd-lede">${T("bag4.i1", "A deep navy bag with metallic detailing and a polished finish, designed to go everywhere your day takes you.")}</p>
+    <p class="lx-lede lx-pd-lede">${T("bag4.i1", "Designed to go everywhere your day takes you.")}</p>
     <p class="lx-lede lx-pd-lede">${T("bag3.i3", "Everybody needs a good bag. Everybody needs a link.")}</p>
     <div class="lx-actions lx-pd-act">${action}</div>
     ${specs}
@@ -671,11 +671,8 @@ ${sale ? "" : closeBlock("lb", false)}
   <p class="cta-pair fade" style="margin-top:28px"><a class="btn" href="#introduction">${T("rep.cta-explore", "Explore the Republic")}</a><a class="btn line" href="/zi-republic/zi-card/">${T("rep.cta-apply", "Apply for Zi Residency")}</a></p>
 </div></section>
 
-<section class="wrap" id="introduction" data-reveal>
-  <figure class="film"><div class="video-slot has-poster" role="img" aria-label="${esc(TR("rep.film-cap", "Meet Zi Republic."))}">${pos(img("lk-cover", ""), "50% 20%")}<span class="film-tag">${T("rep.film-tag", "Film coming soon")}</span></div><figcaption>${T("rep.film-cap", "Meet Zi Republic.")}</figcaption></figure>
-</section>
 
-<section class="section"><div class="wrap split">
+<section class="section" id="introduction"><div class="wrap split">
   <h2 class="display" data-reveal>${T("rep.i-h", "Meet Zi Republic.")}</h2>
   <div class="prose" data-reveal>
     <p class="big">${T("rep.i-l", "Zibura started with an idea. Then we gave it a country.")}</p>
@@ -758,14 +755,6 @@ ${sale ? "" : closeBlock("lb", false)}
   </div>
 </div></section>
 
-<section class="section" id="the-link"><div class="wrap split">
-  <h2 class="display" data-reveal>${T("rep.l-h", "Your first link to the Republic.")}</h2>
-  <div class="prose" data-reveal>
-    <p class="big">${T("rep.l-l", "The Link is coming.")}</p>
-    <p>${T("rep.l-1", "Our first bag is on its way. Join the waitlist to be among the first to get your hands on it.")}</p>
-    <p style="margin-top:28px"><a class="btn" href="/waitlist/">${T("rep.l-cta", "Join the waitlist")}</a></p>
-  </div>
-</div></section>
 </div>
 <script src="/assets/lx.js?v=${BUILD_V}" defer></script>`;
   write("brand/index.html", layout({

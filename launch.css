@@ -1971,7 +1971,7 @@ body[data-page="zicard"] .plain-list dt { font-weight: 600; }
 body[data-page="zicard"] .plain-list > div { padding: 18px 0; border-top: 1px solid rgba(255, 255, 255, .14); }
 body[data-page="zicard"] .plain-list > div:first-child { border-top: 0; }
 .flip .zc { background: transparent !important; box-shadow: none !important; display: block; width: 100%; height: auto; filter: drop-shadow(0 22px 34px rgba(17, 28, 68, .22)); }
-.flip .hint { text-align: center; margin-top: 14px; opacity: .6; }
+.flip .hint { text-align: center; margin-top: 14px; opacity: .85; }
 .flip .zc { padding: 0 !important; }
 table.rights th + th, table.rights td + td { border-left: 0; padding-left: 0; }
 table.rights th:not(:first-child), table.rights td:not(:first-child) { border-left: 1px solid rgba(20, 33, 77, .08); padding-left: 16px; }

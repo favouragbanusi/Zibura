@@ -1075,6 +1075,7 @@
     }
     paintCues(t);
     if (fill) fill.style.width = Math.min(100, (t / dur) * 100) + "%";
+    if (track) { var pc = Math.round(Math.min(100, (t / dur) * 100)) || 0; if (track.getAttribute("aria-valuenow") !== String(pc)) { track.setAttribute("aria-valuenow", pc); track.setAttribute("aria-valuetext", Math.floor(t / 60) + " min " + Math.floor(t % 60) + " s"); } }
     if (timeEl) timeEl.textContent = fmt(t);
   }
 
