@@ -712,7 +712,13 @@ ${sale ? "" : closeBlock("lb", false)}
     </div>
 
   </div>
-    <div class="bx3-fan">${["lk-gaze","lk-walk","lk-seated","lk-shoulder","lk-table"].map((n,i)=>`<figure class="bf bf${i+1}">${img(n,"")}</figure>`).join("")}</div>
+    <div class="bx3-fan" aria-hidden="true">
+      <div class="bf bo bf1 bo-tk"><div class="tk-p"><span class="tk-k">Zi Republic</span><b class="tk-h">Entry</b><span class="tk-n">N\u00ba 000418</span><i class="tk-cut"></i><span class="tk-s">Zi Day</span></div></div>
+      <div class="bf bo bf2 bo-st"><span class="st st1">${T("rep4.s1", "Identities evolve.")}</span><span class="st st2">${T("rep4.s2", "Interests overlap.")}</span><span class="st st3">${T("rep4.s3", "Tastes change.")}</span></div>
+      <div class="bf bo bf3 bo-cd"><img src="/assets/zi-card-back.webp" alt="" width="1011" height="637" loading="lazy"><i class="cd-sheen"></i></div>
+      <div class="bf bo bf4 bo-nt"><i class="nt-tape"></i><p>${T("rep4.n", "We can be many things, sometimes all at once.")}</p></div>
+      <div class="bf bo bf5 bo-pn"><img src="/assets/logo-icon-sky.png" alt="" width="120" height="120" loading="lazy"><i class="pn-gloss"></i></div>
+    </div>
   
   </div>
 </div></section>
