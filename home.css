@@ -1128,3 +1128,24 @@
 @media (max-width: 1099px) {
   .zh-release { background: linear-gradient(180deg, #fff 0, rgba(255,255,255,0) 5%, rgba(255,255,255,0) 95%, #fff 100%), linear-gradient(180deg, rgba(210,234,255,.9) 0%, rgba(210,234,255,.74) 42%, rgba(210,234,255,.08) 100%), url(/assets/secret-bg-blue.jpg) 84% 12% / auto 108% no-repeat, #d2eaff !important; }
 }
+
+/* Passport data page, round 5: rich colour like a new passport */
+.zh-dp2 { isolation: isolate; }
+.zh-d2-rich { position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background:
+    linear-gradient(180deg, #14214d 0, #1f3178 7cqw, #14214d 13cqw, transparent 13cqw),
+    linear-gradient(180deg, transparent 13cqw, #d9a441 13cqw, #f5d27a 13.6cqw, #d9a441 14.2cqw, transparent 14.2cqw),
+    repeating-radial-gradient(circle at 24% 62%, transparent 0 .7cqw, rgba(31,49,120,.13) .7cqw .9cqw),
+    repeating-radial-gradient(circle at 78% 46%, transparent 0 .7cqw, rgba(176,126,34,.14) .7cqw .9cqw),
+    linear-gradient(112deg, #dbe8ff 0%, #c9dcff 24%, #f3e3bd 50%, #d7e8ff 74%, #bcd3fb 100%); }
+.zh-d2-rich::after { content: ""; position: absolute; right: -9cqw; bottom: 6cqw; width: 46cqw; aspect-ratio: 1; border-radius: 50%; border: .5cqw solid rgba(31,49,120,.14); box-shadow: 0 0 0 2cqw rgba(31,49,120,.06), 0 0 0 4cqw rgba(176,126,34,.08), inset 0 0 0 3cqw rgba(31,49,120,.05); }
+.zh-d2-top { border-bottom-color: transparent !important; color: #fff; }
+.zh-d2-top b { background: linear-gradient(180deg, #fff1bd, #e2b24e 55%, #b27c22); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: .26em; }
+.zh-d2-top i { color: #f5d27a; opacity: .95; }
+.zh-d2-top em { color: #cfe0ff; opacity: .85 !important; }
+.zh-dp2 u { color: rgba(20,33,77,.72) !important; }
+.zh-dp2 span { color: #14214d; }
+.zh-d2-photo img { filter: grayscale(.25) contrast(1.08) saturate(.9) !important; border-color: #14214d !important; box-shadow: 0 0 0 .5cqw #f5d27a, 0 1.2cqw 2cqw -1cqw rgba(20,33,77,.5); }
+.zh-d2-frame { border-color: rgba(20,33,77,.35) !important; }
+.zh-d2-spec { color: rgba(20,33,77,.08) !important; }
+@media (max-width: 760px) { .zh-in-f i b { font-size: 1.05em; letter-spacing: .01em; } .zh-in-f { gap: 3%; } .zh-in-f i { width: 31%; } }
