@@ -115,5 +115,14 @@ ok(calls.filter(c=>c.u.includes("smtp/email")).map(c=>JSON.parse(c.body)).some(m
 await hook("charge.refunded",{id:"ch_9",payment_intent:"pi_9",refunded:true});
 ok(db.prepare("select status from gift_cards where id=?").get(c2.id).status==="cancelled","refunded purchase cancels card");
 
+// code plus a gift card in the same order: code pays for products only
+db.prepare("insert into gift_cards (code,currency,amount,status,created_at) values ('ZIBMKMKMKMKMKMK','CAD',20000,'active','2026-12-07')").run();
+const mx=db.prepare("select id from gift_cards where code='ZIBMKMKMKMKMKMK'").get();
+db.prepare("insert into gift_card_tx (card_id,kind,amount,state,created_at) values (?,'issue',20000,'final','2026-12-07')").run(mx.id);
+r=await post("/api/checkout",{currency:"CAD",giftCode:"ZIB-MKMK-MKMK-MKMK",items:[{slug:"the-link",color:"Navy",size:"One size",qty:1},{slug:"gift-card",amount:50,forSelf:true}]}); j=await r.json(); ok(r.status===200,"code with gift card in cart opens: "+JSON.stringify(j));
+last=calls.filter(c=>c.u.includes("checkout/sessions")).pop().body; const q3=new URLSearchParams(last);
+ok(q3.get("line_items[0][price_data][unit_amount]")==="27000"&&q3.get("line_items[1][price_data][unit_amount]")==="5000"&&!q3.has("discounts[0][coupon]"),"code lowers the product only, gift card stays 5000");
+r=await post("/api/checkout",{currency:"CAD",giftCode:"ZIB-MKMK-MKMK-MKMK",items:[{slug:"gift-card",amount:50,forSelf:true}]}); ok(r.status===400,"code alone on gift card refused");
+
 // guesswork rate limit
 console.log(pass+" passed, "+fail+" failed");

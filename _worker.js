@@ -280,7 +280,8 @@ async function createSession(env, origin, lines, currency, opts) {
     });
   }
   if (tax) params.set("automatic_tax[enabled]", "true");
-  if (opts.reduce > 0) lines = gcSpread(lines, currency, opts.reduce);
+  // A gift card code only pays for the products in the order. Gift cards bought in the same order stay at full price.
+  if (opts.reduce > 0) lines = gcSpread(lines.filter((l) => l.kind !== "gift"), currency, opts.reduce).concat(lines.filter((l) => l.kind === "gift"));
   lines.forEach((line, i) => {
     const p = "line_items[" + i + "]";
     params.set(p + "[quantity]", String(line.qty || 1));
@@ -367,11 +368,11 @@ async function checkout(request, env) {
     const off = needDb(env); if (off) return off;
     const limitedCode = await tooMany(env, request, "gccode", 20, 600); if (limitedCode) return limitedCode;
     const code = gcNormalize(body.giftCode);
-    if (gifts.length) return json({ error: "A gift card can't be used to buy another gift card." }, 400);
+    if (!lines.some((l) => l.kind !== "gift")) return json({ error: "A gift card can't be used to buy another gift card." }, 400);
     card = code ? await gcFind(env, code) : null;
     if (!card || card.status !== "active") return json({ error: GC_BAD_CODE }, 400);
     currency = card.currency;
-    if (lines.some((l) => !(l.piece.prices[currency] > 0))) return json({ error: "That gift card is in " + currency + ", and something in your cart isn't priced in " + currency + "." }, 400);
+    if (lines.some((l) => l.kind !== "gift" && !(l.piece.prices[currency] > 0))) return json({ error: "That gift card is in " + currency + ", and something in your cart isn't priced in " + currency + "." }, 400);
   }
 
   // Gift cards bought in this order are saved first as pending. They switch on when Stripe says the payment went through.
@@ -391,18 +392,18 @@ async function checkout(request, env) {
 
   let holdKey = "", opts = { giftIds };
   if (card) {
-    const total = lines.reduce((s, l) => s + Math.round(l.piece.prices[currency] * 100) * l.qty, 0);
+    const total = lines.reduce((s, l) => s + (l.kind === "gift" ? 0 : Math.round(l.piece.prices[currency] * 100) * l.qty), 0);
     const bal = await gcBalance(env, card.id);
     let d = Math.min(bal, total);
     const minCharge = GC_MIN_CHARGE[currency] || 50;
     const rest = total - d;
-    if (rest > 0 && rest < minCharge) d = bal >= total ? total : Math.max(0, total - minCharge);
+    if (!gifts.length && rest > 0 && rest < minCharge) d = bal >= total ? total : Math.max(0, total - minCharge);
     if (d <= 0) return json({ error: bal <= 0 ? "That gift card has nothing left on it." : "Your order is too small to use this gift card on." }, 400);
     const expiresAt = Math.floor(Date.now() / 1000) + 31 * 60; // Stripe lets a checkout run out after 30 minutes or more
     holdKey = crypto.randomUUID();
     if (!(await gcHold(env, card.id, d, holdKey, (expiresAt + 600) * 1000))) return json({ error: "That gift card doesn't have enough left." }, 400);
     // A Stripe coupon shows the gift card as its own line. If the Stripe key cannot make coupons, the amount comes off the item prices instead.
-    const coupon = env.GIFT_NO_COUPON === "1" ? null : await gcStripeCoupon(env, currency, d);
+    const coupon = env.GIFT_NO_COUPON === "1" || gifts.length ? null : await gcStripeCoupon(env, currency, d);
     if (coupon) opts.coupon = coupon; else opts.reduce = d;
     opts.expiresAt = expiresAt;
   }

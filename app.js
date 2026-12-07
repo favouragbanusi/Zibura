@@ -900,7 +900,101 @@
     var box = $("#cart");
     var msg = $("#cart-msg");
 
+    // Gift card code applied in this cart: { code, currency, balance (cents), last4 }.
+    var gcCard = null, gcErr = "";
+    var MIN_CHARGE = { CAD: 50, USD: 50, GBP: 30, EUR: 50, AUD: 50, AED: 200, ZAR: 1000, NGN: 10000 };
+    function setCur(c) {
+      if (currency === c) return;
+      currency = c; save(CUR_KEY, c);
+      var sel = $("#currency"); if (sel) sel.value = c;
+      syncCur(); applyPrices();
+    }
+    function cents(n) { return Math.round(n * 100); }
+    function renderGift() {
+      var cart = getCart();
+      var gifts = cart.filter(function (l) { return l.slug === "gift-card"; });
+      // Gift cards are bought in one currency. The cart follows it, so the amount on the card is the amount charged.
+      if (gifts.length) {
+        var gc = gifts[0].cur || currency;
+        var keep = cart.filter(function (l) { return l.slug !== "gift-card" || (l.cur || gc) === gc; });
+        if (keep.length !== cart.length) { cart = keep; setCart(cart); gcErr = "Gift cards in different currencies can't share an order, so we kept the first one."; gifts = cart.filter(function (l) { return l.slug === "gift-card"; }); }
+        if (gcCard && gcCard.currency !== gc) { gcCard = null; gcErr = "That gift card is in a different currency from the gift card in your cart. They can't share an order."; }
+        setCur(gcCard ? gcCard.currency : gc);
+      } else if (gcCard) setCur(gcCard.currency);
+      var rows = [];
+      cart.forEach(function (l, i) { if (l.slug === "gift-card" || bySlug(l.slug)) rows.push({ l: l, i: i }); });
+      if (!rows.length) {
+        box.className = "";
+        box.innerHTML = '<p class="empty">Your cart is empty. <a href="/shop/">Take a look around the shop</a>.</p>';
+        return;
+      }
+      box.className = "gx gx-cart";
+      var prodCents = 0, giftCents = 0, hasProd = false;
+      var lines = rows.map(function (x) {
+        var l = x.l, i = x.i;
+        if (l.slug === "gift-card") {
+          giftCents += cents(l.amount);
+          var who = l.forSelf ? "Sent to you by email" : "For " + esc(l.toName) + " (" + esc(l.toEmail) + ")";
+          return '<div class="gx-line"><div class="th">' + window.ZiGiftCard.card({ amount: String(l.amount), cur: l.cur || currency, cls: "thumb" }) + '</div>' +
+            '<div><span class="gx-nm">Zibura Gift Card</span><div class="d">' + esc(l.cur || currency) + " " + esc(l.amount) + ", " + who + '<br>Sent by email after payment</div>' +
+            '<div class="acts"><button type="button" class="gx-rm" data-act="rm" data-i="' + i + '">Remove</button></div></div>' +
+            '<div class="p">' + money(l.amount) + '</div></div>';
+        }
+        var p = bySlug(l.slug), line = p.prices[currency] * l.qty;
+        hasProd = true; prodCents += cents(line);
+        var img = p.photos && p.photos[0] ? '<img src="' + esc(p.photos[0]) + '" alt="">' : "";
+        return '<div class="gx-line"><a class="th" href="/product/' + esc(p.slug) + '/">' + img + '</a>' +
+          '<div><a class="gx-nm" href="/product/' + esc(p.slug) + '/">' + esc(p.name) + '</a><div class="d">' + esc(l.color) + (l.size ? ", " + esc(l.size) : "") + '</div>' +
+          '<div class="acts"><span class="gx-qty"><button type="button" data-act="dec" data-i="' + i + '" aria-label="Fewer">&minus;</button><span>' + l.qty + '</span><button type="button" data-act="inc" data-i="' + i + '" aria-label="More">+</button></span>' +
+          '<button type="button" class="gx-rm" data-act="rm" data-i="' + i + '">Remove</button></div></div>' +
+          '<div class="p">' + money(line) + '</div></div>';
+      }).join("");
+      var off = 0;
+      if (gcCard && hasProd) {
+        var bal = gcCard.balance;
+        off = Math.min(bal, prodCents);
+        var rest = prodCents - off, minc = MIN_CHARGE[currency] || 50;
+        if (!gifts.length && rest > 0 && rest < minc) off = bal >= prodCents ? prodCents : Math.max(0, prodCents - minc);
+      }
+      var total = prodCents + giftCents - off;
+      var codeBox = "";
+      if (hasProd) {
+        codeBox = '<div class="gx-gcf">' + (gcCard
+          ? '<div class="gx-applied"><div><b>Gift card ending ' + esc(gcCard.last4) + '</b>' + money((gcCard.balance - off) / 100) + ' stays on your card.</div><button type="button" id="gx-rmcode">Remove</button></div>'
+          : '<label for="gx-code">Got a gift card?</label><div class="inrow"><input class="gx-in" id="gx-code" placeholder="ZIB-XXXX-XXXX-XXXX" autocomplete="off"><button class="gx-btn" type="button" id="gx-apply">Apply</button></div>') +
+          (gcErr ? '<p class="gx-hint err" role="alert">' + esc(gcErr) + '</p>' : '') + '</div>';
+      }
+      var addgc = hasProd && !gifts.length ? '<div class="gx-addgc"><span>Buying for someone else too?</span><a href="/product/gift-card/">Add a gift card</a></div>' : "";
+      box.innerHTML = '<div class="gx-cart-grid"><div>' + lines + addgc + '</div><aside class="gx-sum"><h2>Summary</h2>' +
+        '<div class="gx-row"><span>Subtotal</span><span>' + money((prodCents + giftCents) / 100) + '</span></div>' +
+        (hasProd ? '<div class="gx-row"><span>Shipping</span><span>Free</span></div>' : "") + codeBox +
+        (off ? '<div class="gx-row gcr"><span>Gift card</span><span>&minus;' + money(off / 100) + '</span></div>' : "") +
+        '<div class="gx-row tot"><span>To pay</span><span>' + money(total / 100) + '</span></div>' +
+        '<button type="button" class="gx-btn full" id="checkout">Check out</button>' +
+        '<p class="gx-tiny">Tax is worked out at checkout. Payment is handled on a secure Stripe page. By checking out you agree to our <a href="/terms/">Terms</a>. See <a href="/shipping-returns/">Shipping and returns</a>.</p></aside></div>';
+      gcErr = "";
+    }
+    function applyCode() {
+      var inp = $("#gx-code"), btn = $("#gx-apply");
+      if (!inp || !inp.value.trim()) return;
+      btn.disabled = true;
+      fetch("/api/giftcard/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: inp.value.trim() }) })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (x) {
+          if (!x.ok) { gcErr = x.d.error || "That code doesn't match a gift card. Check the letters and try again."; }
+          else if (!(x.d.balance > 0)) { gcErr = "That gift card has nothing left on it."; }
+          else {
+            var g = getCart().filter(function (l) { return l.slug === "gift-card"; })[0];
+            if (g && (g.cur || currency) !== x.d.currency) gcErr = "That gift card is in " + x.d.currency + ", and the gift card in your cart is in " + (g.cur || currency) + ". They can't share an order.";
+            else gcCard = { code: inp.value.trim(), currency: x.d.currency, balance: x.d.balance, last4: x.d.last4 };
+          }
+          render();
+        })
+        .catch(function () { gcErr = "Something went wrong on our side. Try again in a moment."; render(); });
+    }
+
     function render() {
+      if (window.ZiGiftCard) { renderGift(); return; }
       var cart = getCart().filter(function (l) { return bySlug(l.slug); });
       if (!cart.length) {
         box.innerHTML = '<p class="empty">Your cart is empty. The Republic has plenty to show you. <a href="/shop/">Explore the collection</a>.</p>';
@@ -932,6 +1026,7 @@
       box.innerHTML = html;
     }
 
+    box.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "gx-code") { e.preventDefault(); applyCode(); } });
     box.addEventListener("click", function (e) {
       var t = e.target;
       var act = t.getAttribute && t.getAttribute("data-act");
@@ -945,13 +1040,15 @@
         render();
         return;
       }
+      if (t.id === "gx-apply") { applyCode(); return; }
+      if (t.id === "gx-rmcode") { gcCard = null; render(); return; }
       if (t.id === "checkout") {
         t.disabled = true;
         msg.textContent = "Sending you to the secure payment page.";
         fetch("/api/checkout", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ items: getCart(), currency: currency })
+          body: JSON.stringify({ items: getCart(), currency: currency, giftCode: gcCard ? gcCard.code : undefined })
         })
           .then(function (r) { return r.json(); })
           .then(function (d) {
