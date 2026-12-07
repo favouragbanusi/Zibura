@@ -2058,21 +2058,11 @@ body[data-page="policy"] .page-head h1::after, body[data-page="zicard"] .page-he
 .zs.act .zrip { animation: zrip 3.2s ease-out infinite; } .zs.act .zr2 { animation-delay: .8s; } .zs.act .zr3 { animation-delay: 1.6s; } .zs.act .zr4 { animation-delay: 2.4s; }
 @keyframes zrip { 0% { transform: scale(.4); opacity: .9; } 100% { transform: scale(3.2); opacity: 0; } }
 .zs .dr { stroke-dasharray: 1; stroke-dashoffset: 1; fill: none; }
-.zs-2 .dr { stroke: var(--g); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 .zs.act .dr { animation: zdraw 2.2s .2s cubic-bezier(.5, .1, .2, 1) forwards; }
 @keyframes zdraw { to { stroke-dashoffset: 0; } }
 .zs .zsp { fill: var(--sk); opacity: 0; } .zs.act .zsp { animation: zpop .6s 1.6s forwards; } .zs.act .zs2 { animation-delay: 1.9s; } .zs.act .zs3 { animation-delay: 2.2s; }
 @keyframes zpop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
-.zt { position: relative; width: min(100%, 380px); height: 260px; }
-.zt span { position: absolute; left: 50%; padding: 10px 18px; border: 2px solid var(--sk); border-radius: 999px; color: var(--sk); font-weight: 600; font-size: clamp(15px, 2vw, 19px); white-space: nowrap; background: #111c44; opacity: 0; transform: translate(-50%, -140%) rotate(0); }
-.zt .zt1 { top: 6px; --r: -6deg; } .zt .zt2 { top: 72px; --r: 5deg; } .zt .zt3 { top: 138px; --r: -4deg; } .zt .zt4 { top: 204px; --r: 6deg; }
-.zs.act .zt span { animation: ztag .7s cubic-bezier(.3, 1.4, .5, 1) forwards; } .zs.act .zt2 { animation-delay: .5s; } .zs.act .zt3 { animation-delay: 1s; } .zs.act .zt4 { animation-delay: 1.5s; }
-@keyframes ztag { to { opacity: 1; transform: translate(-50%, 0) rotate(var(--r)); } }
-.zf { position: relative; width: 150px; height: 200px; }
-.zf i { position: absolute; inset: 0; border-radius: 20px; transform-origin: 50% 110%; transition: transform .9s cubic-bezier(.3, 1.2, .4, 1); border: 2px solid rgba(255, 255, 255, .25); }
-.zf .zc1 { background: var(--g); } .zf .zc2 { background: repeating-linear-gradient(135deg, #f2f7fd 0 12px, #dbe7f7 12px 24px); } .zf .zc3 { background: radial-gradient(circle at 30% 30%, #6a88cc 0 14px, transparent 15px) 0 0 / 34px 34px, #3b5aa8; } .zf .zc4 { background: #fff; } .zf .zc5 { background: #111c44; border-color: var(--g); }
-.zs.act .zf .zc1 { transform: rotate(-32deg) translateX(-26px); } .zs.act .zf .zc2 { transform: rotate(-16deg) translateX(-12px); } .zs.act .zf .zc4 { transform: rotate(16deg) translateX(12px); } .zs.act .zf .zc5 { transform: rotate(32deg) translateX(26px); }
-.zs-5 .zflag { transform-origin: 100px 120px; transform: scaleX(0); } .zs-5.act .zflag { animation: zunf 1.2s .3s cubic-bezier(.3, 1.1, .4, 1) forwards; }
+.zs-5 .zflag { transform-origin: 100px 120px; transform: scaleX(0); } .zs-5 .zflag.in { animation: zunf 1.2s cubic-bezier(.3, 1.1, .4, 1) forwards; }
 @keyframes zunf { to { transform: scaleX(1); } }
 .zcards { position: relative; width: min(100%, 360px); height: 230px; }
 .zcards > div { position: absolute; left: 50%; width: 220px; padding: 22px 20px; border-radius: 26px; text-align: left; display: grid; gap: 2px; }
@@ -2080,27 +2070,81 @@ body[data-page="policy"] .page-head h1::after, body[data-page="zicard"] .page-he
 .zcards .zca { top: 0; border: 2px solid var(--mu); color: var(--mu); transform: translateX(-50%) rotate(-4deg); transition: opacity .8s .6s, transform .8s .6s; }
 .zcards .zcb { top: 92px; background: var(--g); color: #111c44; transform: translateX(-50%) rotate(3deg) scale(.6); opacity: 0; }
 .zcards .zcb svg { position: absolute; right: 18px; top: 18px; width: 34px; height: 34px; }
-.zs.act .zcards .zca { opacity: .45; transform: translateX(-50%) translateY(-8px) rotate(-6deg) scale(.92); }
-.zs.act .zcards .zcb { animation: zcb .8s 1s cubic-bezier(.3, 1.5, .5, 1) forwards; }
+.zcards .zca { opacity: 0; } .zcards .zca.in { opacity: 1; transition: opacity .6s, transform .8s; }
+.zcards .zca.in:has(~ .zcb.in) { opacity: .45; transform: translateX(-50%) translateY(-8px) rotate(-6deg) scale(.92); }
+.zcards .zcb.in { animation: zcb .8s cubic-bezier(.3, 1.5, .5, 1) forwards; }
 @keyframes zcb { to { opacity: 1; transform: translateX(-50%) rotate(3deg) scale(1); } }
-.zs-7 .zstp { transform-origin: 150px 150px; opacity: 0; } .zs-7 svg { max-width: 300px; }
-.zs-7.act .zstp { animation: zstamp 1s .2s cubic-bezier(.2, 1.3, .4, 1) forwards; }
-@keyframes zstamp { 0% { opacity: 0; transform: scale(2.4) rotate(-30deg); } 60% { opacity: 1; transform: scale(.94) rotate(-10deg); } 100% { opacity: 1; transform: scale(1) rotate(-8deg); } }
+
 .zs-8 { background: #f0b04a !important; color: #111c44; }
 .zs-8 .zs-t { font-size: clamp(40px, 9vw, 130px); line-height: .98; letter-spacing: -.04em; max-width: 13em; position: relative; z-index: 1; }
 .zs-8 .zw { opacity: .25; } .zs.read.zs-8 .zw, .zn.vo .zs-8 .zw.on { opacity: 1; } .zs-8 .zw.now { color: #111c44; }
 .zs-8 .zart { position: absolute; inset: 0; width: auto; min-height: 0; align-self: stretch; pointer-events: none; display: grid; align-content: space-around; overflow: hidden; }
-.zm { display: grid; gap: 4vh; width: 100%; } .zm div { white-space: nowrap; overflow: hidden; } .zm span { display: inline-block; font-family: var(--serif); font-weight: 800; font-size: clamp(70px, 13vw, 190px); line-height: 1; letter-spacing: -.03em; color: transparent; -webkit-text-stroke: 2px rgba(17, 28, 68, .18); animation: zmq 38s linear infinite paused; }
+.zm { display: grid; gap: 4vh; width: 100%; } .zm div { white-space: nowrap; overflow: hidden; } /* Outline lettering: the stroke sits under a filled copy, so only the outside edge shows and the joins inside each letter stay hidden */
+.zm span { display: inline-block; position: relative; font-family: var(--serif); font-weight: 800; font-size: clamp(70px, 13vw, 190px); line-height: 1; letter-spacing: -.03em; color: transparent; -webkit-text-stroke: 5px #cf9a48; animation: zmq 38s linear infinite paused; }
+.zm span::after { content: attr(data-t); position: absolute; left: 0; top: 0; color: #f0b04a; -webkit-text-stroke: 0; white-space: nowrap; }
 .zm .rev span { animation-direction: reverse; } .zs-8.act .zm span { animation-play-state: running; }
 @keyframes zmq { to { transform: translateX(-50%); } }
 .zgl .dr { stroke-width: 2.5; } .zs-9.act .dr { animation-duration: 2.6s; }
 .zor { transform-origin: 200px 150px; } .zs-9.act .zo1 { animation: zorb 14s linear infinite; } .zs-9.act .zo2 { animation: zorb 9s linear infinite reverse; } .zs-9.act .zo3 { animation: zorb 11s linear infinite; }
 @keyframes zorb { to { transform: rotate(360deg); } }
-.zs-10 .glow { opacity: 0; } .zs-10.act .glow { animation: zglow 2s 2.2s forwards; } @keyframes zglow { to { opacity: .22; } }
-.zsig { margin: 0; font-family: "Mrs Saint Delafield", cursive; font-size: clamp(110px, 20vw, 230px); line-height: 1; color: var(--g); transform: rotate(-4deg); clip-path: inset(0 100% 0 0); }
-.zs-11.act .zsig { animation: zwrite 2.4s .3s ease-out forwards; } @keyframes zwrite { to { clip-path: inset(0 0 0 0); } }
+.zsig { margin: 0; font-family: "Mrs Saint Delafield", cursive; font-size: clamp(96px, 19vw, 220px); line-height: 1.3; color: var(--g); max-width: 100%; }
+.zsig span { display: inline-block; padding: .12em .5em .28em .55em; transform: rotate(-4deg); clip-path: inset(-20% 100% -20% 0); }
+.zs-11.act .zsig span { animation: zwrite 2.4s .3s ease-out forwards; } @keyframes zwrite { to { clip-path: inset(-20% -10% -20% 0); } }
 .zrole { margin: 6px 0 0; letter-spacing: .14em; text-transform: uppercase; font-size: 13px; color: var(--mu); font-weight: 600; }
-.zs-11 .zart { display: block; text-align: center; }
+.zs-11 .zart { display: block; text-align: center; width: 100%; max-width: none; }
+
+/* Founder note v2: graphics that appear on their words. Lx.js adds .in when the cue word is spoken, or in turn when reading. */
+/* Hanger: drawn outline, then a polished gold body and a gentle swing from the hook */
+.zhg { max-height: 40vh; }
+.zhg .zhg-real { opacity: 0; } .zs.act .zhg.drawn .zhg-real { animation: zfill 1.1s ease forwards; } @keyframes zfill { to { opacity: 1; } }
+.zhg .zhg-pen { opacity: 0; filter: drop-shadow(0 0 6px #f0b04a); } .zhg.drawing .zhg-pen { opacity: 1; }
+.zhg .zhg-ol { transition: opacity .9s .5s; } .zhg.drawn .zhg-ol { opacity: 0; }
+.zhg .zhg-sh { opacity: .45; }
+.zhg .zhg-sw { transform-origin: 191px 46px; } .zs.act .zhg.drawn .zhg-sw { animation: zswing 4.6s 1.2s ease-in-out infinite; }
+@keyframes zswing { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(3.5deg); } 75% { transform: rotate(-3.5deg); } }
+/* Tags: a cleaner label look */
+/* Swing tags on a rail */
+.zt { position: relative; width: min(100%, 520px); height: 236px; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .35)); }
+.zt::before { content: ""; position: absolute; left: 4%; right: 4%; top: 0; height: 4px; border-radius: 4px; background: linear-gradient(#eef2fa, #8e9cc0); }
+.zt span { position: absolute; top: 2px; display: grid; justify-items: center; transform: translateX(-50%); transform-origin: 50% 0; opacity: 0; }
+.zt span i { display: block; width: 1.5px; height: var(--l); background: #d2eaff; opacity: .8; }
+.zt span b { display: block; margin-top: -8px; padding: 22px 16px 13px; background: linear-gradient(180deg, #fbf7ee, #efe6d2); color: #111c44; font-family: var(--serif); font-weight: 700; font-size: clamp(14px, 1.9vw, 18px); white-space: nowrap; letter-spacing: -.01em; clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%, 0 14px); -webkit-mask: radial-gradient(circle 4.5px at 50% 11px, transparent 98%, #000 100%); mask: radial-gradient(circle 4.5px at 50% 11px, transparent 98%, #000 100%); }
+.zt .zt1 { left: 17%; --l: 16px; --r: -3deg; } .zt .zt2 { left: 39%; --l: 104px; --r: 2deg; } .zt .zt3 { left: 61%; --l: 26px; --r: 3deg; } .zt .zt4 { left: 83%; --l: 116px; --r: -2deg; }
+.zt span.in { animation: ztag 1.3s cubic-bezier(.3, 1, .4, 1) forwards; }
+@keyframes ztag { 0% { opacity: 0; transform: translateX(-50%) translateY(-18px) rotate(0); } 25% { opacity: 1; transform: translateX(-50%) rotate(9deg); } 55% { transform: translateX(-50%) rotate(-5deg); } 80% { transform: translateX(-50%) rotate(2deg); } 100% { opacity: 1; transform: translateX(-50%) rotate(var(--r)); } }
+/* Open doorway onto a night sky */
+.zsk .zsk-fr { stroke: var(--g); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.zsk .zsk-fl { stroke: #9fb0d8; stroke-width: 3; stroke-linecap: round; }
+.zsk .zsk-in, .zsk .zsk-stars, .zsk .zsk-pl, .zsk .zsk-beam, .zsk .zsk-v { opacity: 0; transition: opacity 1s ease, transform 1.2s cubic-bezier(.3, 1.2, .4, 1); }
+.zsk .zsk-in.in, .zsk .zsk-stars.in, .zsk .zsk-beam.in { opacity: 1; }
+.zsk .zsk-pl { transform: translateY(14px); } .zsk .zsk-pl.in { opacity: 1; transform: none; }
+.zsk .zsk-st { fill: #fff; } .zs.act .zsk .zsk-st { animation: ztw 2.4s ease-in-out infinite; animation-delay: var(--d); } @keyframes ztw { 50% { opacity: .25; } }
+.zsk .zsk-v { fill: var(--g); transform: scale(.6); transform-origin: 200px 150px; } .zsk .zsk-v.in { opacity: 1; transform: none; }
+/* Flag shading and pole */
+.zfl { max-height: 40vh; }
+/* Stamp on paper */
+/* Free will gauge */
+.zgg { max-height: 42vh; }
+.zgg .zgg-nd { transform-box: view-box; transform-origin: 200px 168px; transform: rotate(-90deg); }
+.zgg .zgg-nd.in { animation: zneedle 2.6s cubic-bezier(.2, .9, .3, 1) forwards, zquiver .18s 2.6s linear infinite alternate; }
+@keyframes zneedle { 0% { transform: rotate(-90deg); } 45% { transform: rotate(99deg); } 60% { transform: rotate(90deg); } 75% { transform: rotate(97deg); } 100% { transform: rotate(95deg); } }
+@keyframes zquiver { from { transform: rotate(94deg); } to { transform: rotate(96.5deg); } }
+.zgg .zgg-full { opacity: .25; } .zs.act .zgg .zgg-nd.in ~ .zgg-full, .zgg:has(.zgg-nd.in) .zgg-full { opacity: 1; filter: drop-shadow(0 0 6px #f0b04a); transition: opacity .6s .9s; }
+.zgg .zgg-bt { transform-box: view-box; transform-origin: 200px 246px; }
+.zgg .zgg-led, .zgg .zgg-ic, .zgg .zgg-tx { transition: stroke .3s, fill .3s, filter .3s; }
+.zgg .zgg-bt.in { animation: zpress .5s ease; } .zgg .zgg-bt.in .zgg-led { stroke: #f0b04a; filter: drop-shadow(0 0 6px #f0b04a); } .zgg .zgg-bt.in .zgg-ic { stroke: #f0b04a; } .zgg .zgg-bt.in .zgg-tx { fill: #f0b04a; }
+@keyframes zpress { 40% { transform: scale(.93); } 100% { transform: scale(1); } }
+.zs-7 .zart { min-height: clamp(200px, 36vh, 360px); }
+/* House */
+.zho .zho-wall { fill: #1d2f6e; opacity: 0; } .zho [data-cue].in .zho-wall { animation: zfade2 1s 2.5s forwards; } @keyframes zfade2 { to { opacity: 1; } }
+.zho .zho-lit { fill: #f0b04a; opacity: 0; } .zho [data-cue].in .zho-lit { animation: zlit 1.2s 3s forwards; } @keyframes zlit { to { opacity: .85; } }
+.zho .zho-kn { opacity: 0; } .zho [data-cue].in .zho-kn { animation: zfill .4s 3.3s forwards; }
+/* Cued drawings draw on their word, and wait until then */
+.zs [data-cue]:not(.in) .dr { animation: none; }
+/* Follow along chip, shown while the voice plays and the reader has scrolled away */
+.zfollow { position: fixed; z-index: 41; left: 50%; bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 78px); transform: translateX(-50%); font: inherit; font-weight: 700; font-size: 15px; padding: 11px 20px; border: 0; border-radius: 999px; background: #f2f7fd; color: #111c44; cursor: pointer; box-shadow: 0 12px 28px rgba(0, 0, 0, .35); }
+.zfollow[hidden] { display: none; }
+.zfollow:focus-visible { outline: 3px solid var(--g); outline-offset: 3px; }
 /* player bar */
 .zbar { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); bottom: max(14px, env(safe-area-inset-bottom, 0px)); width: min(560px, calc(100% - 28px)); display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 12px; padding: 10px 18px 10px 10px; background: rgba(17, 28, 68, .92); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px; color: #fff; box-shadow: 0 18px 40px rgba(0, 0, 0, .35); }
 .zbar[hidden] { display: none; }
@@ -2113,12 +2157,12 @@ body[data-page="policy"] .page-head h1::after, body[data-page="zicard"] .page-he
 .ztrack b { position: absolute; top: -3px; width: 2px; height: 12px; background: rgba(255, 255, 255, .4); }
 .zns { text-align: center; color: var(--mu); }
 @media (max-width: 640px) { .zbar { grid-template-columns: auto 1fr auto; } .zbar .ztime:first-of-type { display: none; } .zart { min-height: clamp(160px, 28vh, 280px); } }
-@media (prefers-reduced-motion: reduce) { .zs *, .zs { animation: none !important; } .zs .dr { stroke-dashoffset: 0; } .zs-5 .zflag, .zs-7 .zstp, .zt span, .zcards .zcb { opacity: 1; transform: none; } .zt span { position: static; display: block; margin: 8px auto; width: fit-content; } .zt { height: auto; } .zsig { clip-path: none; } .zf i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .zs *, .zs { animation: none !important; transition: none !important; } .zs .dr { stroke-dashoffset: 0; } .zs-5 .zflag, .zstp, .zt span, .zcards .zcb, .zcards .zca, .zhg-real, .zsk-in, .zsk-stars, .zsk-pl, .zsk-beam, .zsk-v, .zho-kn, .zsp { opacity: 1 !important; transform: none !important; } .zsig span { clip-path: none; } .zho .zho-wall { opacity: 1 !important; } .zhg .zhg-ol { display: none; } .zs .zgg .zgg-nd { transform: rotate(95deg) !important; } .zgg .zgg-full { opacity: 1; } .zhg .zhg-real { clip-path: none !important; } .zs .zt span { transform: translateX(-50%) rotate(var(--r)) !important; } .zho .zho-lit { opacity: .85 !important; } }
 
 .zs.zlong .zs-t { font-size: clamp(21px, 3.1vw, 42px); max-width: 24em; }
 .zs.zxlong .zs-t { font-size: clamp(19px, 2.6vw, 35px); max-width: 26em; }
 .zs.zlong .zart, .zs.zxlong .zart { min-height: clamp(130px, 24vh, 250px); }
-.zs.zlong .zt, .zs.zxlong .zt { transform: scale(.78); transform-origin: top center; height: 210px; }
+.zs.zlong .zt, .zs.zxlong .zt { height: 200px; } .zs.zlong .zt .zt2, .zs.zxlong .zt .zt2 { --l: 94px; } .zs.zlong .zt .zt4, .zs.zxlong .zt .zt4 { --l: 102px; }
 @media (max-width: 640px) { .zs.zlong .zs-t { font-size: clamp(20px, 5.4vw, 30px); } .zs.zxlong .zs-t { font-size: clamp(18px, 4.9vw, 27px); } }
 
 /* Waitlist hero: zoom in on her face so the bag stays out of view */
