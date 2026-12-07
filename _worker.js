@@ -1397,7 +1397,10 @@ async function gateSubmit(request, env) {
   const back = gatedPath(next) ? next.replace(/[^a-z0-9\/-]/gi, "") : "/the-link/";
   if (!safeEqual(given, pw)) return gatePage(true, back);
   const token = await gateToken(env);
-  return new Response(null, { status: 303, headers: { location: back, "cache-control": "no-store", "set-cookie": `zibura_link=${token}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax` } });
+  const res = new Response(null, { status: 303, headers: { location: back, "cache-control": "no-store", "set-cookie": `zibura_link=${token}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax` } });
+  // A short cookie tells The Link page to play the eye loading screen once more, right after the password.
+  res.headers.append("set-cookie", "zibura_in=1; Path=/; Max-Age=120; Secure; SameSite=Lax");
+  return res;
 }
 
 async function route(request, env) {
