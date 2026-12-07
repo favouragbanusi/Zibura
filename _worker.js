@@ -1,7 +1,8 @@
 // Handles the two store functions and serves every other page as a static file.
 const CURRENCIES = ["CAD", "USD", "GBP", "EUR", "AUD", "AED", "ZAR", "NGN"];
 const CURRENCY_BY_COUNTRY = { CA: "CAD", US: "USD", GB: "GBP", NG: "NGN", AU: "AUD", AE: "AED", ZA: "ZAR", DE: "EUR", FR: "EUR", IE: "EUR", ES: "EUR", IT: "EUR", NL: "EUR", BE: "EUR", PT: "EUR", AT: "EUR", FI: "EUR", GR: "EUR" };
-const SHIP_TO = ["CA", "US", "GB", "NG"];
+// Ship to every country that has a checkout currency, so anyone who can pay can also get their order.
+const SHIP_TO = Object.keys(CURRENCY_BY_COUNTRY);
 
 function json(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), {
