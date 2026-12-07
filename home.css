@@ -1112,3 +1112,10 @@
 @media (min-width: 1100px) { .zh-hero-copy { max-width: 560px !important; } .zh-h1 .zh-l1, .zh-h1 .zh-l2 { white-space: nowrap !important; } }
 @media (min-width: 1700px) { .zh-hero-copy { max-width: 680px !important; } }
 @media (min-width: 1100px) { .zh-hero .zh-hero-copy p.zh-sub { max-width: 26em !important; } }
+
+/* Passport data page, round 4: specimen watermark and a calmer, official look */
+.zh-d2-spec { position: absolute; left: 50%; top: 52%; translate: -50% -50%; rotate: -24deg; font: 700 17cqw/1 var(--zf, "Bricolage Grotesque", sans-serif); letter-spacing: .1em; color: rgba(27,42,92,.09); pointer-events: none; z-index: 0; white-space: nowrap; }
+.zh-d2-f span, .zh-d2-grid span { position: relative; z-index: 1; }
+.zh-d2-top b { letter-spacing: .24em; }
+.zh-in-f i b { display: block; margin-top: 3px; font: 600 1.45em/1.1 "Public Sans", sans-serif; letter-spacing: .05em; opacity: 1.4; color: rgba(27,42,92,.9); white-space: nowrap; }
+.zh-in-f { bottom: 9% !important; }
