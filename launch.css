@@ -2096,11 +2096,12 @@ body[data-page="policy"] .page-head h1::after, body[data-page="zicard"] .page-he
 /* Founder note v2: graphics that appear on their words. Lx.js adds .in when the cue word is spoken, or in turn when reading. */
 /* Hanger: drawn outline, then a polished gold body and a gentle swing from the hook */
 .zhg { max-height: 40vh; }
-.zhg .zhg-real { opacity: 0; } .zs.act .zhg.drawn .zhg-real { animation: zfill 1.1s ease forwards; } @keyframes zfill { to { opacity: 1; } }
-.zhg .zhg-pen { opacity: 0; filter: drop-shadow(0 0 6px #f0b04a); } .zhg.drawing .zhg-pen { opacity: 1; }
-.zhg .zhg-ol { transition: opacity .9s .5s; } .zhg.drawn .zhg-ol { opacity: 0; }
+.zhg .zhg-real { opacity: 0; clip-path: inset(0 0 100% 0); } .zs.act .zhg .zhg-real { animation: zreveal 1.1s 2.5s cubic-bezier(.5, 0, .2, 1) forwards; }
+@keyframes zreveal { 0% { opacity: 1; clip-path: inset(0 0 100% 0); } 100% { opacity: 1; clip-path: inset(-20% -20% -20% -20%); } }
+.zhg .zhg-ol .dr { stroke-width: 2.6; } .zs.act .zhg .o1 { animation-duration: 1s; animation-delay: .2s; } .zs.act .zhg .o2 { animation-duration: 1.8s; animation-delay: .9s; animation-timing-function: cubic-bezier(.45, .05, .35, 1); } .zs.act .zhg .o3 { animation-duration: 1s; animation-delay: 1.9s; }
+.zs.act .zhg .zhg-ol { animation: zout .7s 3.2s ease forwards; } @keyframes zout { to { opacity: 0; } }
 .zhg .zhg-sh { opacity: .45; }
-.zhg .zhg-sw { transform-origin: 191px 46px; } .zs.act .zhg.drawn .zhg-sw { animation: zswing 4.6s 1.2s ease-in-out infinite; }
+.zhg .zhg-sw { transform-origin: 191px 46px; } .zs.act .zhg .zhg-sw { animation: zswing 4.6s 3.6s ease-in-out infinite; }
 @keyframes zswing { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(3.5deg); } 75% { transform: rotate(-3.5deg); } }
 /* Tags: a cleaner label look */
 /* Swing tags on a rail */
