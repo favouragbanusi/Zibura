@@ -714,7 +714,6 @@ ${sale ? "" : closeBlock("lb", false)}
   <div class="rb-charter-head" data-reveal>
     <h2 class="rb-h2">${T("rep.ch-h", "What we stand for.")}</h2>
     <p class="rb-body">${T("rep.ch-l", "Every country has its founding principles. We have ours. They’re rather important around here.")}</p>
-    <p class="rb-it rep-script">${T("rep.ch-s", "The Founding Principles of Zi Republic")}</p>
   </div>
   <ol class="rb-prin">${PRINCIPLES.map((p, i) => `<li data-reveal><span class="n">0${i + 1}</span><div><h3>${p[0]}</h3><p>${p[1]}</p></div></li>`).join("")}</ol>
 </div></section>

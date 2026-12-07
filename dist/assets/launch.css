@@ -773,9 +773,6 @@ html.js .rp .m { display: none; } html.js .rp .m.show { display: block; animatio
 @media (max-width: 760px) { .qz-cards { grid-template-columns: minmax(0, 1fr); max-width: 440px; margin-inline: auto; width: 100%; } .qz-card, .qz-card.alt { border-radius: 8px 44px 44px 44px; aspect-ratio: 4 / 4.6; } .qz-card.alt { border-radius: 44px 8px 44px 44px; } }
 @media (prefers-reduced-motion: reduce) { .qz .qz-bub, .qz .qz-bub em { opacity: 1 !important; transform: none !important; animation: none !important; } .qz:not(.in) .qz-card { opacity: 1; transform: none; } }
 /* The footer keeps the plain cursor */
-.cur-footer .cur-dot, .cur-footer .cur-ring, .cur-footer .cur-label, .cur-footer .cur-trail { display: none !important; }
-.has-cursor.cur-footer .site-footer, .has-cursor.cur-footer .site-footer * { cursor: auto !important; }
-.has-cursor.cur-footer .site-footer a, .has-cursor.cur-footer .site-footer button { cursor: pointer !important; }
 .site-footer a, .site-footer .soc, .site-footer .btn { transition: none; }
 .site-footer a:hover, .site-footer a:focus-visible, .site-footer .top a:hover { transform: none !important; }
 
@@ -1962,7 +1959,7 @@ body[data-page="cart"] .page-head h1, body[data-page="account"] .page-head h1 { 
 @media (max-width: 700px) { .policy > section { grid-template-columns: 1fr; gap: 8px; } }
 
 /* Zi Residency */
-body[data-page="zicard"] .steps { gap: 14px; }
+body[data-page="zicard"] .steps { gap: 14px; padding-left: 0; list-style: none; }
 body[data-page="zicard"] .steps li { grid-template-columns: 52px 1fr; align-items: start; gap: 16px; padding: 20px 22px; border-radius: 20px; background: #eef2fb; border: 1px solid rgba(20, 33, 77, .07); }
 body[data-page="zicard"] .steps li::before { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--navy, #111c44); color: #fff; font-size: 18px; font-family: inherit; font-weight: 600; }
 body[data-page="zicard"] .steps b { font-weight: 600; font-size: 18px; letter-spacing: -.02em; margin-bottom: 4px; }
@@ -1974,7 +1971,7 @@ body[data-page="zicard"] .plain-list dt { font-weight: 600; }
 body[data-page="zicard"] .plain-list > div { padding: 18px 0; border-top: 1px solid rgba(255, 255, 255, .14); }
 body[data-page="zicard"] .plain-list > div:first-child { border-top: 0; }
 .flip .zc { background: transparent !important; box-shadow: none !important; display: block; width: 100%; height: auto; filter: drop-shadow(0 22px 34px rgba(17, 28, 68, .22)); }
-.flip .hint { text-align: center; margin-top: 14px; opacity: .6; }
+.flip .hint { text-align: center; margin-top: 14px; opacity: .85; }
 .flip .zc { padding: 0 !important; }
 table.rights th + th, table.rights td + td { border-left: 0; padding-left: 0; }
 table.rights th:not(:first-child), table.rights td:not(:first-child) { border-left: 1px solid rgba(20, 33, 77, .08); padding-left: 16px; }
@@ -1988,7 +1985,7 @@ body[data-page="policy"] .page-head h1::after, body[data-page="zicard"] .page-he
 @media (pointer: coarse) { .crumbs a, .crumbs span { min-height: 44px; } .crumbs { row-gap: 0; } }
 
 /* ===== Launch sub pages (How We Linked, New city, Who's your link, Which link): navy head, bold title ===== */
-.lx-hd { background: radial-gradient(80% 120% at 85% -10%, #2a3d84 0, transparent 60%), linear-gradient(160deg, #1a2a63, #111c44 65%); border-radius: 0 0 clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px); padding-bottom: clamp(36px, 5vw, 72px); margin-bottom: clamp(44px, 6vw, 84px); }
+.lx-hd { background: radial-gradient(80% 120% at 85% -10%, #2a3d84 0, transparent 60%), linear-gradient(160deg, #1a2a63, #111c44 65%); border-radius: 0; padding-bottom: clamp(36px, 5vw, 72px); margin-bottom: clamp(44px, 6vw, 84px); }
 .lx-hd .lx-pc-grid { padding-top: clamp(12px, 2vw, 32px); padding-bottom: 0; }
 .lx-hd .crumbs, .lx-hd .crumbs a { color: rgba(255, 255, 255, .72); }
 .lx-hd .crumbs span:last-child { color: #fff; }
@@ -2197,3 +2194,12 @@ body[data-page="zicard"] .steps li { margin: 0; }
 @media (max-width: 760px) { body[data-page="zicard"] .steps li { grid-template-columns: 40px 1fr; padding: 18px; gap: 14px; } body[data-page="zicard"] .steps li::before { width: 38px; height: 38px; } }
 .rb-box .bx3 .f { background: linear-gradient(155deg, #ffffff 0%, #f8f9fc 55%, #eceff6 100%) !important; }
 .rb-box .bx3 .f.lid-top { background: linear-gradient(150deg, #ffffff, #f3f5fa) !important; }
+
+/* Box v3: face shading and a grounded shadow */
+.rb-box .bx3 .f.front { background: linear-gradient(160deg, #ffffff 0%, #f4f6fb 50%, #dde3ee 100%) !important; box-shadow: inset 0 0 0 1px #fff, inset -14px 0 26px -14px rgba(20,33,77,.18), inset 0 -34px 44px -26px rgba(20,33,77,.25) !important; }
+.rb-box .bx3 .f.right { background: linear-gradient(170deg, #cdd6e6 0%, #aab7cf 100%) !important; box-shadow: inset 12px 0 26px -10px rgba(20,33,77,.38), inset 0 -30px 40px -24px rgba(20,33,77,.3) !important; }
+.rb-box .bx3 .f.lid-top { background: linear-gradient(145deg, #ffffff 0%, #f1f4fa 60%, #e1e7f1 100%) !important; box-shadow: inset 0 0 0 1px #fff, inset 0 0 0 10px rgba(20,33,77,.04), inset 0 -16px 30px -14px rgba(20,33,77,.16) !important; }
+.rb-box .bx3 .f.left, .rb-box .bx3 .f.back { background: linear-gradient(160deg, #d9e0ec, #b7c3d8) !important; }
+.rb-box .bx3-floor { top: 74%; left: 52%; width: 92%; height: 24%; translate: -50% 0; background: radial-gradient(closest-side, rgba(4,8,24,.85), rgba(4,8,24,.45) 55%, rgba(4,8,24,0)); filter: blur(14px); opacity: 1; z-index: 0; }
+.rb-box .bx3.shut .bx3-floor { opacity: 1; }
+.rb-box .bx3-stage { filter: drop-shadow(0 18px 18px rgba(4,8,24,.35)); }

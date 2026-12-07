@@ -334,7 +334,7 @@ async function checkout(request, env) {
   let currency = CURRENCIES.includes(body.currency) ? body.currency : "USD";
   const items = Array.isArray(body.items) ? body.items.slice(0, 50) : [];
   if (items.length === 0) {
-    return json({ error: "Your cart is empty. The Republic has plenty to show you." }, 400);
+    return json({ error: "Your cart is empty. Take a look around the shop." }, 400);
   }
 
   const origin = new URL(request.url).origin;
@@ -460,7 +460,7 @@ async function confirmOrder(request, env) {
   const row = await (who ? env.DB.prepare("SELECT id FROM orders WHERE stripe_session = ? AND user_id = ?").bind(id, who.id) : env.DB.prepare("SELECT id FROM orders WHERE stripe_session = ?").bind(id)).first();
   try { await giftCardsPaid(env, s); } catch (e) { console.log("Gift card follow up failed", String(e)); }
   try { await finalizeOrder(env, id); } catch (e) { console.log("Order follow up failed", String(e)); }
-  return json({ ok: true, number: row ? orderNo(row.id) : "" });
+  return json({ ok: true, number: row ? orderNo(row.id) : "", total: s.amount_total || 0, currency: String(s.currency || "cad").toUpperCase() });
 }
 
 // Runs once per paid order: confirmation email to the buyer, a note to you, and the buyer added to Brevo. Safe to call twice.
@@ -1381,7 +1381,7 @@ function hasGateCookie(request, token) {
 }
 function gatePage(wrong) {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>The Link | Zibura</title>
-<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111C44;color:#fff;font-family:"Public Sans",system-ui,sans-serif;padding:24px}main{width:100%;max-width:380px;text-align:center}h1{font-family:"Bricolage Grotesque","Public Sans",system-ui,sans-serif;font-size:34px;line-height:1.1;margin:0 0 10px}p{margin:0 0 22px;color:#D2EAFF;line-height:1.5}form{display:grid;gap:12px}input{font:inherit;font-size:18px;padding:14px 16px;border-radius:999px;border:2px solid #D2EAFF;background:transparent;color:#fff;text-align:center;letter-spacing:.08em}input:focus{outline:3px solid #FFCE1B;outline-offset:2px}button{font:inherit;font-weight:600;font-size:17px;padding:14px 16px;border-radius:999px;border:0;background:#FFCE1B;color:#111C44;cursor:pointer}.e{color:#FFCE1B;margin:0 0 12px}</style></head>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111C44;color:#fff;font-family:"Public Sans",system-ui,sans-serif;padding:24px}main{width:100%;max-width:380px;text-align:center}h1{font-family:"Bricolage Grotesque","Public Sans",system-ui,sans-serif;font-size:34px;line-height:1.1;margin:0 0 10px}p{margin:0 0 22px;color:#D2EAFF;line-height:1.5}form{display:grid;gap:12px}input{font:inherit;font-size:18px;padding:14px 16px;border-radius:999px;border:2px solid #D2EAFF;background:transparent;color:#fff;text-align:center;letter-spacing:.08em}input:focus{outline:3px solid #F0B04A;outline-offset:2px}button{font:inherit;font-weight:600;font-size:17px;padding:14px 16px;border-radius:999px;border:0;background:#F0B04A;color:#111C44;cursor:pointer}.e{color:#fff;font-weight:600;margin:0 0 12px}</style></head>
 <body><main id="main"><h1>The Link is almost here.</h1><p>Enter the password to come in.</p>${wrong ? '<p class="e">That password is not right. Try again.</p>' : ""}
 <form method="post" action="/api/the-link-access"><input type="password" name="password" aria-label="Password" autocomplete="off" autofocus required><button type="submit">Come in</button></form></main></body></html>`;
   return new Response(html, { status: 401, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } });
