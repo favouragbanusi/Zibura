@@ -1204,3 +1204,9 @@
 .zh-ef-r { background: linear-gradient(260deg, #0e1738, #111C44 70%) !important; }
 .zh-ef-b { background: linear-gradient(180deg, #16244f 0%, #111C44 60%, #0f1a3e 100%) !important; }
 .zh-env .zh-env-front { box-shadow: none !important; }
+
+/* Passport cover in exact Zibura Blue, lifted off the matching background */
+.zh-pp .zh-book .zh-cover .zh-pass { background: #111C44 linear-gradient(135deg, rgba(255,255,255,.07), transparent 42%, rgba(0,0,0,.22)) !important; box-shadow: 0 0 0 4px rgba(17,28,68,.9), 0 26px 40px -10px rgba(0,0,0,.65) !important; }
+.zh-pp .zh-book .zh-cover .zh-pass::before { opacity: .22 !important; }
+.zh-pp .zh-book { isolation: isolate; }
+.zh-pp .zh-book::before { content: ""; position: absolute; inset: -22% -34%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgba(130,175,255,.5), rgba(100,150,240,.22) 55%, rgba(100,150,240,0) 100%); }
