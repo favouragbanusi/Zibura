@@ -18,7 +18,9 @@ function find(...candidates) {
 }
 
 // Content from the Google Sheet (written by sheet.js) wins over the files in this project.
-try { require("child_process").execFileSync(process.execPath, [path.join(__dirname, "sheet.js")], { stdio: "inherit" }); } catch (e) { console.log("sheet.js did not run:", e.message); }
+// CONTENT_SOURCE=sanity reads Sanity (sanity.js falls back to the sheet if it cannot). Anything else reads the sheet.
+const CONTENT_SCRIPT = process.env.CONTENT_SOURCE === "sanity" ? "sanity.js" : "sheet.js";
+try { require("child_process").execFileSync(process.execPath, [path.join(__dirname, CONTENT_SCRIPT)], { stdio: "inherit" }); } catch (e) { console.log(CONTENT_SCRIPT + " did not run:", e.message); }
 const fromSheet = (name) => { const f = path.join(__dirname, "content", name); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null; };
 const COPY = fromSheet("copy.json") || {};
 const LINKS = fromSheet("links.json") || {};
