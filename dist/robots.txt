@@ -1,8 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /reset/
-Disallow: /thanks/
-
-Sitemap: https://zibura.com/sitemap.xml
