@@ -1210,3 +1210,7 @@
 .zh-pp .zh-book .zh-cover .zh-pass::before { opacity: .22 !important; }
 .zh-pp .zh-book { isolation: isolate; }
 .zh-pp .zh-book::before { content: ""; position: absolute; inset: -22% -34%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgba(130,175,255,.5), rgba(100,150,240,.22) 55%, rgba(100,150,240,0) 100%); }
+
+/* Closing section fills the screen (Fay, Dec 7) */
+.zh-close { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
+.zh-close > * { width: 100%; }
