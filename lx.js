@@ -8,7 +8,7 @@
     if (rm) { sec.classList.add("lit"); words.forEach(function (w) { w.classList.add("on"); }); return; }
     function tick() {
       raf = 0;
-      var line = window.innerHeight * 0.62;
+      var line = window.innerHeight * (window.innerWidth < 961 ? 0.8 : 0.62);
       for (var i = 0; i < words.length; i++) { var r = words[i].getBoundingClientRect(); words[i].classList.toggle("on", r.top < line); }
       var sr = sec.getBoundingClientRect(); if (sr.top < window.innerHeight * 0.7 && sr.bottom > 0) sec.classList.add("lit");
     }

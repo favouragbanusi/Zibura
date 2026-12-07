@@ -2226,7 +2226,7 @@ body[data-page="brand"] .zr-hero .btn.line:hover { background: #fff; color: #111
 
 /* Meet Zi Republic: the lead stays put while the story lights up word by word as you scroll */
 .zr-read .split { align-items: start; }
-.zr-read-side { position: sticky; top: clamp(90px, 14vh, 140px); }
+@media (min-width: 961px) { .zr-read-side { position: sticky; top: clamp(90px, 14vh, 140px); } }
 .zr-read-lead { margin: 20px 0 0; font: 500 clamp(28px, 3.4vw, 48px)/1.1 "Bricolage Grotesque", sans-serif; letter-spacing: -.03em; color: #111c44; max-width: 15ch; }
 .zr-mk { color: inherit; background: linear-gradient(#d2eaff, #d2eaff) 0 88% / 0% 38% no-repeat; transition: background-size .9s cubic-bezier(.2, .7, .1, 1); }
 .zr-mk + .zr-mk, .zr-read-lead .zr-mk:nth-of-type(2) { transition-delay: .35s; }
@@ -2236,4 +2236,4 @@ body[data-page="brand"] .zr-hero .btn.line:hover { background: #fff; color: #111
 .js .zr-read-body .rw { color: rgba(17, 28, 68, .2); transition: color .35s ease; }
 .js .zr-read-body .rw.on { color: #111c44; }
 @media (prefers-reduced-motion: reduce) { .js .zr-read-body .rw { color: #111c44; transition: none; } .zr-mk { transition: none; } }
-@media (max-width: 760px) { .zr-read-side { position: static; margin-bottom: 24px; } }
+@media (max-width: 960px) { .zr-read-side { margin-bottom: 8px; } .zr-read-lead { max-width: 18ch; } }
