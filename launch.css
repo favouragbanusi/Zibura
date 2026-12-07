@@ -2281,9 +2281,9 @@ body[data-page="brand"] .zr-hero .btn.line:hover { background: #fff; color: #111
 @keyframes cdSheen { 0% { background-position: 120% 0; } 55%, 100% { background-position: -20% 0; } }
 
 /* Notebook page: text sits on the ruled lines */
-.rb-box .bx3 .bo-nt { width: calc(var(--s) * .92); --L: calc(var(--s) * .118); --P: calc(var(--s) * .16); }
+.rb-box .bx3 .bo-nt { width: calc(var(--s) * .84); --L: calc(var(--s) * .104); --P: calc(var(--s) * .15); }
 .nt-p { position: relative; padding: var(--P) calc(var(--s) * .08) calc(var(--L) * 1.2) calc(var(--s) * .2); background: linear-gradient(90deg, transparent calc(var(--s) * .15), rgba(255, 122, 89, .55) calc(var(--s) * .15), rgba(255, 122, 89, .55) calc(var(--s) * .157), transparent calc(var(--s) * .157)), repeating-linear-gradient(180deg, transparent 0 calc(var(--L) - 1px), rgba(120, 165, 220, .45) calc(var(--L) - 1px) var(--L)) 0 var(--P) / 100% calc(100% - var(--P)) no-repeat, linear-gradient(175deg, #fffdf7, #f8f4ea); border-radius: 2px 2px 3px 3px; -webkit-mask: radial-gradient(circle at 50% calc(var(--s) * .055), transparent calc(var(--s) * .017), #000 calc(var(--s) * .019)) 0 0 / calc(var(--s) * .086) 100% repeat-x; mask: radial-gradient(circle at 50% calc(var(--s) * .055), transparent calc(var(--s) * .017), #000 calc(var(--s) * .019)) 0 0 / calc(var(--s) * .086) 100% repeat-x; }
-.bo-nt p { margin: 0 0 var(--L); color: #111c44; font: 600 calc(var(--s) * .1) / var(--L) "Caveat", cursive; text-align: left; position: relative; top: calc(var(--L) * -.12); }
+.bo-nt p { margin: 0 0 var(--L); color: #111c44; font: 600 calc(var(--s) * .088) / var(--L) "Caveat", cursive; text-align: left; position: relative; top: calc(var(--L) * -.12); }
 .nt-doodle { display: block; width: 46%; margin: 0 0 0 auto; height: auto; position: relative; top: calc(var(--L) * -.3); }
 
 /* Record */
@@ -2332,8 +2332,37 @@ body[data-page="brand"] .zr-hero .btn.line:hover { background: #fff; color: #111
 .rb-box .bx3 .bo-nt p.nt-2 { margin: 0; }
 @media (max-width: 600px) { .rb-box .bx3 .bo { --p: var(--s); } }
 @media (min-width: 601px) and (max-width: 900px) { .rb-box .bx3 .bo { --p: calc(var(--s) * 1.12); } }
-/* Lipstick under "Tastes change." */
-.rb-box .bx3 .bo-gp { width: calc(var(--s) * .25); }
-.rb-box .bx3 .bo-gp svg { display: block; width: 100%; height: auto; }
-.rb-box .bx3 .bq10 { --dx: calc(var(--p) * .5); --dy: calc(var(--p) * .04); --r: 28deg; --d: 1.85s; z-index: 3; }
-@media (max-width: 600px) { .rb-box .bx3 .bq10 { --dx: calc(var(--p) * 1.08); --dy: calc(var(--p) * .45); width: calc(var(--s) * .22); } }
+/* Iris emblem: holographic die-cut sticker */
+.rb-box .bx3 .bo-ir { width: calc(var(--s) * .52); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: radial-gradient(circle at 40% 35%, #1d2c5e, #111c44 68%, #0b1433); box-shadow: 0 0 0 calc(var(--s) * .022) #fff; }
+.rb-box .bx3 .bo-ir img { width: 90%; height: auto; object-fit: contain; }
+.ir-holo { position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(120deg, transparent 25%, rgba(210, 234, 255, .3) 40%, rgba(255, 190, 230, .22) 48%, rgba(190, 255, 230, .22) 56%, transparent 70%) no-repeat; background-size: 260% 100%; background-position: 110% 0; mix-blend-mode: screen; pointer-events: none; }
+.bx3.in:not(.shut) .ir-holo { animation: cdSheen 5s ease-in-out 2.6s infinite; }
+
+/* Even layout: card and pill on the centre line, three pieces each side */
+.rb-box .bx3 .bq3 { --dx: 0px; --dy: calc(var(--p) * -1.1); --r: -2deg; }
+.rb-box .bx3 .bq9 { --dx: 0px; --dy: calc(var(--p) * -.42); --r: -3deg; }
+.rb-box .bx3 .bq7 { --dx: calc(var(--p) * -.84); --dy: calc(var(--p) * -1.1); --r: -8deg; }
+.rb-box .bx3 .bq10 { --dx: calc(var(--p) * .84); --dy: calc(var(--p) * -1.1); --r: 0deg; --d: 1.8s; z-index: 3; }
+.rb-box .bx3 .bq8 { --dx: calc(var(--p) * -1.08); --dy: calc(var(--p) * -.26); --r: 6deg; }
+.rb-box .bx3 .bq4 { --dx: calc(var(--p) * 1.1); --dy: calc(var(--p) * -.26); --r: 5deg; }
+.rb-box .bx3 .bq5 { --dx: calc(var(--p) * -1.04); --dy: calc(var(--p) * .7); --r: 0deg; }
+.rb-box .bx3 .bq1 { --dx: calc(var(--p) * 1.06); --dy: calc(var(--p) * .8); --r: 5deg; }
+@media (max-width: 600px) {
+  .rb-box .bx3 .bq7 { --dx: calc(var(--p) * -.98); --dy: calc(var(--p) * -1.36); }
+  .rb-box .bx3 .bq10 { --dx: calc(var(--p) * .98); --dy: calc(var(--p) * -1.36); width: calc(var(--s) * .5); }
+  .rb-box .bx3 .bq3 { --dy: calc(var(--p) * -1.02); }
+  .rb-box .bx3 .bq9 { --dy: calc(var(--p) * -.36); }
+  .rb-box .bx3 .bq8 { --dx: calc(var(--p) * -1.06); --dy: calc(var(--p) * -.3); }
+  .rb-box .bx3 .bq4 { --dx: calc(var(--p) * 1.02); --dy: calc(var(--p) * -.3); }
+}
+
+/* Ticket type: brand fonts, one left edge, even rhythm */
+.rb-box .bx3 .bo .tk-main { justify-content: center; gap: 0; padding: calc(var(--s) * .06) calc(var(--s) * .085); }
+.rb-box .bx3 .bo .tk-k { font: 600 calc(var(--s) * .027) / 1 "Public Sans", sans-serif; letter-spacing: .32em; opacity: .7; }
+.rb-box .bx3 .bo .tk-h { margin: calc(var(--s) * .024) 0 calc(var(--s) * .018); font: 600 calc(var(--s) * .12) / .9 "Bricolage Grotesque", sans-serif; font-variation-settings: normal; letter-spacing: -.04em; font-style: normal; }
+.rb-box .bx3 .bo .tk-a { font: 600 calc(var(--s) * .025) / 1 "Public Sans", sans-serif; letter-spacing: .32em; opacity: .7; }
+.rb-box .bx3 .bo .tk-a::after { display: none; }
+.rb-box .bx3 .bo .tk-row { margin-top: calc(var(--s) * .034); padding-top: calc(var(--s) * .024); border-top: 1px solid rgba(17, 28, 68, .2); gap: calc(var(--s) * .09); font: 600 calc(var(--s) * .036) / 1.15 "Bricolage Grotesque", sans-serif; letter-spacing: .01em; text-transform: none; }
+.rb-box .bx3 .bo .tk-row em { font: 600 calc(var(--s) * .02) / 1.4 "Public Sans", sans-serif; letter-spacing: .26em; text-transform: uppercase; opacity: .6; }
+.rb-box .bx3 .bo .tk-s { font: 600 calc(var(--s) * .026) / 1 "Public Sans", sans-serif; letter-spacing: .3em; }
+.rb-box .bx3 .bo .tk-sn { font: 500 calc(var(--s) * .022) / 1 "Public Sans", sans-serif; letter-spacing: .18em; font-variant-numeric: tabular-nums; }
