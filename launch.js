@@ -662,6 +662,9 @@ ${sale ? "" : closeBlock("lb", false)}
     [T("rep.p5h", "Belonging doesn’t require conformity."), T("rep.p5b", "We don’t have to be alike to belong together. A shared community should leave room for different perspectives, personalities and ways of showing up.")],
     [T("rep.p6h", "Structure should serve freedom."), T("rep.p6b", "We believe in building things that make participation easier, expression more accessible and community more meaningful. The structure should support the people, not the other way around.")]
   ];
+  // Meet Zi Republic: words light up as you read, and two phrases in the lead get a marker sweep.
+  const rw = (h) => h.split(/(\s+)/).map((w) => (/^\s+$/.test(w) || !w ? w : `<span class="rw">${w}</span>`)).join("");
+  const mark = (h, bits) => bits.reduce((acc, b) => acc.replace(b, `<mark class="zr-mk">${b}</mark>`), h);
   const repPage = `<div class="rep-merge">
 <section class="page-head zr-hero"><div class="wrap zr-hero-grid"><div class="zr-hero-copy">
   ${ctx.crumbs([[T("site.home", "Home"), "/"], [T("site.zi-republic", "Zi Republic")]])}
@@ -675,15 +678,17 @@ ${sale ? "" : closeBlock("lb", false)}
 </div></section>
 
 
-<section class="section" id="introduction"><div class="wrap split">
-  <h2 class="display" data-reveal>${T("rep.i-h", "Meet Zi Republic.")}</h2>
-  <div class="prose" data-reveal>
-    <p class="big">${T("rep.i-l", "Zibura started with an idea. Then we gave it a country.")}</p>
-    <p>${T("rep.i-1", "The idea was simple: people shouldn’t have to fit into one version of themselves to belong.")}</p>
-    <p>${T("rep.i-2", "Zibura was created to make room for expression beyond The Box. As the brand grew, so did the idea behind it. We started thinking about what it would mean to take that philosophy beyond products and give it a world of its own.")}</p>
-    <p>${T("rep.i-3", "A place people could identify with. A community they could participate in. A country they could call their own.")}</p>
-    <p>${T("rep.i-4", "And so, Zi Republic came to be.")}</p>
-    <p>${T("rep.i-5", "We’re Zi Republic, Zibura’s country. We give the ideas behind the brand a shared identity, a community and a life beyond the products themselves. Here, expression becomes something we can experience together.")}</p>
+<section class="section zr-read" id="introduction" data-zr-read><div class="wrap split">
+  <div class="zr-read-side">
+    <h2 class="display">${T("rep.i-h", "Meet Zi Republic.")}</h2>
+    <p class="zr-read-lead">${mark(T("rep.i-l", "Zibura started with an idea. Then we gave it a country."), ["an idea", "a country"])}</p>
+  </div>
+  <div class="prose zr-read-body">
+    <p class="zr-read-first">${rw(T("rep.r-1", "The idea was simple: people shouldn’t have to fit into one version of themselves to belong."))}</p>
+    <p>${rw(T("rep.r-2", "Zibura was created to make room for expression beyond The Box. As the brand grew, so did the idea behind it. We started asking what it would look like to take that philosophy beyond the products and give it a world of its own."))}</p>
+    <p>${rw(T("rep.r-3", "A place people could identify with. A community they could be part of. A country they could call their own."))}</p>
+    <p class="zr-read-turn">${rw(T("rep.r-4", "And so, Zi Republic came to be."))}</p>
+    <p>${rw(T("rep.r-5", "Zi Republic is the country of Zibura. It gives the ideas behind the brand a shared identity and gives people a place to connect, participate and belong. Here, expression becomes something we don’t just share, but experience together."))}</p>
   </div>
 </div></section>
 

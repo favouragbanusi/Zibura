@@ -1,6 +1,22 @@
 // The Link pages: bLink teaser, scroll sequences, quiz cards, postcards, product views and the postcard form.
 (function () {
   var $all = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  // Meet Zi Republic: each word darkens as it passes the reading line, and the lead's marker sweeps in once the section shows.
+  $all("[data-zr-read]").forEach(function (sec) {
+    var words = $all(".zr-read-body .rw", sec), raf = 0;
+    var rm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (rm) { sec.classList.add("lit"); words.forEach(function (w) { w.classList.add("on"); }); return; }
+    function tick() {
+      raf = 0;
+      var line = window.innerHeight * (window.innerWidth < 961 ? 0.8 : 0.62);
+      for (var i = 0; i < words.length; i++) { var r = words[i].getBoundingClientRect(); words[i].classList.toggle("on", r.top < line); }
+      var sr = sec.getBoundingClientRect(); if (sr.top < window.innerHeight * 0.7 && sr.bottom > 0) sec.classList.add("lit");
+    }
+    window.addEventListener("scroll", function () { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+    window.addEventListener("resize", function () { if (!raf) raf = requestAnimationFrame(tick); });
+    tick();
+  });
+
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 
@@ -1167,4 +1183,5 @@
   scenes.forEach(function (s, i) { if (io) io.observe(s); else { s.classList.add("read", "act"); readCues(i); } });
   var cover = root.querySelector(".zs-cover");
   if (cover) cover.classList.add("read");
+
 })();
