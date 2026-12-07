@@ -1273,132 +1273,22 @@
     ctx.closePath();
   }
 
-  // Draws the Zi Card front on a canvas. Positions follow the master card (1011 x 637).
+  // Draws the Zi Card front on a canvas (Navy Foil design, drawn by zicard.js). Positions follow the master card (1011 x 637).
   function drawCard(canvas, card, sample) {
-    var NAVY = "#111c44";
-    var SANS = '"Lexend", "Public Sans", sans-serif';
-    var WIDE = '"Lexend Zetta", "Lexend Exa", "Lexend", sans-serif';
     return Promise.all([
-      document.fonts.load('700 40px "Lexend Zetta"'),
-      document.fonts.load('400 20px "Lexend"'),
-      document.fonts.load('600 14px "Lexend"'),
-      document.fonts.load('500 20px "Lexend"')
+      document.fonts.load('800 40px "Bricolage Grotesque"'),
+      document.fonts.load('700 40px "Bricolage Grotesque"'),
+      document.fonts.load('500 20px "Public Sans"'),
+      document.fonts.load('600 20px "Public Sans"'),
+      document.fonts.load('600 40px "Caveat"')
     ]).catch(function () {}).then(function () {
       return Promise.all([
-        loadImg("/assets/zi-card-bg.png"),
-        loadImg("/assets/logo-icon-navy.png"),
-        loadImg("/assets/zi-card-seal.png"),
+        loadImg("/assets/logo-icon-sky.png"),
         sample ? null : loadImg("/api/photo?t=" + Date.now()).catch(function () { return null; })
       ]);
     }).then(function (im) {
-      var ctx = canvas.getContext("2d");
-      var k = canvas.width / 1011;
-      ctx.setTransform(k, 0, 0, k, 0, 0);
-      ctx.clearRect(0, 0, 1011, 637);
-      ctx.save();
-      rrect(ctx, 0, 0, 1011, 637, 44);
-      ctx.clip();
-      cover(ctx, im[0], 0, 0, 1011, 637);
-      ctx.fillStyle = NAVY;
-      ctx.textBaseline = "alphabetic";
-
-      // Text of a set cap height, letter spaced so it fills an exact width.
-      function spaced(t, x, base, family, weight, cap, width) {
-        var size = cap / 0.7;
-        ctx.font = weight + " " + size + "px " + family;
-        if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
-        var natural = ctx.measureText(t).width;
-        var gap = t.length > 1 ? (width - natural) / (t.length - 1) : 0;
-        if ("letterSpacing" in ctx) { ctx.letterSpacing = gap + "px"; ctx.fillText(t, x, base); ctx.letterSpacing = "0px"; }
-        else { ctx.fillText(t, x, base); }
-      }
-
-      spaced("ZI CARD", 58, 107, WIDE, "700", 33, 289);
-      spaced("YOUR EXPRESSION, YOUR WORLD.", 56, 132, SANS, "400", 10, 291);
-      ctx.drawImage(im[1], 616, 76, 47, 47 * im[1].height / im[1].width);
-      spaced("ISSUED BY ZI REPUBLIC", 682, 95, SANS, "400", 11, 279);
-      spaced("MINISTRY OF REPUBLIC ADMINISTRATION", 682, 121, SANS, "400", 11, 279);
-
-      // Portrait
-      ctx.save();
-      rrect(ctx, 55, 187, 281, 362, 24);
-      ctx.clip();
-      ctx.fillStyle = "#d2eaff";
-      ctx.fillRect(55, 187, 281, 362);
-      if (im[3]) cover(ctx, im[3], 55, 187, 281, 362);
-      ctx.restore();
-      if (sample && !im[3]) {
-        ctx.fillStyle = NAVY; ctx.globalAlpha = 0.45;
-        ctx.font = "500 14px " + SANS; ctx.textAlign = "center";
-        if ("letterSpacing" in ctx) ctx.letterSpacing = "2px";
-        ctx.fillText("YOUR PORTRAIT", 195.5, 540);
-        ctx.textAlign = "left"; ctx.globalAlpha = 1;
-        if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
-      }
-      ctx.fillStyle = NAVY;
-
-      // Title under the portrait, set in the card's own sans, capitals with a little spacing
-      if (card.title) {
-        ctx.save();
-        ctx.fillStyle = NAVY;
-        ctx.textAlign = "left";
-        var tt = String(card.title).toUpperCase(), tsz = 21, tsp = 2.5, tw;
-        for (;;) {
-          ctx.font = "500 " + tsz + "px " + SANS;
-          if ("letterSpacing" in ctx) ctx.letterSpacing = tsp + "px";
-          tw = ctx.measureText(tt).width;
-          if (tw <= 281 || tsz <= 11) break;
-          tsz -= 1; tsp = Math.max(0.5, tsp - 0.15);
-        }
-        ctx.fillText(tt, 55 + (281 - tw) / 2 + tsp / 2, 598);
-        if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
-        ctx.restore();
-      }
-
-      // Fields
-      var fields = [
-        ["NAME", card.name, 190, 214, 394, 482, 45],
-        ["ID NUMBER", card.id, 304, 328, 394, 482, 87],
-        ["STATUS", card.status, 417, 442, 394, 482, 57],
-        ["ISSUED", card.issued, 531, 556, 390, 219, 55],
-        ["VALIDITY", card.validity, 532, 556, 661, 220, 67]
-      ];
-      fields.forEach(function (f) {
-        var lx = f[0] === "VALIDITY" ? 662 : 391;
-        ctx.fillStyle = NAVY;
-        spaced(f[0], lx, f[2] + 10, SANS, "600", 9.5, f[6]);
-        ctx.save();
-        if (f[0] !== "ISSUED" && f[0] !== "VALIDITY") { ctx.shadowColor = "rgba(17,28,68,0.14)"; ctx.shadowBlur = 5; ctx.shadowOffsetY = 1.5; }
-        ctx.fillStyle = "rgba(244,247,255,0.94)";
-        rrect(ctx, f[4], f[3], f[5], 56, 8);
-        ctx.fill();
-        ctx.restore();
-        ctx.fillStyle = NAVY;
-        var size = 21;
-        ctx.font = "400 " + size + "px " + SANS;
-        if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
-        while (ctx.measureText(f[1]).width > f[5] - 22 && size > 11) { size -= 1; ctx.font = "400 " + size + "px " + SANS; }
-        ctx.fillText(f[1], f[4] + (f[0] === "ISSUED" ? 10 : f[0] === "VALIDITY" ? 12 : 8), f[3] + 33);
-      });
-
-      // Side rule, star, and vertical name of the republic
-      ctx.fillStyle = NAVY; ctx.strokeStyle = NAVY; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(949.5, 198); ctx.lineTo(949.5, 268); ctx.moveTo(949.5, 286); ctx.lineTo(949.5, 355); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(949.5, 270); ctx.quadraticCurveTo(949.5, 277, 956, 277);
-      ctx.quadraticCurveTo(949.5, 277, 949.5, 284); ctx.quadraticCurveTo(949.5, 277, 943, 277);
-      ctx.quadraticCurveTo(949.5, 277, 949.5, 270); ctx.fill();
-      // "ZI REPUBLIC" runs top to bottom, centred on the same axis as the rule above and the seal below
-      ctx.save();
-      ctx.font = "500 15px " + SANS;
-      if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
-      var cap = ctx.measureText("Z").actualBoundingBoxAscent || 10.5;
-      ctx.translate(949.5 - cap / 2, 380);
-      ctx.rotate(Math.PI / 2);
-      spaced("ZI REPUBLIC", 0, 0, SANS, "500", 10.5, 133);
-      ctx.restore();
-      ctx.drawImage(im[2], 912, 543, 76, 75);
-      ctx.restore();
+      if (!window.ZiCardFront) return;
+      window.ZiCardFront.draw(canvas, card, sample, { iconSky: im[0], photo: im[1] });
     });
   }
 
