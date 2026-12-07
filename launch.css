@@ -2194,3 +2194,12 @@ body[data-page="zicard"] .steps li { margin: 0; }
 @media (max-width: 760px) { body[data-page="zicard"] .steps li { grid-template-columns: 40px 1fr; padding: 18px; gap: 14px; } body[data-page="zicard"] .steps li::before { width: 38px; height: 38px; } }
 .rb-box .bx3 .f { background: linear-gradient(155deg, #ffffff 0%, #f8f9fc 55%, #eceff6 100%) !important; }
 .rb-box .bx3 .f.lid-top { background: linear-gradient(150deg, #ffffff, #f3f5fa) !important; }
+
+/* Box v3: face shading and a grounded shadow */
+.rb-box .bx3 .f.front { background: linear-gradient(160deg, #ffffff 0%, #f4f6fb 50%, #dde3ee 100%) !important; box-shadow: inset 0 0 0 1px #fff, inset -14px 0 26px -14px rgba(20,33,77,.18), inset 0 -34px 44px -26px rgba(20,33,77,.25) !important; }
+.rb-box .bx3 .f.right { background: linear-gradient(170deg, #cdd6e6 0%, #aab7cf 100%) !important; box-shadow: inset 12px 0 26px -10px rgba(20,33,77,.38), inset 0 -30px 40px -24px rgba(20,33,77,.3) !important; }
+.rb-box .bx3 .f.lid-top { background: linear-gradient(145deg, #ffffff 0%, #f1f4fa 60%, #e1e7f1 100%) !important; box-shadow: inset 0 0 0 1px #fff, inset 0 0 0 10px rgba(20,33,77,.04), inset 0 -16px 30px -14px rgba(20,33,77,.16) !important; }
+.rb-box .bx3 .f.left, .rb-box .bx3 .f.back { background: linear-gradient(160deg, #d9e0ec, #b7c3d8) !important; }
+.rb-box .bx3-floor { top: 74%; left: 52%; width: 92%; height: 24%; translate: -50% 0; background: radial-gradient(closest-side, rgba(4,8,24,.85), rgba(4,8,24,.45) 55%, rgba(4,8,24,0)); filter: blur(14px); opacity: 1; z-index: 0; }
+.rb-box .bx3.shut .bx3-floor { opacity: 1; }
+.rb-box .bx3-stage { filter: drop-shadow(0 18px 18px rgba(4,8,24,.35)); }

@@ -1,6 +1,6 @@
 # Zibura
 
-> Zibura is a lifestyle brand built around personal expression. The site at zibura.com presents The Link, a deep navy shoulder bag, and the Zi Republic residency.
+> Zibura is a lifestyle brand built around personal expression. The site at zibura.com presents The Link, our first bag, and Zi Republic, the country of Zibura.
 
 - [The Link](https://zibura.com/the-link/)
 - [The Link product page](https://zibura.com/product/the-link/)

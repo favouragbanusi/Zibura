@@ -381,33 +381,77 @@
     var g = cv.getContext("2d");
     function size() { cv.width = innerWidth; cv.height = innerHeight; }
     size(); window.addEventListener("resize", size);
-    var SPARK = "#2fa8ff";
-    var mx = -100, my = -100, rx = -100, ry = -100, parts = [], on = false, lastSpawn = 0;
+    var mx = -100, my = -100, rx = -100, ry = -100, parts = [], on = false, lastSpawn = 0, drawn = false, last = null, dirty = false;
     root.classList.add("has-cursor");
     var curEls = [cv, ring, dot, label];
+    // An open dialog sits in the top layer, so the cursor moves inside it while it is open.
     function curHost() {
       var host = document.querySelector("dialog[open]") || body;
       if (dot.parentNode !== host) curEls.forEach(function (n) { host.appendChild(n); });
     }
-    document.addEventListener("mousemove", function (e) {
-      curHost();
+    // The cursor turns light over dark backgrounds so it stays visible everywhere.
+    var darkCache = new WeakMap();
+    function isDark(el) {
+      var start = el, seen = [];
+      while (el && el.nodeType === 1) {
+        if (darkCache.has(el)) { var v = darkCache.get(el); seen.forEach(function (s) { darkCache.set(s, v); }); return v; }
+        seen.push(el);
+        var cs = getComputedStyle(el), bg = cs.backgroundColor, m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(bg);
+        var hasImg = cs.backgroundImage && cs.backgroundImage !== "none" && el.tagName !== "HTML";
+        if ((m && (m[4] === undefined || +m[4] > 0.5)) || hasImg || el.tagName === "IMG" || el.tagName === "VIDEO") {
+          var dark;
+          var lum = function (r, gg, b) { return 0.2126 * r + 0.7152 * gg + 0.0722 * b; };
+          if (m && (m[4] === undefined || +m[4] > 0.5)) dark = lum(+m[1], +m[2], +m[3]) < 110;
+          else {
+            // A gradient counts as dark when its colours are dark on average. Photos and videos count as dark.
+            var cols = [], re = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/g, c;
+            while ((c = re.exec(cs.backgroundImage))) cols.push(lum(+c[1], +c[2], +c[3]));
+            dark = cols.length ? cols.reduce(function (a, b) { return a + b; }, 0) / cols.length < 110 : true;
+          }
+          seen.forEach(function (s) { darkCache.set(s, dark); });
+          return dark;
+        }
+        el = el.parentElement;
+      }
+      seen.forEach(function (s) { darkCache.set(s, false); });
+      return false;
+    }
+    function aim(t) {
+      if (!t || t === last) return;
+      last = t;
+      var media = t.closest && t.closest(".card, .gallery .ph");
+      var link = t.closest && t.closest("a, button, summary, label, select, [role=button], [tabindex]:not([tabindex='-1']), .tile, .pill, .opt");
+      var text = t.closest && t.closest("input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=button]):not([type=submit]), textarea, [contenteditable=true]");
+      body.classList.toggle("cur-media", !!media && !text);
+      body.classList.toggle("cur-link", !!link && !media && !text);
+      body.classList.toggle("cur-text", !!text);
+      body.classList.toggle("cur-dark", isDark(t));
+      label.textContent = media ? (media.classList.contains("card") ? "View" : "Zoom") : "";
+    }
+    function move(e) {
       mx = e.clientX; my = e.clientY;
       if (!on) { on = true; rx = mx; ry = my; body.classList.add("cur-on"); }
+      // The dot follows the pointer straight away. The ring trails behind it in the animation loop.
+      dot.style.transform = "translate3d(" + mx + "px," + my + "px,0)";
+      aim(e.target);
       var now = performance.now();
       if (!reduce && now - lastSpawn > 38) {
         lastSpawn = now;
         parts.push({ x: mx + (Math.random() - 0.5) * 18, y: my + (Math.random() - 0.5) * 18, vx: (Math.random() - 0.5) * 0.5, vy: 0.25 + Math.random() * 0.4, s: 4 + Math.random() * 6, born: now, life: 650 + Math.random() * 350, ph: Math.random() * 6 });
       }
-      var t = e.target;
-      var media = t.closest && t.closest(".card, .gallery .ph");
-      var link = t.closest && t.closest("a, button, summary, label, [role=button], .tile, .pill, .opt");
-      var text = t.closest && t.closest("input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), textarea");
-      body.classList.toggle("cur-media", !!media && !text);
-      body.classList.toggle("cur-link", !!link && !media && !text);
-      body.classList.toggle("cur-text", !!text);
-      label.textContent = media ? (media.classList.contains("card") ? "View" : "Zoom") : "";
-    });
-    document.addEventListener("mouseleave", function () { on = false; body.classList.remove("cur-on"); });
+      dirty = true;
+    }
+    document.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse" || e.pointerType === "pen") move(e); }, { passive: true });
+    // The cursor shows as soon as the pointer is over the page, before it first moves.
+    document.addEventListener("pointerover", function (e) { if (!on && (e.pointerType === "mouse" || e.pointerType === "pen")) move(e); }, { passive: true });
+    // Content scrolls under a still pointer, so the cursor checks what it is over after each scroll.
+    var sraf = 0;
+    window.addEventListener("scroll", function () {
+      if (!on || sraf) return;
+      sraf = requestAnimationFrame(function () { sraf = 0; aim(document.elementFromPoint(mx, my)); });
+    }, { passive: true });
+    document.documentElement.addEventListener("mouseleave", function () { on = false; last = null; body.classList.remove("cur-on"); });
+    window.addEventListener("blur", function () { on = false; last = null; body.classList.remove("cur-on"); });
     document.addEventListener("mousedown", function () { body.classList.add("cur-down"); });
     document.addEventListener("mouseup", function () { body.classList.remove("cur-down"); });
     function star(x, y, r) {
@@ -418,17 +462,19 @@
       }
       g.closePath(); g.fill();
     }
-    (function loop(now) {
-      curHost();
-      rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
-      dot.style.transform = "translate(" + mx + "px," + my + "px)";
-      ring.style.transform = "translate(" + rx + "px," + ry + "px)";
-      label.style.transform = "translate(" + rx + "px," + ry + "px)";
-      g.clearRect(0, 0, cv.width, cv.height);
-      if (!reduce) {
+    (function loop() {
+      if (dirty || Math.abs(mx - rx) > 0.1 || Math.abs(my - ry) > 0.1) {
+        curHost();
+        rx += (mx - rx) * 0.3; ry += (my - ry) * 0.3;
+        ring.style.transform = "translate3d(" + rx + "px," + ry + "px,0)";
+        label.style.transform = "translate3d(" + rx + "px," + ry + "px,0)";
+        dirty = false;
+      }
+      if (!reduce && (parts.length || drawn)) {
+        g.clearRect(0, 0, cv.width, cv.height);
         var t = performance.now();
         parts = parts.filter(function (p) { return t - p.born < p.life; });
-        g.fillStyle = SPARK;
+        g.fillStyle = body.classList.contains("cur-dark") ? "#d2eaff" : "#2fa8ff";
         parts.forEach(function (p) {
           var age = (t - p.born) / p.life;
           p.x += p.vx; p.y += p.vy;
@@ -437,6 +483,7 @@
           star(p.x, p.y, p.s * (1 - age * 0.5));
         });
         g.globalAlpha = 1;
+        drawn = parts.length > 0;
       }
       requestAnimationFrame(loop);
     })();
@@ -997,7 +1044,7 @@
       if (window.ZiGiftCard) { renderGift(); return; }
       var cart = getCart().filter(function (l) { return bySlug(l.slug); });
       if (!cart.length) {
-        box.innerHTML = '<p class="empty">Your cart is empty. The Republic has plenty to show you. <a href="/shop/">Explore the collection</a>.</p>';
+        box.innerHTML = '<p class="empty">Your cart is empty. <a href="/shop/">Take a look around the shop</a>.</p>';
         return;
       }
       var total = 0;
@@ -1529,7 +1576,7 @@
         }).join("");
         var ship = o.ship && o.ship.address ? '<p class="small">Ships to ' + esc(o.ship.name || "") + ", " + [o.ship.address.line1, o.ship.address.city, o.ship.address.postal_code, o.ship.address.country].filter(Boolean).map(esc).join(", ") + ".</p>" : "";
         return '<details class="order"><summary><span><b>' + o.number + "</b> " + fmtDate(o.at) + '</span><span class="badge ' + o.status + '">' + (o.status === "paid" ? "Paid" : "Awaiting payment") + "</span><em>" + fmtMoney(o.total, o.currency) + "</em></summary><ul>" + rows + "</ul>" + ship + '<p class="small">' + (o.status === "paid" ? "The Ministry of Commerce and Trade is preparing your order. Tracking appears here when it is available." : "This order has not been paid. Return to your cart to complete it.") + "</p></details>";
-      }).join("") : empty("No orders yet. Paid orders appear here.", "/shop/", "Shop the collection");
+      }).join("") : empty("No orders yet. Paid orders appear here.", "/shop/", "Go to the shop");
       panel("orders").innerHTML = '<h2 class="display h2">Orders</h2>' + ord;
 
       // Style
@@ -1773,6 +1820,12 @@
     fetch("/api/orders/confirm", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ session_id: id }) }).then(function (r) { return r.json(); }).then(function (d) {
       var el = document.getElementById("order-no");
       if (el && d.ok && d.number) { el.textContent = "Your order number is " + d.number + ". It is filed in your account."; el.hidden = false; }
+      // Analytics and the Meta pixel count the purchase once per order, with its real value, and only after a cookie yes.
+      if (d.ok) {
+        var k = "zibura_bought_" + id, seen = false;
+        try { seen = !!localStorage.getItem(k); localStorage.setItem(k, "1"); } catch (e) {}
+        if (!seen) document.dispatchEvent(new CustomEvent("zibura:purchase", { detail: { id: d.number || id, value: (d.total || 0) / 100, currency: d.currency || "CAD" } }));
+      }
     }).catch(function () {});
   }
 
