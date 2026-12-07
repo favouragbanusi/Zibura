@@ -564,11 +564,6 @@
     zsTick();
   }
 
-  // The footer keeps the plain cursor
-  (function () {
-    var ft = document.querySelector(".site-footer"); if (!ft) return;
-    document.addEventListener("mousemove", function (e) { document.body.classList.toggle("cur-footer", !!(e.target.closest && e.target.closest(".site-footer"))); }, true);
-  })();
 
   // ---------- Scripted phone chats ----------
   $all("[data-chat]").forEach(function (rp) {

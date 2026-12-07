@@ -855,22 +855,27 @@ details.facet .size-h { font-weight: 500; margin: 14px 0 0; }
 .d-socs .soc { color: var(--navy); border-color: var(--line); text-decoration: none; }
 
 /* Cursor */
-.has-cursor, .has-cursor a, .has-cursor button, .has-cursor label, .has-cursor summary, .has-cursor .gallery .ph, .has-cursor [role="button"] { cursor: none; }
-.has-cursor input, .has-cursor textarea, .has-cursor select { cursor: text; }
-.cur-dot, .cur-ring, .cur-label { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; opacity: 0; will-change: transform; }
-.cur-dot { width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 2px #fff; transition: opacity .2s, width .2s, height .2s, margin .2s, background .2s; }
-.cur-ring { width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 1px solid var(--edge); background: rgba(255, 255, 255,0); transition: opacity .2s, width .25s cubic-bezier(.2,.7,.1,1), height .25s cubic-bezier(.2,.7,.1,1), margin .25s cubic-bezier(.2,.7,.1,1), background .25s, border-color .25s; }
+/* Custom cursor. It replaces the pointer on every element except text fields, sits above everything on the page, and turns light over dark backgrounds. */
+.has-cursor, .has-cursor *, .has-cursor *::before, .has-cursor *::after { cursor: none !important; }
+.has-cursor input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=button]):not([type=submit]), .has-cursor textarea, .has-cursor [contenteditable=true] { cursor: text !important; }
+.cur-dot, .cur-ring, .cur-label { position: fixed; left: 0; top: 0; z-index: 2147483647; pointer-events: none; opacity: 0; will-change: transform; }
+.cur-dot { width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 2px #fff; transition: opacity .2s, width .2s, height .2s, margin .2s, background .2s, box-shadow .2s; }
+.cur-ring { width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 1px solid rgba(17,28,68,.35); background: rgba(255, 255, 255,0); transition: opacity .2s, width .25s cubic-bezier(.2,.7,.1,1), height .25s cubic-bezier(.2,.7,.1,1), margin .25s cubic-bezier(.2,.7,.1,1), background .25s, border-color .25s; }
 .cur-on .cur-dot, .cur-on .cur-ring { opacity: 1; }
 .cur-link .cur-ring { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: rgba(17,28,68,.10); border-color: #111c44; }
 .cur-link .cur-dot { background: #111c44; }
 .cur-media .cur-ring { width: 92px; height: 92px; margin: -46px 0 0 -46px; background: var(--navy); border-color: var(--navy); }
 .cur-media .cur-dot { opacity: 0; }
-.cur-text .cur-ring { width: 3px; height: 30px; margin: -15px 0 0 -1.5px; border-radius: 3px; background: var(--navy); }
-.cur-text .cur-dot { opacity: 0; }
+.cur-text .cur-ring, .cur-text .cur-dot { opacity: 0; }
 .cur-down .cur-ring { width: 26px; height: 26px; margin: -13px 0 0 -13px; background: rgba(17,28,68,.18); border-color: #111c44; }
+.cur-dark .cur-dot, .cur-dark.cur-link .cur-dot { background: #d2eaff; box-shadow: 0 0 0 2px #111c44; }
+.cur-dark .cur-ring { border-color: rgba(210,234,255,.6); }
+.cur-dark.cur-link .cur-ring, .cur-dark.cur-down .cur-ring { background: rgba(210,234,255,.16); border-color: #d2eaff; }
+.cur-dark.cur-media .cur-ring { background: #d2eaff; border-color: #d2eaff; }
+.cur-dark .cur-label { color: #111c44; }
 .cur-label { width: 92px; margin: -9px 0 0 -46px; text-align: center; color: #fff; font-size: var(--t-xs); font-weight: 500; transition: opacity .2s; }
 .cur-media .cur-label { opacity: 1; }
-.cur-trail { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 99; pointer-events: none; }
+.cur-trail { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2147483646; pointer-events: none; }
 @media (hover: none), (pointer: coarse) { .cur-dot, .cur-ring, .cur-label, .cur-trail { display: none; } }
 
 .note .body .signature { display: inline-block; margin: clamp(20px, 3vw, 40px) 0 0; line-height: 1.25; padding: .1em .2em .15em; transform: rotate(-3deg); transform-origin: left center; white-space: nowrap; }

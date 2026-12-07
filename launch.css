@@ -773,9 +773,6 @@ html.js .rp .m { display: none; } html.js .rp .m.show { display: block; animatio
 @media (max-width: 760px) { .qz-cards { grid-template-columns: minmax(0, 1fr); max-width: 440px; margin-inline: auto; width: 100%; } .qz-card, .qz-card.alt { border-radius: 8px 44px 44px 44px; aspect-ratio: 4 / 4.6; } .qz-card.alt { border-radius: 44px 8px 44px 44px; } }
 @media (prefers-reduced-motion: reduce) { .qz .qz-bub, .qz .qz-bub em { opacity: 1 !important; transform: none !important; animation: none !important; } .qz:not(.in) .qz-card { opacity: 1; transform: none; } }
 /* The footer keeps the plain cursor */
-.cur-footer .cur-dot, .cur-footer .cur-ring, .cur-footer .cur-label, .cur-footer .cur-trail { display: none !important; }
-.has-cursor.cur-footer .site-footer, .has-cursor.cur-footer .site-footer * { cursor: auto !important; }
-.has-cursor.cur-footer .site-footer a, .has-cursor.cur-footer .site-footer button { cursor: pointer !important; }
 .site-footer a, .site-footer .soc, .site-footer .btn { transition: none; }
 .site-footer a:hover, .site-footer a:focus-visible, .site-footer .top a:hover { transform: none !important; }
 
