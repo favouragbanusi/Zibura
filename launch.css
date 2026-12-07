@@ -2062,11 +2062,6 @@ body[data-page="policy"] .page-head h1::after, body[data-page="zicard"] .page-he
 @keyframes zdraw { to { stroke-dashoffset: 0; } }
 .zs .zsp { fill: var(--sk); opacity: 0; } .zs.act .zsp { animation: zpop .6s 1.6s forwards; } .zs.act .zs2 { animation-delay: 1.9s; } .zs.act .zs3 { animation-delay: 2.2s; }
 @keyframes zpop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
-.zt { position: relative; width: min(100%, 380px); height: 260px; }
-.zt span { position: absolute; left: 50%; padding: 10px 18px; border: 2px solid var(--sk); border-radius: 999px; color: var(--sk); font-weight: 600; font-size: clamp(15px, 2vw, 19px); white-space: nowrap; background: #111c44; opacity: 0; transform: translate(-50%, -140%) rotate(0); }
-.zt .zt1 { top: 6px; --r: -6deg; } .zt .zt2 { top: 72px; --r: 5deg; } .zt .zt3 { top: 138px; --r: -4deg; } .zt .zt4 { top: 204px; --r: 6deg; }
-.zt span.in { animation: ztag .7s cubic-bezier(.3, 1.4, .5, 1) forwards; }
-@keyframes ztag { to { opacity: 1; transform: translate(-50%, 0) rotate(var(--r)); } }
 .zs-5 .zflag { transform-origin: 100px 120px; transform: scaleX(0); } .zs-5 .zflag.in { animation: zunf 1.2s cubic-bezier(.3, 1.1, .4, 1) forwards; }
 @keyframes zunf { to { transform: scaleX(1); } }
 .zcards { position: relative; width: min(100%, 360px); height: 230px; }
@@ -2101,18 +2096,21 @@ body[data-page="policy"] .page-head h1::after, body[data-page="zicard"] .page-he
 /* Founder note v2: graphics that appear on their words. Lx.js adds .in when the cue word is spoken, or in turn when reading. */
 /* Hanger: drawn outline, then a polished gold body and a gentle swing from the hook */
 .zhg { max-height: 40vh; }
-.zhg .zhg-sh { fill: #000; opacity: 0; } .zs.act .zhg .zhg-sh { animation: zfade .8s 1.6s forwards; } @keyframes zfade { to { opacity: .28; } }
-.zhg .zhg-hk { stroke: url(#zhgM); stroke-width: 7; stroke-linecap: round; }
-.zhg .zhg-ln { stroke: var(--g); stroke-width: 4; stroke-linejoin: round; }
-.zhg .zhg-in { stroke-width: 3; }
-.zhg .zhg-body { fill: url(#zhgG); opacity: 0; } .zs.act .zhg .zhg-body { animation: zfill .9s 1.7s ease forwards; } @keyframes zfill { to { opacity: 1; } }
-.zhg .zhg-hl { stroke: #ffe2a6; stroke-width: 2.5; stroke-linecap: round; opacity: 0; } .zs.act .zhg .zhg-hl { animation: zfill .6s 2.2s forwards; }
-.zhg .zhg-nk { fill: #c88a22; opacity: 0; } .zs.act .zhg .zhg-nk { animation: zfill .4s 1.4s forwards; }
-.zhg .zhg-sw { transform-origin: 208px 46px; } .zs.act .zhg .zhg-sw { animation: zswing 4.4s 2.6s ease-in-out infinite; }
+.zhg .zhg-real { opacity: 0; } .zs.act .zhg .zhg-real { animation: zfill 1s 1.8s ease forwards; } @keyframes zfill { to { opacity: 1; } }
+.zs.act .zhg .zhg-ol { animation: zout .8s 2.4s ease forwards; } @keyframes zout { to { opacity: 0; } }
+.zhg .zhg-sh { opacity: .45; }
+.zhg .zhg-sw { transform-origin: 209px 46px; } .zs.act .zhg .zhg-sw { animation: zswing 4.6s 2.8s ease-in-out infinite; }
 @keyframes zswing { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(3.5deg); } 75% { transform: rotate(-3.5deg); } }
 /* Tags: a cleaner label look */
-.zt span { border: 0; background: #f2f7fd; color: #111c44; box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .6); padding: 11px 20px 11px 34px; }
-.zt span::before { content: ""; position: absolute; left: 14px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: #111c44; box-shadow: inset 0 0 0 2px #f0b04a; }
+/* Swing tags on a rail */
+.zt { position: relative; width: min(100%, 520px); height: 236px; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .35)); }
+.zt::before { content: ""; position: absolute; left: 4%; right: 4%; top: 0; height: 4px; border-radius: 4px; background: linear-gradient(#eef2fa, #8e9cc0); }
+.zt span { position: absolute; top: 2px; display: grid; justify-items: center; transform: translateX(-50%); transform-origin: 50% 0; opacity: 0; }
+.zt span i { display: block; width: 1.5px; height: var(--l); background: #d2eaff; opacity: .8; }
+.zt span b { display: block; margin-top: -8px; padding: 22px 16px 13px; background: linear-gradient(180deg, #fbf7ee, #efe6d2); color: #111c44; font-family: var(--serif); font-weight: 700; font-size: clamp(14px, 1.9vw, 18px); white-space: nowrap; letter-spacing: -.01em; clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%, 0 14px); -webkit-mask: radial-gradient(circle 4.5px at 50% 11px, transparent 98%, #000 100%); mask: radial-gradient(circle 4.5px at 50% 11px, transparent 98%, #000 100%); }
+.zt .zt1 { left: 17%; --l: 16px; --r: -3deg; } .zt .zt2 { left: 39%; --l: 104px; --r: 2deg; } .zt .zt3 { left: 61%; --l: 26px; --r: 3deg; } .zt .zt4 { left: 83%; --l: 116px; --r: -2deg; }
+.zt span.in { animation: ztag 1.3s cubic-bezier(.3, 1, .4, 1) forwards; }
+@keyframes ztag { 0% { opacity: 0; transform: translateX(-50%) translateY(-18px) rotate(0); } 25% { opacity: 1; transform: translateX(-50%) rotate(9deg); } 55% { transform: translateX(-50%) rotate(-5deg); } 80% { transform: translateX(-50%) rotate(2deg); } 100% { opacity: 1; transform: translateX(-50%) rotate(var(--r)); } }
 /* Open doorway onto a night sky */
 .zsk .zsk-fr { stroke: var(--g); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 .zsk .zsk-fl { stroke: #9fb0d8; stroke-width: 3; stroke-linecap: round; }
@@ -2152,12 +2150,12 @@ body[data-page="policy"] .page-head h1::after, body[data-page="zicard"] .page-he
 .ztrack b { position: absolute; top: -3px; width: 2px; height: 12px; background: rgba(255, 255, 255, .4); }
 .zns { text-align: center; color: var(--mu); }
 @media (max-width: 640px) { .zbar { grid-template-columns: auto 1fr auto; } .zbar .ztime:first-of-type { display: none; } .zart { min-height: clamp(160px, 28vh, 280px); } }
-@media (prefers-reduced-motion: reduce) { .zs *, .zs { animation: none !important; transition: none !important; } .zs .dr { stroke-dashoffset: 0; } .zs-5 .zflag, .zstp, .zt span, .zcards .zcb, .zcards .zca, .zhg-body, .zhg-hl, .zhg-nk, .zsk-in, .zsk-stars, .zsk-pl, .zsk-beam, .zsk-v, .zho-kn, .zsp { opacity: 1 !important; transform: none !important; } .zt span { position: relative; left: auto; top: auto !important; display: block; margin: 8px auto; width: fit-content; } .zt { height: auto; } .zsig span { clip-path: none; } .zho .zho-wall { opacity: 1 !important; } .zho .zho-lit { opacity: .85 !important; } }
+@media (prefers-reduced-motion: reduce) { .zs *, .zs { animation: none !important; transition: none !important; } .zs .dr { stroke-dashoffset: 0; } .zs-5 .zflag, .zstp, .zt span, .zcards .zcb, .zcards .zca, .zhg-real, .zsk-in, .zsk-stars, .zsk-pl, .zsk-beam, .zsk-v, .zho-kn, .zsp { opacity: 1 !important; transform: none !important; } .zsig span { clip-path: none; } .zho .zho-wall { opacity: 1 !important; } .zhg .zhg-ol { display: none; } .zs .zt span { transform: translateX(-50%) rotate(var(--r)) !important; } .zho .zho-lit { opacity: .85 !important; } }
 
 .zs.zlong .zs-t { font-size: clamp(21px, 3.1vw, 42px); max-width: 24em; }
 .zs.zxlong .zs-t { font-size: clamp(19px, 2.6vw, 35px); max-width: 26em; }
 .zs.zlong .zart, .zs.zxlong .zart { min-height: clamp(130px, 24vh, 250px); }
-.zs.zlong .zt, .zs.zxlong .zt { transform: scale(.78); transform-origin: top center; height: 210px; }
+.zs.zlong .zt, .zs.zxlong .zt { height: 200px; } .zs.zlong .zt .zt2, .zs.zxlong .zt .zt2 { --l: 94px; } .zs.zlong .zt .zt4, .zs.zxlong .zt .zt4 { --l: 102px; }
 @media (max-width: 640px) { .zs.zlong .zs-t { font-size: clamp(20px, 5.4vw, 30px); } .zs.zxlong .zs-t { font-size: clamp(18px, 4.9vw, 27px); } }
 
 /* Waitlist hero: zoom in on her face so the bag stays out of view */
