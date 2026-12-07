@@ -2366,3 +2366,9 @@ body[data-page="brand"] .zr-hero .btn.line:hover { background: #fff; color: #111
 .rb-box .bx3 .bo .tk-row em { font: 600 calc(var(--s) * .02) / 1.4 "Public Sans", sans-serif; letter-spacing: .26em; text-transform: uppercase; opacity: .6; }
 .rb-box .bx3 .bo .tk-s { font: 600 calc(var(--s) * .026) / 1 "Public Sans", sans-serif; letter-spacing: .3em; }
 .rb-box .bx3 .bo .tk-sn { font: 500 calc(var(--s) * .022) / 1 "Public Sans", sans-serif; letter-spacing: .18em; font-variant-numeric: tabular-nums; }
+
+/* Zi Republic: hero fills the screen under the header, most sections are at least one screen tall */
+body[data-page="brand"] .zr-hero { min-height: calc(100svh - var(--zr-top, var(--hdr, 72px))); display: flex; flex-direction: column; justify-content: center; }
+body[data-page="brand"] .zr-hero > * { width: 100%; }
+body[data-page="brand"] .rep-merge > .zr-read, body[data-page="brand"] .lx.rb > .rb-sec, body[data-page="brand"] .rep-merge > .navy-band { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
+body[data-page="brand"] .rep-merge > .zr-read > *, body[data-page="brand"] .lx.rb > .rb-sec > *, body[data-page="brand"] .rep-merge > .navy-band > * { width: 100%; }
