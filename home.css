@@ -1043,3 +1043,52 @@
 .zh-close h2, .zh-close p, .zh-close .zh-lead { text-shadow: 0 0 14px rgba(8,14,40,.95), 0 0 34px rgba(8,14,40,.8); }
 @media (max-width: 760px) { .zh-eye.zh-eye2 { width: 100vw !important; transform: translate(-50%, -50%) scale(calc(2.6 - var(--cp) * 1.6)) !important; } }
 .zh-d2-dates span:last-child { font-size: 3.1cqw; letter-spacing: .02em; }
+
+/* passport data page, full version: bilingual labels, grid of fields, laminate patch, microprint, serial number */
+.zh-dp2 { padding: 6.5cqw 7.5cqw 5cqw 9cqw !important; }
+.zh-d2-frame { position: absolute; inset: 3cqw 3cqw 3cqw 5.5cqw; border: .3cqw solid rgba(27,42,92,.22); border-radius: 1.2cqw; pointer-events: none; }
+.zh-d2-iri { position: absolute; inset: 0; background: linear-gradient(118deg, rgba(255,170,190,.14) 0%, rgba(255,236,150,.12) 28%, rgba(150,232,204,.12) 56%, rgba(150,190,255,.16) 100%); mix-blend-mode: multiply; pointer-events: none; }
+.zh-d2-top { align-items: flex-end !important; padding-bottom: 2cqw !important; }
+.zh-d2-top span { display: flex; align-items: baseline; gap: 2.4cqw; }
+.zh-d2-top em { font: 600 1.9cqw/1 "Public Sans", sans-serif; letter-spacing: .22em; font-style: normal; opacity: .5; }
+.zh-d2-ids { grid-template-columns: .55fr .75fr 1.5fr !important; gap: 2.5cqw !important; margin: 2.6cqw 0 3cqw !important; }
+.zh-dp2 u { font-size: 1.55cqw !important; letter-spacing: .06em !important; margin-bottom: .8cqw !important; line-height: 1.15 !important; }
+.zh-dp2 span { font-size: 3.2cqw !important; }
+.zh-d2-main { grid-template-columns: 35% 1fr !important; gap: 4cqw !important; }
+.zh-d2-f { gap: 2.6cqw !important; align-content: start; }
+.zh-d2-photo { overflow: visible; }
+.zh-d2-photo img { border-width: .3cqw !important; }
+.zh-d2-holo { position: absolute; right: -2.6cqw; bottom: -2.6cqw; width: 12cqw; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(from 20deg, #ffd1e8, #cfe9ff, #d6ffe9, #fff2c4, #ffd1e8); border: .3cqw solid rgba(255,255,255,.75); opacity: .78; mix-blend-mode: multiply; box-shadow: 0 0 0 .3cqw rgba(27,42,92,.18); }
+.zh-d2-holo::after { content: ""; position: absolute; inset: 22%; border-radius: 50%; border: .25cqw solid rgba(27,42,92,.35); }
+.zh-d2-grid { display: grid; grid-template-columns: 1.15fr .45fr 1fr; gap: 2.6cqw 3cqw; margin-top: 5cqw; }
+.zh-d2-grid span.w { grid-column: 1 / -1; }
+.zh-d2-grid span:nth-child(3) { grid-column: 3; grid-row: 1; }
+.zh-d2-grid span:nth-child(2) { grid-column: 2; grid-row: 1; }
+.zh-d2-grid span { font-size: 2.9cqw !important; }
+.zh-d2-sigrow { position: relative; display: flex; justify-content: space-between; align-items: flex-end; margin-top: 3cqw; min-height: 11cqw; }
+.zh-d2-sigrow > div:first-child { width: 58%; border-bottom: .3cqw solid rgba(27,42,92,.4); padding-bottom: .6cqw; }
+.zh-d2-sig { display: block; width: 62%; margin: .6cqw 0 0 3%; opacity: .9; }
+.zh-d2-ghost { position: static !important; width: 15cqw !important; opacity: .34; mix-blend-mode: multiply; margin-right: 3cqw; }
+.zh-d2-micro { position: absolute; left: 9cqw; right: 7.5cqw; bottom: 17.2cqw; margin: 0; font: 600 1.3cqw/1 "Public Sans", sans-serif; letter-spacing: .12em; white-space: nowrap; overflow: hidden; color: rgba(27,42,92,.4); text-transform: uppercase; }
+.zh-mrz2 { left: 7cqw !important; right: 6.5cqw !important; bottom: 5cqw !important; font-size: 3.05cqw !important; padding-top: 1.8cqw !important; }
+.zh-d2-serial { position: absolute; right: 3.6cqw; top: 42%; writing-mode: vertical-rl; font: 600 2.4cqw/1 "Courier New", "Liberation Mono", monospace; letter-spacing: .2em; color: rgba(27,42,92,.5); }
+
+/* eye v3: the Zibura iris design (woven spirograph), not a realistic eye. Zooms out as you scroll. */
+.zh-eye2 .zh-eye-rose, .zh-eye2 .zh-eye-fib, .zh-eye2 .zh-eye-look, .zh-eye2 .zh-eye-pupil { animation: none; }
+.zh-eye2 .zh-eye-all { animation: none !important; }
+.zh-eye2 .zh-eye-l1 { transform-box: view-box; transform-origin: 0 0; transform: rotate(calc(var(--cp) * 60deg)); animation: zhSpinA 80s linear infinite; }
+.zh-eye2 .zh-eye-l2 { transform-box: view-box; transform-origin: 0 0; transform: rotate(calc(var(--cp) * -90deg)); animation: zhSpinB 55s linear infinite; }
+.zh-eye2 .zh-eye-l3 { transform-box: view-box; transform-origin: 0 0; transform: rotate(calc(var(--cp) * 120deg)); animation: zhSpinA 38s linear infinite; }
+.zh-eye2 .zh-eye-halo { transform-box: view-box; transform-origin: 0 0; animation: zhBreathe 7s ease-in-out infinite; }
+.zh-eye2 .zh-eye-core { transform-box: view-box; transform-origin: 0 0; animation: zhBreathe 7s ease-in-out infinite reverse; }
+@keyframes zhSpinA { to { rotate: 360deg; } }
+@keyframes zhSpinB { to { rotate: -360deg; } }
+@keyframes zhBreathe { 0%, 100% { scale: 1; opacity: .85; } 50% { scale: 1.12; opacity: 1; } }
+.zh-eye.zh-eye2 { opacity: calc(.3 + var(--cp) * .4) !important; filter: none; }
+@media (prefers-reduced-motion: reduce) { .zh-eye2 .zh-eye-l1, .zh-eye2 .zh-eye-l2, .zh-eye2 .zh-eye-l3, .zh-eye2 .zh-eye-halo, .zh-eye2 .zh-eye-core { animation: none; } }
+/* passport data page: one more row, cleaner grid */
+.zh-d2-grid { grid-template-columns: 1.4fr .6fr !important; margin-top: 4cqw !important; gap: 2.4cqw 3cqw !important; }
+.zh-d2-grid span:nth-child(2), .zh-d2-grid span:nth-child(3) { grid-column: auto !important; grid-row: auto !important; }
+.zh-d2-grid span:nth-child(3) { grid-column: 1 / -1 !important; }
+.zh-d2-grid span:nth-child(5) { grid-column: auto; }
+.zh-close { overflow: hidden !important; position: relative; }
