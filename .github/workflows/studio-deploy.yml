@@ -18,6 +18,10 @@ jobs:
         with:
           node-version: 20
       - run: npm install
-      - run: npx sanity deploy -y
+      - name: Deploy the Studio
         env:
           SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
+        run: |
+          # sanity deploy can print a failure and still exit 0, so stop the run if it does.
+          npx sanity deploy -y 2>&1 | tee deploy.log
+          if grep -q "✗" deploy.log; then echo "The Studio was not deployed. Read the lines above."; exit 1; fi
