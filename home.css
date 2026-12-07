@@ -1148,3 +1148,52 @@
 .zh-d2-frame { border-color: rgba(20,33,77,.35) !important; }
 .zh-d2-spec { color: rgba(20,33,77,.08) !important; }
 @media (max-width: 760px) { .zh-in-f i b { font-size: 1.05em; letter-spacing: .01em; } .zh-in-f { gap: 3%; } .zh-in-f i { width: 31%; } }
+
+/* Passport data page, round 6: sideways landscape page, fuller details, glitched photo */
+.zh-dp3 { position: absolute; left: 0; top: 0; width: 138.8cqw; height: 100cqw; transform-origin: 0 0; transform: translateY(138.8cqw) rotate(-90deg); isolation: isolate; color: #14214d; font-family: "Public Sans", sans-serif; overflow: hidden; }
+.zh-d3-rich { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(180deg, #14214d 0, #1f3178 6cqw, #14214d 11cqw, transparent 11cqw),
+    linear-gradient(180deg, transparent 11cqw, #d9a441 11cqw, #f5d27a 11.6cqw, #d9a441 12.2cqw, transparent 12.2cqw),
+    repeating-radial-gradient(circle at 20% 70%, transparent 0 .7cqw, rgba(31,49,120,.13) .7cqw .9cqw),
+    repeating-radial-gradient(circle at 82% 40%, transparent 0 .7cqw, rgba(176,126,34,.15) .7cqw .9cqw),
+    linear-gradient(100deg, #dbe8ff 0%, #c9dcff 22%, #f3e3bd 48%, #d7e8ff 72%, #bcd3fb 100%); }
+.zh-d3-rich::after { content: ""; position: absolute; right: 6cqw; top: 20cqw; width: 58cqw; aspect-ratio: 1; border-radius: 50%; border: .5cqw solid rgba(31,49,120,.15); box-shadow: 0 0 0 2cqw rgba(31,49,120,.06), 0 0 0 4cqw rgba(176,126,34,.09), inset 0 0 0 3cqw rgba(31,49,120,.05), inset 0 0 0 7cqw rgba(176,126,34,.05); }
+.zh-d3-frame { position: absolute; inset: 14.5cqw 3cqw 3cqw 3cqw; border: .3cqw solid rgba(20,33,77,.3); border-radius: 1.2cqw; pointer-events: none; }
+.zh-d3-iri { position: absolute; inset: 0; background: linear-gradient(118deg, rgba(255,170,190,.12) 0%, rgba(255,236,150,.10) 28%, rgba(150,232,204,.10) 56%, rgba(150,190,255,.14) 100%); mix-blend-mode: multiply; pointer-events: none; }
+.zh-d3-top { position: absolute; left: 6cqw; right: 6cqw; top: 0; height: 11cqw; display: flex; justify-content: space-between; align-items: center; }
+.zh-d3-top span { display: flex; align-items: baseline; gap: 2.4cqw; }
+.zh-d3-top b { font: 700 5cqw/1 "Times New Roman", Georgia, "Liberation Serif", serif; letter-spacing: .26em; background: linear-gradient(180deg, #fff1bd, #e2b24e 55%, #b27c22); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.zh-d3-top em { font: 600 2cqw/1 "Public Sans", sans-serif; letter-spacing: .22em; font-style: normal; color: #cfe0ff; }
+.zh-d3-top i { font: 600 2.6cqw/1 "Public Sans", sans-serif; letter-spacing: .26em; font-style: normal; color: #f5d27a; }
+.zh-d3-body { position: absolute; left: 7cqw; right: 7cqw; top: 17cqw; display: grid; grid-template-columns: 31cqw 1fr; gap: 6cqw; }
+.zh-d3-photo { position: relative; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; border: .3cqw solid #14214d; box-shadow: 0 0 0 .5cqw #f5d27a, 0 1.2cqw 2cqw -1cqw rgba(20,33,77,.5); background: #14214d; }
+.zh-d3-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; }
+.zh-d3-photo img.b { filter: blur(1.7cqw) grayscale(.4) contrast(1.15); transform: scale(1.2); }
+.zh-d3-photo img.s { filter: blur(.5cqw) saturate(2.2) contrast(1.4); mix-blend-mode: screen; opacity: .85; }
+.zh-d3-photo img.s1 { clip-path: inset(14% 0 74% 0); transform: translateX(-5cqw); filter: blur(.5cqw) hue-rotate(160deg) saturate(3) contrast(1.4); }
+.zh-d3-photo img.s2 { clip-path: inset(44% 0 42% 0); transform: translateX(6cqw); filter: blur(.5cqw) hue-rotate(300deg) saturate(3) contrast(1.4); }
+.zh-d3-photo img.s3 { clip-path: inset(76% 0 10% 0); transform: translateX(-3.5cqw); filter: blur(.5cqw) grayscale(1) contrast(1.6) brightness(1.3); }
+.zh-d3-scan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(10,18,50,.28) 0 .35cqw, transparent .35cqw .9cqw), linear-gradient(115deg, rgba(120,200,255,.18), transparent 40%, rgba(255,210,120,.18)); mix-blend-mode: multiply; }
+.zh-d3-photo .zh-d2-holo { position: absolute; right: -2.4cqw; bottom: -2.4cqw; width: 11cqw; }
+.zh-d3-sig { margin-top: 4.6cqw; border-bottom: .3cqw solid rgba(20,33,77,.4); min-height: 11cqw; position: relative; }
+.zh-d3-sig u, .zh-d3-data u { display: block; text-decoration: none; font: 500 1.5cqw/1.15 "Public Sans", sans-serif; letter-spacing: .07em; text-transform: uppercase; color: rgba(20,33,77,.72); margin-bottom: .8cqw; }
+.zh-d3-sigsvg { display: block; width: 70%; margin: .2cqw 0 0 4%; opacity: .9; }
+.zh-d3-data { display: grid; gap: 2.4cqw; align-content: start; padding-top: .5cqw; }
+.zh-d3-r1, .zh-d3-r2, .zh-d3-r3 { display: grid; gap: 4cqw; }
+.zh-d3-r1 { grid-template-columns: 1fr; } .zh-d3-r2 { grid-template-columns: 1.3fr 1fr; } .zh-d3-r3 { grid-template-columns: 1.2fr 1.15fr .8fr; }
+.zh-d3-data span { display: block; font: 700 3cqw/1.1 "Public Sans", sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #14214d; }
+.zh-d3-micro { position: absolute; left: 7cqw; right: 7cqw; bottom: 15.6cqw; margin: 0; font: 600 1.2cqw/1 "Public Sans", sans-serif; letter-spacing: .12em; white-space: nowrap; overflow: hidden; color: rgba(20,33,77,.38); }
+.zh-d3-mrz { position: absolute; left: 7cqw; right: 7cqw; bottom: 5cqw; margin: 0; padding-top: 1.6cqw; border-top: .3cqw solid rgba(20,33,77,.3); font: 500 3.6cqw/1.3 "Courier New", "Liberation Mono", monospace; letter-spacing: .02em; color: #14214d; white-space: nowrap; overflow: hidden; }
+.zh-d3-serial { position: absolute; right: 4.6cqw; top: 15cqw; font: 600 2.4cqw/1 "Courier New", monospace; letter-spacing: .2em; color: rgba(20,33,77,.5); }
+.zh-d3-spec { position: absolute; left: 50%; top: 56%; translate: -50% -50%; rotate: -14deg; font: 700 20cqw/1 var(--zf, "Bricolage Grotesque", sans-serif); letter-spacing: .1em; color: rgba(20,33,77,.07); white-space: nowrap; pointer-events: none; }
+@media (max-width: 480px) { .zh-d3-data span { font-size: 3.2cqw; } }
+.zh-d3-data span { font-size: 3.5cqw; } .zh-d3-sig u, .zh-d3-data u { font-size: 1.6cqw; }
+.zh-d3-data { gap: 2.9cqw; }
+.zh-d3-spec { color: rgba(20,33,77,.04); }
+@media (max-width: 480px) { .zh-d3-data span { font-size: 3.5cqw; } }
+.zh-d3-data span { font-size: 3.1cqw; white-space: nowrap; } .zh-d3-sig u, .zh-d3-data u { font-size: 1.55cqw; }
+.zh-d3-data { gap: 2.3cqw; }
+.zh-d3-r2 { grid-template-columns: 1.5fr 1fr; } .zh-d3-r3 { grid-template-columns: 1.15fr 1.1fr 1fr; }
+.zh-d3-data u { white-space: normal; }
+@media (max-width: 480px) { .zh-d3-data span { font-size: 3.1cqw; } }
