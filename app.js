@@ -1282,7 +1282,7 @@
       document.fonts.load('700 40px "Lexend Zetta"'),
       document.fonts.load('400 20px "Lexend"'),
       document.fonts.load('600 14px "Lexend"'),
-      document.fonts.load('40px "Yellowtail"')
+      document.fonts.load('500 20px "Lexend"')
     ]).catch(function () {}).then(function () {
       return Promise.all([
         loadImg("/assets/zi-card-bg.png"),
@@ -1337,14 +1337,21 @@
       }
       ctx.fillStyle = NAVY;
 
-      // Script title under the portrait
+      // Title under the portrait, set in the card's own sans, capitals with a little spacing
       if (card.title) {
         ctx.save();
-        ctx.textAlign = "center";
-        var ts = 52;
-        ctx.font = ts + 'px "Yellowtail", cursive';
-        while (ctx.measureText(card.title).width > 190 && ts > 16) { ts -= 1; ctx.font = ts + 'px "Yellowtail", cursive'; }
-        ctx.fillText(card.title, 196, 604);
+        ctx.fillStyle = NAVY;
+        ctx.textAlign = "left";
+        var tt = String(card.title).toUpperCase(), tsz = 21, tsp = 2.5, tw;
+        for (;;) {
+          ctx.font = "500 " + tsz + "px " + SANS;
+          if ("letterSpacing" in ctx) ctx.letterSpacing = tsp + "px";
+          tw = ctx.measureText(tt).width;
+          if (tw <= 281 || tsz <= 11) break;
+          tsz -= 1; tsp = Math.max(0.5, tsp - 0.15);
+        }
+        ctx.fillText(tt, 55 + (281 - tw) / 2 + tsp / 2, 598);
+        if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
         ctx.restore();
       }
 
