@@ -1,0 +1,22 @@
+name: Rename Zi Residency wording in Sanity
+# Start by hand: Actions tab, then this workflow, then Run workflow. Leave "Write the changes" off for a dry run.
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Write the changes (1 = yes, 0 = dry run)"
+        default: "0"
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Rename the wording
+        env:
+          SANITY_WRITE_TOKEN: ${{ secrets.SANITY_WRITE_TOKEN }}
+          APPLY: ${{ github.event.inputs.apply }}
+        run: node scripts/rename-copy-in-sanity.js
