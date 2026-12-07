@@ -633,13 +633,13 @@
 @keyframes zhSheen { from { background-position: 130% 0; } to { background-position: -40% 0; } }
 .zh-pass::before { content: ""; position: absolute; left: 5.5%; top: 0; bottom: 0; width: 2px; background: linear-gradient(90deg, rgba(0,0,0,.35), rgba(255,255,255,.07)); z-index: 3; display: block !important; }
 .zh-stamps { display: none; }
-.zh-visa { position: absolute; z-index: 5; right: -6%; bottom: 3%; width: 56%; aspect-ratio: 1.22; background: #f6f1e4; border-radius: 3px; transform: rotate(5deg); box-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 4px 10px 22px rgba(0,0,0,.38); padding: 8% 9%; color: #2c3f9a; overflow: hidden; }
+.zh-visa { position: absolute; z-index: 5; right: -6%; bottom: 3%; width: 56%; aspect-ratio: 1.22; background: #f6f1e4; border-radius: 3px; transform: rotate(5deg); box-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 4px 10px 22px rgba(0,0,0,.38); padding: 8% 9%; color: #111C44; overflow: hidden; }
 .zh-visa::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(60,90,170,.07) 0 1px, transparent 1px 5px), radial-gradient(circle at 80% 20%, rgba(60,90,170,.10), transparent 55%); }
-.zh-visa-h { position: relative; display: flex; justify-content: space-between; font: 700 clamp(7px, .8vw, 11px)/1 "Times New Roman", Georgia, serif; letter-spacing: .18em; text-transform: uppercase; color: #4a5a8c; }
+.zh-visa-h { position: relative; display: flex; justify-content: space-between; font: 700 clamp(7px, .8vw, 11px)/1 "Times New Roman", Georgia, serif; letter-spacing: .18em; text-transform: uppercase; color: #111C44; }
 .zh-visa-h i { font-style: normal; opacity: .75; }
-.zh-visa-l { position: relative; display: block; height: 1px; background: rgba(74,90,140,.35); margin-top: 9%; }
+.zh-visa-l { position: relative; display: block; height: 1px; background: rgba(17,28,68,.35); margin-top: 9%; }
 .zh-visa-l.s { width: 60%; margin-top: 6%; }
-.zh-visa .zh-entry { position: absolute !important; left: 10%; right: auto !important; bottom: 8%; width: 82% !important; height: auto; color: #2c3f9a; mix-blend-mode: multiply; opacity: 0; transform: scale(1.8) rotate(-14deg); transform-origin: 50% 50%; filter: none; }
+.zh-visa .zh-entry { position: absolute !important; left: 10%; right: auto !important; bottom: 8%; width: 82% !important; height: auto; color: #111C44; mix-blend-mode: multiply; opacity: 0; transform: scale(1.8) rotate(-14deg); transform-origin: 50% 50%; filter: none; }
 .zh-door.d1.stamped .zh-visa .zh-entry { animation: zhStampIn .6s .45s cubic-bezier(.2, .9, .3, 1) forwards; }
 .zh-door.d1.stamped .zh-visa { animation: zhThud .35s .9s ease-out; }
 @keyframes zhStampIn { 0% { opacity: 0; transform: scale(1.9) rotate(-16deg); } 55% { opacity: 1; transform: scale(.92) rotate(-7deg); } 75% { transform: scale(1.04) rotate(-8deg); } 100% { opacity: .92; transform: scale(1) rotate(-8deg); } }
@@ -709,17 +709,17 @@
 .zh-book:hover:not(.open) .zh-cover { transform: rotateY(-14deg); }
 .zh-book.open .zh-cover { transform: rotateY(-168deg); }
 .zh-book .zh-cover .zh-pass { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; transform: none !important; margin: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.zh-cover-in { position: absolute; inset: 0; transform: rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #f4efe2; border-radius: 10px 4px 4px 10px; padding: 12% 10%; box-shadow: inset -10px 0 14px rgba(0,0,0,.14); color: #4a5a8c; overflow: hidden; }
+.zh-cover-in { position: absolute; inset: 0; transform: rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #f4efe2; border-radius: 10px 4px 4px 10px; padding: 12% 10%; box-shadow: inset -10px 0 14px rgba(0,0,0,.14); color: #111C44; overflow: hidden; }
 .zh-cover-in::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(60,90,170,.06) 0 1px, transparent 1px 5px); }
 .zh-ci-h { position: relative; display: block; font: 700 clamp(8px,.9vw,12px)/1 "Times New Roman", Georgia, serif; letter-spacing: .2em; margin-bottom: 14%; }
-.zh-ci-l { position: relative; display: block; height: 1px; background: rgba(74,90,140,.35); margin-bottom: 10%; } .zh-ci-l.s { width: 62%; }
-.zh-inner { position: absolute; inset: 0; z-index: 1; background: #f6f1e4; border-radius: 4px 10px 10px 4px; box-shadow: inset 12px 0 16px rgba(0,0,0,.14), 6px 10px 26px rgba(0,0,0,.35); padding: 11% 9% 9% 12%; color: #2c3f9a; overflow: hidden; }
+.zh-ci-l { position: relative; display: block; height: 1px; background: rgba(17,28,68,.35); margin-bottom: 10%; } .zh-ci-l.s { width: 62%; }
+.zh-inner { position: absolute; inset: 0; z-index: 1; background: #f6f1e4; border-radius: 4px 10px 10px 4px; box-shadow: inset 12px 0 16px rgba(0,0,0,.14), 6px 10px 26px rgba(0,0,0,.35); padding: 11% 9% 9% 12%; color: #111C44; overflow: hidden; }
 .zh-inner::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(60,90,170,.07) 0 1px, transparent 1px 5px), radial-gradient(circle at 78% 18%, rgba(60,90,170,.12), transparent 55%); }
-.zh-in-h { position: relative; display: flex; justify-content: space-between; font: 700 clamp(8px,.9vw,12px)/1 "Times New Roman", Georgia, serif; letter-spacing: .2em; color: #4a5a8c; white-space: nowrap; }
+.zh-in-h { position: relative; display: flex; justify-content: space-between; font: 700 clamp(8px,.9vw,12px)/1 "Times New Roman", Georgia, serif; letter-spacing: .2em; color: #111C44; white-space: nowrap; }
 .zh-in-h i { font-style: normal; opacity: .75; }
-.zh-in-g { position: relative; display: block; width: 34%; aspect-ratio: 1; margin: 10% 0 6%; border-radius: 50%; border: 1px solid rgba(74,90,140,.35); background: radial-gradient(circle, rgba(60,90,170,.18) 0 18%, transparent 19% 100%), repeating-radial-gradient(circle, rgba(60,90,170,.22) 0 1px, transparent 1px 5px); }
-.zh-in-l { position: relative; display: block; height: 1px; background: rgba(74,90,140,.35); margin-bottom: 7%; } .zh-in-l.s { width: 60%; }
-.zh-inner .zh-entry { position: absolute !important; left: 8%; right: auto !important; bottom: 7%; width: 84% !important; height: auto; color: #2c3f9a; mix-blend-mode: multiply; opacity: 0; transform: scale(1.9) rotate(-16deg); }
+.zh-in-g { position: relative; display: block; width: 34%; aspect-ratio: 1; margin: 10% 0 6%; border-radius: 50%; border: 1px solid rgba(17,28,68,.35); background: radial-gradient(circle, rgba(60,90,170,.18) 0 18%, transparent 19% 100%), repeating-radial-gradient(circle, rgba(60,90,170,.22) 0 1px, transparent 1px 5px); }
+.zh-in-l { position: relative; display: block; height: 1px; background: rgba(17,28,68,.35); margin-bottom: 7%; } .zh-in-l.s { width: 60%; }
+.zh-inner .zh-entry { position: absolute !important; left: 8%; right: auto !important; bottom: 7%; width: 84% !important; height: auto; color: #111C44; mix-blend-mode: multiply; opacity: 0; transform: scale(1.9) rotate(-16deg); }
 .zh-book.open .zh-inner .zh-entry { animation: zhStampIn .6s 1s cubic-bezier(.2,.9,.3,1) forwards; }
 .zh-book.open { transform: translateX(50%) scale(.9); }
 .zh-book.open .zh-inner { animation: zhThudB .35s 1.45s ease-out; }
@@ -813,25 +813,25 @@
 .zh-release { padding-bottom: clamp(120px, 12vw, 190px); }
 
 /* passport inside: data page (left) and visa page (right) */
-.zh-cover-in { background: #f4efe2 radial-gradient(circle at 70% 25%, rgba(60,90,170,.10), transparent 55%); color: #26336e; padding: 8% 7% 6%; display: block; }
+.zh-cover-in { background: #f4efe2 radial-gradient(circle at 70% 25%, rgba(60,90,170,.10), transparent 55%); color: #111C44; padding: 8% 7% 6%; display: block; }
 .zh-cover-in::before { background: repeating-linear-gradient(0deg, rgba(60,90,170,.06) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(60,90,170,.04) 0 1px, transparent 1px 6px); }
-.zh-dp-h, .zh-in-h { position: relative; display: flex; justify-content: space-between; align-items: baseline; font: 700 clamp(7px, .85vw, 11px)/1 "Times New Roman", Georgia, serif; letter-spacing: .2em; color: #26336e; padding-bottom: 4%; border-bottom: 1px solid rgba(38,51,110,.4); white-space: nowrap; }
+.zh-dp-h, .zh-in-h { position: relative; display: flex; justify-content: space-between; align-items: baseline; font: 700 clamp(7px, .85vw, 11px)/1 "Times New Roman", Georgia, serif; letter-spacing: .2em; color: #111C44; padding-bottom: 4%; border-bottom: 1px solid rgba(17,28,68,.4); white-space: nowrap; }
 .zh-dp-h i, .zh-in-h i { font-style: normal; font-weight: 400; opacity: .75; }
 .zh-dp-body { position: relative; display: grid; grid-template-columns: 38% 1fr; gap: 6%; margin-top: 6%; }
-.zh-dp-ph { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 22%; filter: grayscale(1) contrast(1.08); border: 1px solid rgba(38,51,110,.45); box-shadow: inset 0 0 0 2px #f4efe2; }
+.zh-dp-ph { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 22%; filter: grayscale(1) contrast(1.08); border: 1px solid rgba(17,28,68,.45); box-shadow: inset 0 0 0 2px #f4efe2; }
 .zh-dp-f span, .zh-dp-r span { display: block; font: 700 clamp(7px, .85vw, 11px)/1.15 "Public Sans", sans-serif; letter-spacing: .04em; margin-bottom: 8%; }
 .zh-dp-f u, .zh-dp-r u { display: block; text-decoration: none; font: 500 clamp(5px, .6vw, 7.5px)/1.2 "Public Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; opacity: .6; margin-bottom: 2px; }
 .zh-dp-r { position: relative; display: flex; gap: 8%; margin-top: 4%; }
-.zh-mrz { position: absolute; left: 7%; right: 7%; bottom: 5%; margin: 0; padding-top: 3%; border-top: 1px solid rgba(38,51,110,.25); font: 500 clamp(5.5px, .66vw, 8.5px)/1.5 "Courier New", monospace; letter-spacing: .03em; color: #26336e; overflow: hidden; white-space: nowrap; }
+.zh-mrz { position: absolute; left: 7%; right: 7%; bottom: 5%; margin: 0; padding-top: 3%; border-top: 1px solid rgba(17,28,68,.25); font: 500 clamp(5.5px, .66vw, 8.5px)/1.5 "Courier New", monospace; letter-spacing: .03em; color: #111C44; overflow: hidden; white-space: nowrap; }
 .zh-cover-in .zh-ci-h, .zh-cover-in .zh-ci-l { display: none; }
 .zh-inner { padding: 8% 7% 6% 11%; }
 .zh-inner::before { background: repeating-linear-gradient(0deg, rgba(60,90,170,.06) 0 1px, transparent 1px 4px), radial-gradient(circle at 70% 20%, rgba(60,90,170,.14), transparent 55%); }
-.zh-in-box { position: absolute; left: 12%; right: 8%; top: 22%; bottom: 20%; border: 1px solid rgba(38,51,110,.3); }
-.zh-in-box::before, .zh-in-box::after { content: ""; position: absolute; width: 10px; height: 10px; border: 0 solid #26336e; }
+.zh-in-box { position: absolute; left: 12%; right: 8%; top: 22%; bottom: 20%; border: 1px solid rgba(17,28,68,.3); }
+.zh-in-box::before, .zh-in-box::after { content: ""; position: absolute; width: 10px; height: 10px; border: 0 solid #111C44; }
 .zh-in-box::before { left: -1px; top: -1px; border-width: 2px 0 0 2px; } .zh-in-box::after { right: -1px; bottom: -1px; border-width: 0 2px 2px 0; }
 .zh-inner .zh-entry { left: 15% !important; top: 32%; bottom: auto !important; width: 72% !important; }
 .zh-in-f { position: absolute; left: 11%; right: 7%; bottom: 6%; display: flex; justify-content: space-between; }
-.zh-in-f i { font: normal 500 clamp(5px, .6vw, 7.5px)/1 "Public Sans", sans-serif; letter-spacing: .16em; opacity: .6; padding-top: 4px; border-top: 1px solid rgba(38,51,110,.4); width: 30%; }
+.zh-in-f i { font: normal 500 clamp(5px, .6vw, 7.5px)/1 "Public Sans", sans-serif; letter-spacing: .16em; opacity: .6; padding-top: 4px; border-top: 1px solid rgba(17,28,68,.4); width: 30%; }
 .zh-in-g, .zh-in-l { display: none; }
 @keyframes zhStampIn { 0% { opacity: 0; transform: scale(1.9) rotate(-16deg); } 55% { opacity: 1; transform: scale(.92) rotate(-5deg); } 75% { transform: scale(1.04) rotate(-6deg); } 100% { opacity: .92; transform: scale(1) rotate(-6deg); } }
 @media (min-width: 1025px) {

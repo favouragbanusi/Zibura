@@ -2024,7 +2024,7 @@ body[data-page="policy"] .page-head h1::after, body[data-page="zicard"] .page-he
 .zs { min-height: 100svh; display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: center; justify-items: center; gap: clamp(16px, 3vh, 36px); padding: clamp(56px, 9vh, 110px) max(20px, env(safe-area-inset-left, 0px)) clamp(80px, 12vh, 130px); text-align: center; position: relative; box-sizing: border-box; }
 .zs:nth-of-type(odd) { background: #111c44; }
 .zs:nth-of-type(even) { background: var(--navy); }
-.zs-cover { grid-template-rows: auto auto auto auto; align-content: center; background: radial-gradient(120% 80% at 50% 0%, #1d2f6e 0%, #111c44 62%); }
+.zs-cover { grid-template-rows: auto auto auto auto; align-content: center; background: radial-gradient(120% 80% at 50% 0%, rgba(210, 234, 255, .1) 0%, transparent 62%), var(--navy); }
 .zk { margin: 0; font-size: var(--t-sm, 14px); letter-spacing: .14em; text-transform: uppercase; color: var(--g); font-weight: 600; }
 .zh { margin: 0; font-family: var(--serif); font-weight: 800; font-size: clamp(64px, 15vw, 210px); line-height: .92; letter-spacing: -.045em; }
 .zplay { font: inherit; display: inline-flex; align-items: center; gap: 14px; background: var(--g); color: #111c44; border: 0; border-bottom: 5px solid #c88a22; border-radius: 999px; padding: 18px 34px 16px 26px; font-weight: 700; font-size: clamp(17px, 2.2vw, 22px); cursor: pointer; transition: transform .18s; }
