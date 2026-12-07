@@ -663,13 +663,15 @@ ${sale ? "" : closeBlock("lb", false)}
     [T("rep.p6h", "Structure should serve freedom."), T("rep.p6b", "We believe in building things that make participation easier, expression more accessible and community more meaningful. The structure should support the people, not the other way around.")]
   ];
   const repPage = `<div class="rep-merge">
-<section class="page-head"><div class="wrap">
+<section class="page-head zr-hero"><div class="wrap zr-hero-grid"><div class="zr-hero-copy">
   ${ctx.crumbs([[T("site.home", "Home"), "/"], [T("site.zi-republic", "Zi Republic")]])}
   <h1 class="display rise">${ctx.words(TR("rep.h1", "A country of our own. A style of your own."))}</h1>
   <p class="fade big">${T("rep.hero-l", "Welcome to Zi Republic, the country of Zibura.")}</p>
   <p class="fade">${T("rep.hero-1", "Built around expression, individuality and belonging, we’re a country with an identity of our own. We have our institutions, membership, traditions, calendar and rewards system. As any self-respecting country should.")}</p>
   <p class="fade">${T("rep.hero-2", "There’s quite a bit going on around here. Come have a look.")}</p>
   <p class="cta-pair fade" style="margin-top:28px"><a class="btn" href="#introduction">${T("rep.cta-explore", "Explore the Republic")}</a><a class="btn line" href="/zi-republic/zi-card/">${T("rep.cta-apply", "Apply for your Zi Card")}</a></p>
+</div>
+<div class="zr-seal" aria-hidden="true"><div class="zr-seal-in"><img src="/assets/zi-emblem-light.png" alt="" width="600" height="600"><svg viewBox="0 0 200 200"><defs><path id="zr-ring" d="M100,100 m-84,0 a84,84 0 1,1 168,0 a84,84 0 1,1 -168,0"/></defs><text textLength="520" lengthAdjust="spacing"><textPath href="#zr-ring" textLength="520" lengthAdjust="spacing">ZI REPUBLIC · YOUR EXPRESSION, YOUR WORLD · ZI REPUBLIC · YOUR EXPRESSION, YOUR WORLD ·</textPath></text></svg></div></div>
 </div></section>
 
 
