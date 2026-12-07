@@ -2203,3 +2203,23 @@ body[data-page="zicard"] .steps li { margin: 0; }
 .rb-box .bx3-floor { top: 74%; left: 52%; width: 92%; height: 24%; translate: -50% 0; background: radial-gradient(closest-side, rgba(4,8,24,.85), rgba(4,8,24,.45) 55%, rgba(4,8,24,0)); filter: blur(14px); opacity: 1; z-index: 0; }
 .rb-box .bx3.shut .bx3-floor { opacity: 1; }
 .rb-box .bx3-stage { filter: drop-shadow(0 18px 18px rgba(4,8,24,.35)); }
+
+/* Zi Republic hero: navy, with the turning iris seal */
+body[data-page="brand"] .zr-hero { background: radial-gradient(90% 120% at 85% -20%, #2a3d84 0, transparent 60%), linear-gradient(160deg, #1a2a63, #111c44 62%); color: #fff; border-radius: 0; overflow: hidden; padding: clamp(40px, 6vw, 96px) 0 clamp(56px, 7vw, 112px); }
+body[data-page="brand"] .zr-hero .crumbs, body[data-page="brand"] .zr-hero .crumbs a { color: rgba(255, 255, 255, .72); }
+body[data-page="brand"] .zr-hero .crumbs span:last-child { color: #fff; }
+body[data-page="brand"] .zr-hero h1, body[data-page="brand"] .zr-hero h1 * { color: #fff; }
+body[data-page="brand"] .zr-hero p { color: rgba(255, 255, 255, .84); }
+body[data-page="brand"] .zr-hero p.big { color: #fff; }
+body[data-page="brand"] .zr-hero .btn.line { color: #fff; border-color: rgba(255, 255, 255, .7); background: transparent; }
+body[data-page="brand"] .zr-hero .btn.line:hover { background: #fff; color: #111c44; }
+.zr-hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
+.zr-seal { position: relative; justify-self: center; width: min(100%, 440px); aspect-ratio: 1; }
+.zr-seal-in { position: absolute; inset: 0; display: grid; place-items: center; }
+.zr-seal-in::before { content: ""; position: absolute; inset: 12%; border-radius: 50%; background: radial-gradient(circle, rgba(210, 234, 255, .22), transparent 70%); filter: blur(10px); }
+.zr-seal img { position: relative; width: 74%; height: auto; filter: drop-shadow(0 0 18px rgba(210, 234, 255, .28)); animation: zr-turn 90s linear infinite; }
+.zr-seal svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: zr-turn 140s linear infinite reverse; }
+.zr-seal text { fill: rgba(210, 234, 255, .7); font: 600 7.4px/1 "Public Sans", sans-serif; letter-spacing: .12em; }
+@keyframes zr-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .zr-seal img, .zr-seal svg { animation: none; } }
+@media (max-width: 760px) { body[data-page="brand"] .zr-hero { position: relative; } .zr-hero-grid { grid-template-columns: 1fr; } .zr-hero-copy { position: relative; z-index: 1; } .zr-seal { position: absolute; width: min(70vw, 300px); right: -20vw; top: -10px; opacity: .32; } }
