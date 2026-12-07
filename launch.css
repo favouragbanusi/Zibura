@@ -2245,10 +2245,10 @@ body[data-page="brand"] .zr-hero .btn.line:hover { background: #fff; color: #111
 .rb-box .bx3 .bo { --s: clamp(120px, 14.6vw, 210px); top: 46%; width: auto; aspect-ratio: auto; border: 0; border-radius: 0; overflow: visible; box-shadow: none; background: none; filter: drop-shadow(0 14px 22px rgba(4, 9, 34, .42)) drop-shadow(0 2px 3px rgba(4, 9, 34, .28)); transform: translate(-50%, -50%) scale(.3) rotate(0deg); }
 .rb-box .bx3.in:not(.shut) .bo { transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) rotate(var(--r)); transition-delay: var(--d); animation-delay: calc(var(--d) * -3); }
 .rb-box .bx3 .bo span, .rb-box .bx3 .bo b, .rb-box .bx3 .bo em { position: relative; font-family: inherit; }
-.rb-box .bx3 .bq1 { --dx: calc(var(--s) * 1.18); --dy: calc(var(--s) * .62); --r: 7deg; --d: 1.55s; z-index: 1; }
+.rb-box .bx3 .bq1 { --dx: calc(var(--s) * 1.2); --dy: calc(var(--s) * .9); --r: 6deg; --d: 1.55s; z-index: 1; }
 .rb-box .bx3 .bq3 { --dx: 0px; --dy: calc(var(--s) * -1.02); --r: -3deg; --d: 1.35s; z-index: 2; }
 .rb-box .bx3 .bq4 { --dx: calc(var(--s) * 1.12); --dy: calc(var(--s) * -.44); --r: 5deg; --d: 1.45s; }
-.rb-box .bx3 .bq5 { --dx: calc(var(--s) * -1.06); --dy: calc(var(--s) * .64); --r: 0deg; --d: 1.15s; }
+.rb-box .bx3 .bq5 { --dx: calc(var(--s) * -1.12); --dy: calc(var(--s) * .74); --r: 0deg; --d: 1.15s; }
 .rb-box .bx3 .bq6 { --dx: calc(var(--s) * .74); --dy: calc(var(--s) * -1.34); --r: 0deg; --d: 1.75s; z-index: 3; }
 .rb-box .bx3 .bq7 { --dx: calc(var(--s) * -.88); --dy: calc(var(--s) * -1.2); --r: -9deg; --d: 1.65s; z-index: 3; }
 .rb-box .bx3 .bq8 { --dx: calc(var(--s) * -1.08); --dy: calc(var(--s) * -.4); --r: 8deg; --d: 1.7s; z-index: 3; }
