@@ -2021,7 +2021,7 @@ write(
 
 // Search engine files
 (function () {
-  const skip = /^\/(admin|reset|thanks|join|account|cart|lp|404\.html)/;
+  const skip = /^\/(admin|reset|thanks|join|account|cart|lp|the-link|404\.html)/;
   const urls = [];
   (function walk(dir) {
     for (const n of fs.readdirSync(dir, { withFileTypes: true })) {

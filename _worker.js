@@ -1073,6 +1073,37 @@ function redirectFor(url) {
   return null;
 }
 
+
+// The Link pages (/the-link/ and everything under it) sit behind a shared password until launch. The worker checks a cookie before it serves the page.
+// The password is LOL unless the LINK_PASSWORD setting says otherwise. Case does not matter.
+async function gateToken(env) {
+  const pw = String(env.LINK_PASSWORD || "LOL").toUpperCase();
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("zibura-link-gate:" + pw));
+  return [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+function gatedPath(p) { return p === "/the-link" || p.startsWith("/the-link/"); }
+function hasGateCookie(request, token) {
+  const m = /(?:^|;\s*)zibura_link=([a-f0-9]+)/.exec(request.headers.get("cookie") || "");
+  return !!m && safeEqual(m[1], token);
+}
+function gatePage(wrong) {
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>The Link | Zibura</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111C44;color:#fff;font-family:"Public Sans",system-ui,sans-serif;padding:24px}main{width:100%;max-width:380px;text-align:center}h1{font-family:"Bricolage Grotesque","Public Sans",system-ui,sans-serif;font-size:34px;line-height:1.1;margin:0 0 10px}p{margin:0 0 22px;color:#D2EAFF;line-height:1.5}form{display:grid;gap:12px}input{font:inherit;font-size:18px;padding:14px 16px;border-radius:999px;border:2px solid #D2EAFF;background:transparent;color:#fff;text-align:center;letter-spacing:.08em}input:focus{outline:3px solid #FFCE1B;outline-offset:2px}button{font:inherit;font-weight:600;font-size:17px;padding:14px 16px;border-radius:999px;border:0;background:#FFCE1B;color:#111C44;cursor:pointer}.e{color:#FFCE1B;margin:0 0 12px}</style></head>
+<body><main><h1>The Link is almost here.</h1><p>Enter the password to come in.</p>${wrong ? '<p class="e">That password is not right. Try again.</p>' : ""}
+<form method="post" action="/api/the-link-access"><input type="password" name="password" aria-label="Password" autocomplete="off" autofocus required><button type="submit">Come in</button></form></main></body></html>`;
+  return new Response(html, { status: 401, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } });
+}
+async function gateSubmit(request, env) {
+  const limited = await tooMany(env, request, "linkgate", 10, 600);
+  if (limited) return limited;
+  const form = new URLSearchParams(await request.text());
+  const given = String(form.get("password") || "").trim().toUpperCase();
+  const pw = String(env.LINK_PASSWORD || "LOL").toUpperCase();
+  if (!safeEqual(given, pw)) return gatePage(true);
+  const token = await gateToken(env);
+  return new Response(null, { status: 303, headers: { location: "/the-link/", "cache-control": "no-store", "set-cookie": `zibura_link=${token}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax` } });
+}
+
 async function route(request, env) {
     const url = new URL(request.url);
     if (request.method === "GET" || request.method === "HEAD") { const r = redirectFor(url); if (r) return r; }
@@ -1089,6 +1120,8 @@ async function route(request, env) {
         return json({ error: "That upload is too large." }, 413);
       }
     }
+    if (url.pathname === "/api/the-link-access" && request.method === "POST") return gateSubmit(request, env);
+    if (gatedPath(url.pathname) && (request.method === "GET" || request.method === "HEAD") && !hasGateCookie(request, await gateToken(env))) return gatePage(false);
     if (url.pathname === "/api/status" && request.method === "GET") return status(env);
     if (url.pathname === "/api/region" && request.method === "GET") {
       return region(request);
