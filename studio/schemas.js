@@ -22,6 +22,9 @@ export const product = defineType({
     list("audience", "Who it is for", "For example Women, Men."),
     defineField({ name: "inStock", title: "In stock", type: "boolean", initialValue: true }),
     defineField({ name: "isNew", title: "Show as new", type: "boolean", initialValue: false }),
+    defineField({ name: "customAmount", title: "Buyer picks the amount", description: "Turn on for a gift card. The buyer chooses any amount between the two limits below, so the price fields are not used.", type: "boolean", initialValue: false }),
+    defineField({ name: "minAmount", title: "Lowest amount (CAD)", type: "number", hidden: ({ parent }) => !parent?.customAmount, validation: (r) => r.min(0) }),
+    defineField({ name: "maxAmount", title: "Highest amount (CAD)", type: "number", hidden: ({ parent }) => !parent?.customAmount, validation: (r) => r.min(0) }),
     price("CAD"), price("USD"), price("GBP"), price("EUR"), price("AUD"), price("AED"), price("ZAR"), price("NGN")
   ],
   preview: { select: { title: "name", subtitle: "slug" } }

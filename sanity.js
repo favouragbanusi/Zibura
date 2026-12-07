@@ -12,7 +12,7 @@ const HOST = process.env.SANITY_API_HOST || `${PROJECT}.apicdn.sanity.io`;
 const out = path.join(__dirname, "content");
 
 const QUERY = `{
-  "products": *[_type == "product"] | order(name asc) { slug, name, category, type, collection, capsule, description, material, colors, sizes, audience, inStock, isNew, priceCAD, priceUSD, priceGBP, priceEUR, priceAUD, priceAED, priceZAR, priceNGN },
+  "products": *[_type == "product"] | order(name asc) { slug, name, category, type, collection, capsule, description, material, colors, sizes, audience, inStock, isNew, customAmount, minAmount, maxAmount, priceCAD, priceUSD, priceGBP, priceEUR, priceAUD, priceAED, priceZAR, priceNGN },
   "settings": *[_type == "siteSettings"][0] { launchMode, launchSale, pages },
   "copy": *[_type == "copyGroup"] { items },
   "links": *[_type == "siteLink"] { key, url },
@@ -61,7 +61,8 @@ function fallback(why) {
     description: p.description || "",
     prices: { CAD: n(p.priceCAD), USD: n(p.priceUSD), GBP: n(p.priceGBP), EUR: n(p.priceEUR), AUD: n(p.priceAUD), AED: n(p.priceAED), ZAR: n(p.priceZAR), NGN: n(p.priceNGN) },
     colors: p.colors || [], sizes: p.sizes || [], audience: p.audience || [], material: p.material || "",
-    inStock: p.inStock !== false, isNew: !!p.isNew
+    inStock: p.inStock !== false, isNew: !!p.isNew,
+    ...(p.customAmount ? { customAmount: true, minAmount: n(p.minAmount), maxAmount: n(p.maxAmount) } : {})
   }));
   write("pieces.json", products);
   console.log("sanity.js: Products", products.length);
