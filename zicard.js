@@ -66,20 +66,8 @@
 
   var EYEF = ["#b4d6ff", "#e2c4f0", "#b9f0dc", "#f2e4b4", "#c6c0ff", "#b4d6ff"];
 
-  // The iris, slightly looser than the home page: three woven rings with fewer windings.
-  function irisPaths() {
-    function curve(R, r, dd, maxR) {
-      var p = new Path2D(), n = 2400, sc = maxR / ((R - r) + dd), turns = r / (function g(a, b) { return b ? g(b, a % b) : a; })(R, r);
-      for (var i = 0; i <= n; i++) {
-        var t = 2 * Math.PI * turns * i / n;
-        var x = (R - r) * Math.cos(t) + dd * Math.cos((R - r) / r * t);
-        var y = (R - r) * Math.sin(t) - dd * Math.sin((R - r) / r * t);
-        if (i) p.lineTo(x * sc, y * sc); else p.moveTo(x * sc, y * sc);
-      }
-      p.closePath(); return p;
-    }
-    return [curve(47, 4, 7.6, 125), curve(37, 3, 5.4, 100), curve(29, 3, 4.2, 72), curve(19, 2, 2.8, 50)];
-  }
+  // The iris emblem rings come from iris.js (the one master drawing), bundled in front of this file at build.
+  function irisPaths() { return window.ZiIris.path2d(); }
 
   // Holographic rosette: only the circle from the home page eye, drawn in multicolour foil lines. d = diameter on the card.
   function eyeSeal(ctx, cx, cy, d, tone, opt) {
