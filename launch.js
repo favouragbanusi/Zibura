@@ -785,13 +785,13 @@ function chrome(ctx) {
   const NAME = TR("bag.name", ctx.bag.name);
   const notice = `<div class="notice">${sale ? T("launch.notice-sale", "The Link is on sale now.") : T("launch.notice", "The Link is coming.")} <a href="${sale ? "/product/the-link/" : "/waitlist/"}">${sale ? T("launch.notice-link-sale", "Grab your Link") : T("notice_link", "Join the waitlist")}</a></div>`;
   const nav = `<nav class="nav" aria-label="Main">
-      <a href="/product/the-link/">${esc(NAME)}</a>
+      <a href="/the-link/">${esc(NAME)}</a>
       <a href="/zi-republic/">${T("site.zi-republic", "Zi Republic")}</a>
       <a href="/zi-in-chief/">${T("site.from-the-zi-in-chief", "From the Zi-in-Chief")}</a>
     </nav>`;
   const cta = `<a class="btn nav-cta" href="${sale ? "/product/the-link/" : "/waitlist/"}">${sale ? T("launch.nav-shop", "Grab your Link") : T("site.join-the-waitlist", "Join the waitlist")}</a>`;
   const drawer = `<div class="drawer-in">
-    <a class="d-link big" href="/product/the-link/">${esc(NAME)}</a>
+    <a class="d-link big" href="/the-link/">${esc(NAME)}</a>
     <a class="d-link big" href="/zi-republic/">${T("site.zi-republic", "Zi Republic")}</a>
     <a class="d-link big" href="/zi-in-chief/">${T("site.from-the-zi-in-chief", "From the Zi-in-Chief")}</a>
     <a class="d-link" href="/zi-republic/zi-card/">${T("site.apply-for-zi-residency", "Apply for Zi Residency")}</a>
@@ -808,7 +808,7 @@ function chrome(ctx) {
       </div>
       <div>
         <h2 class="foot-h">${T("launch.f-bag", "The Link")}</h2>
-        <a href="/product/the-link/">${esc(NAME)}</a>
+        <a href="/the-link/">${esc(NAME)}</a>
         <a href="/cart/">${T("site.your-cart", "Your cart")}</a>
       </div>
       <div>
