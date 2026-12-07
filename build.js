@@ -251,8 +251,9 @@ function waitlistForm(id) {
 function subscribeForm(id) {
   return `<form class="subscribe-form" novalidate>
       <div class="form-grid">
-        <div class="full"><label for="${id}-first">${T("forms.name", "Name")}</label><input id="${id}-first" name="first" autocomplete="given-name" required></div>
-        <div class="full"><label for="${id}-email">${T("forms.email", "Email")}</label><input id="${id}-email" name="email" type="email" autocomplete="email" required></div>
+        <div class="full memo-from"><span>${T("forms.memo-from", "From")}</span><b>${T("forms.memo-from-name", "Zibura")}</b></div>
+        <div class="full"><label for="${id}-first">${T("forms.memo-to", "To")}</label><input id="${id}-first" name="first" autocomplete="given-name" placeholder="${esc(TR("forms.name-placeholder", "Your name"))}" required></div>
+        <div class="full"><label for="${id}-email">${T("forms.email", "Email")}</label><input id="${id}-email" name="email" type="email" autocomplete="email" placeholder="${esc(TR("forms.email-placeholder", "Your email"))}" required></div>
         <div class="full checks"><label class="check"><input type="checkbox" name="email_consent" required><span>${T("forms.email-consent", "Send me the Zi Memo and news from Zibura and Zi Republic by email. I can unsubscribe at any time.")}</span></label></div>
         <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       </div>
@@ -277,12 +278,11 @@ function arrivalCard(id) {
 
 const MODAL = `<dialog id="wl-modal" class="memo" aria-labelledby="wl-title">
   <button class="close" type="button" aria-label="Close" data-close-waitlist>&times;</button>
-  <div class="memo-art" aria-hidden="false">
-    <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
-    <img class="memo-seal" src="/assets/zi-card-seal.png" alt="" width="152" height="150">
+  <div class="memo-art">
+    <div class="memo-top"><img src="/assets/zi-iris-navy.svg" alt="" width="52" height="52"><p class="memo-tag">${T("forms.memo-label", "The Zi Memo")}</p></div>
     <div class="memo-head">
-      <p class="memo-tag">${T("forms.memo-tag", "Official memo")}</p>
-      <h2 class="display" id="wl-title">${T("forms.newsletter-title", "Get the Zi Memo.")}</h2>
+      <h2 id="wl-title">${T("forms.newsletter-title", "Get the Zi Memo.")}</h2>
+      <p class="memo-sub">${T("forms.memo-sub", "News from Zibura and Zi Republic, sent when there's something worth talking about.")}</p>
     </div>
   </div>
   <div class="memo-body">
