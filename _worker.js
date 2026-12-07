@@ -1145,7 +1145,7 @@ function cardView(app, env) {
   const d = new Date(app.decided_at);
   const mo = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
   const years = parseInt(env.CARD_VALID_YEARS, 10) || 5;
-  return { id: app.card_id, name: app.name, issued: mo[d.getUTCMonth()] + " " + d.getUTCFullYear(), status: "ZI RESIDENT", validity: mo[d.getUTCMonth()].slice(0, 3) + " " + (d.getUTCFullYear() + years), title: app.title || "" };
+  return { id: app.card_id, name: app.name, issued: mo[d.getUTCMonth()] + " " + d.getUTCFullYear(), status: "ZI CARD HOLDER", validity: mo[d.getUTCMonth()].slice(0, 3) + " " + (d.getUTCFullYear() + years), title: app.title || "" };
 }
 
 async function me(request, env) {
@@ -1180,7 +1180,7 @@ async function apply(request, env) {
     return json({ error: "Please upload a JPG, PNG, or WebP photo." }, 400);
   }
   const existing = await env.DB.prepare("SELECT status FROM applications WHERE user_id = ?").bind(user.id).first();
-  if (existing && existing.status === "approved") return json({ error: "Your Zi Residency application is already approved." }, 409);
+  if (existing && existing.status === "approved") return json({ error: "Your Zi Card application is already approved." }, 409);
   const key = "photos/" + user.id;
   const bytes = await file.arrayBuffer();
   const kind = imageKind(bytes);
