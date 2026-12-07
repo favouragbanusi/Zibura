@@ -66,19 +66,221 @@ function region(request) {
   return json({ country, currency }, 200, { "cache-control": "no-store" });
 }
 
-async function createSession(env, origin, lines, currency) {
+// ---------- Gift cards ----------
+// A gift card is money held for one buyer's recipient. It stays in the currency it was bought in and never expires.
+// The balance is the sum of the card's ledger rows in D1 (see giftcards.sql). Gift cards are fully separate from Zillar.
+const GC_RANGE = { CAD: [1, 1000], USD: [1, 700], GBP: [1, 550], EUR: [1, 650], AUD: [1, 1000], AED: [5, 2500], ZAR: [15, 11500], NGN: [1000, 950000] };
+// The smallest amount Stripe will charge a card, in cents. A gift card never leaves a balance due below this.
+const GC_MIN_CHARGE = { CAD: 50, USD: 50, GBP: 30, EUR: 50, AUD: 50, AED: 200, ZAR: 1000, NGN: 10000 };
+const GC_TAX_CODE = "txcd_10502000"; // Stripe's tax code for a gift card
+const GC_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const GC_BAD_CODE = "That code doesn't match a gift card. Check the letters and try again.";
+const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+function gcNewCode() {
+  const b = crypto.getRandomValues(new Uint8Array(12));
+  return "ZIB" + [...b].map((n) => GC_ALPHABET[n % GC_ALPHABET.length]).join("");
+}
+function gcNormalize(input) {
+  const c = String(input || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  return /^ZIB[A-Z0-9]{12}$/.test(c) ? c : "";
+}
+const gcShow = (c) => c.slice(0, 3) + "-" + c.slice(3, 7) + "-" + c.slice(7, 11) + "-" + c.slice(11);
+const gcMoney = (cur, minor) => cur + " " + (minor / 100).toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+async function gcBalance(env, id) {
+  const r = await env.DB.prepare("SELECT COALESCE(SUM(amount), 0) AS b FROM gift_card_tx WHERE card_id = ?1 AND (state = 'final' OR (state = 'held' AND expires_at > ?2))").bind(id, Date.now()).first();
+  return r ? r.b : 0;
+}
+async function gcFind(env, code) {
+  return env.DB.prepare("SELECT * FROM gift_cards WHERE code = ?").bind(code).first();
+}
+// Takes a held amount off a card. The check and the insert are one statement, so two checkouts can never spend the same money.
+async function gcHold(env, cardId, minor, key, expiresMs) {
+  const r = await env.DB.prepare(
+    "INSERT INTO gift_card_tx (card_id, kind, amount, state, session, expires_at, created_at) SELECT ?1, 'hold', ?2, 'held', ?3, ?4, ?5 WHERE (SELECT COALESCE(SUM(amount), 0) FROM gift_card_tx WHERE card_id = ?1 AND (state = 'final' OR (state = 'held' AND expires_at > ?6))) >= ?7"
+  ).bind(cardId, -minor, key, expiresMs, new Date().toISOString(), Date.now(), minor).run();
+  return !!(r.meta && r.meta.changes);
+}
+async function gcRelease(env, key) {
+  try { await env.DB.prepare("UPDATE gift_card_tx SET state = 'released' WHERE session = ? AND kind = 'hold' AND state = 'held'").bind(key).run(); } catch (e) {}
+}
+function gcItem(item, currency) {
+  const range = GC_RANGE[currency];
+  const amount = Number(item.amount);
+  if (!range || !Number.isInteger(amount) || amount < range[0] || amount > range[1]) return { error: "Pick a gift card amount from " + currency + " " + range[0].toLocaleString("en-CA") + " to " + range[1].toLocaleString("en-CA") + "." };
+  const forSelf = !!item.forSelf;
+  const g = { kind: "gift", amount, forSelf, toName: clean(item.toName, 60), toEmail: clean(item.toEmail, 120).toLowerCase(), fromName: clean(item.fromName, 60), note: clean(item.note, 300) };
+  if (!forSelf) {
+    if (!g.toName) return { error: "Add the name of the person getting the gift card." };
+    if (!EMAIL_RE.test(g.toEmail)) return { error: "Check the email address for the gift card." };
+    if (!g.fromName) return { error: "Add your name so they know who it's from." };
+  }
+  return { line: g };
+}
+async function gcStripeCoupon(env, currency, minor) {
+  const p = new URLSearchParams();
+  p.set("amount_off", String(minor)); p.set("currency", currency.toLowerCase()); p.set("duration", "once"); p.set("max_redemptions", "1"); p.set("name", "Zibura gift card");
+  const res = await fetch("https://api.stripe.com/v1/coupons", { method: "POST", headers: { authorization: "Bearer " + env.STRIPE_SECRET_KEY, "content-type": "application/x-www-form-urlencoded" }, body: p.toString() });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) console.log("Stripe coupon failed", res.status, JSON.stringify(d.error || {}).slice(0, 300));
+  return res.ok && d.id ? d.id : null;
+}
+// Runs when a checkout is paid (from the webhook and from the thank you page, so it must be safe to run twice).
+// It spends the held amount for good, switches on any gift cards bought in the order and emails them.
+async function giftCardsPaid(env, s) {
+  if (!env.DB || !s || !s.id) return;
+  const pi = typeof s.payment_intent === "string" ? s.payment_intent : "";
+  await env.DB.prepare("UPDATE gift_card_tx SET state = 'final', expires_at = NULL, payment_intent = ? WHERE session = ? AND kind = 'hold' AND state IN ('held', 'released')").bind(pi, s.id).run();
+  const rows = ((await env.DB.prepare("SELECT * FROM gift_cards WHERE stripe_session = ? AND (status = 'pending' OR (status = 'active' AND emailed_at IS NULL))").bind(s.id).all()).results) || [];
+  const buyerEmail = String((s.customer_details && s.customer_details.email) || "").toLowerCase();
+  for (const c of rows) {
+    if (c.status === "pending") {
+      const r = await env.DB.prepare("UPDATE gift_cards SET status = 'active', activated_at = ?, payment_intent = ? WHERE id = ? AND status = 'pending'").bind(new Date().toISOString(), pi, c.id).run();
+      if (!(r.meta && r.meta.changes)) continue;
+      await env.DB.prepare("INSERT INTO gift_card_tx (card_id, kind, amount, state, session, payment_intent, created_at) VALUES (?, 'issue', ?, 'final', ?, ?, ?)").bind(c.id, c.amount, s.id, pi, new Date().toISOString()).run();
+    }
+    const claim = await env.DB.prepare("UPDATE gift_cards SET emailed_at = ?, buyer_email = COALESCE(NULLIF(buyer_email, ''), ?) WHERE id = ? AND emailed_at IS NULL").bind(new Date().toISOString(), buyerEmail, c.id).run();
+    if (!(claim.meta && claim.meta.changes)) continue;
+    let ok = false;
+    try { ok = await gcSendEmails(env, { ...c, buyer_email: c.buyer_email || buyerEmail }); } catch (e) { console.log("Gift card email failed", String(e)); }
+    if (!ok) await env.DB.prepare("UPDATE gift_cards SET emailed_at = NULL WHERE id = ?").bind(c.id).run();
+  }
+}
+const gcEsc = (v) => String(v || "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+function gcEmailHtml(o) {
+  const t = "font-family:'Public Sans',Arial,Helvetica,sans-serif;";
+  const h = "font-family:'Bricolage Grotesque',Arial,Helvetica,sans-serif;font-weight:800;";
+  const p = (x) => '<p style="' + t + 'margin:0 0 18px;font-size:17px;line-height:1.7;color:#111c44">' + x + "</p>";
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;padding:0;background:#e9ecf3">' +
+    '<div style="display:none;max-height:0;overflow:hidden">' + gcEsc(o.preview) + '</div>' +
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#e9ecf3"><tr><td align="center"><table role="presentation" width="600" cellspacing="0" cellpadding="0" style="width:100%;max-width:600px;background:#fff">' +
+    '<tr><td align="center" style="' + t + 'background:#f0b04a;padding:10px;font-size:13px;font-weight:700;letter-spacing:1px;color:#111c44">Zi Republic</td></tr>' +
+    '<tr><td align="center" bgcolor="#111c44" style="background:#111c44;padding:30px 0 8px"><a href="https://zibura.com"><img src="https://zibura.com/assets/email/logo-wordmark-sky.png" alt="Zibura" width="130" style="display:block;margin:auto;border:0"></a></td></tr>' +
+    '<tr><td align="center" bgcolor="#111c44" style="background:#111c44;padding:26px 36px 30px"><span style="' + t + 'display:inline-block;background:#f0b04a22;color:#f0b04a;border:1px solid #f0b04a66;border-radius:99px;padding:6px 16px;font-size:12px;font-weight:700;letter-spacing:2px">' + gcEsc(o.pill) + '</span><h1 style="' + h + 'margin:18px 0 0;font-size:38px;line-height:1.08;color:#fff">' + gcEsc(o.headline) + "</h1></td></tr>" +
+    (o.image ? '<tr><td bgcolor="#111c44" style="background:#111c44;line-height:0"><img src="https://zibura.com/assets/email/gift-card.png" alt="Zibura gift card" width="600" style="display:block;width:100%;border:0"></td></tr>' : "") +
+    '<tr><td bgcolor="#fff" style="background:#fff;padding:40px 48px 16px;text-align:left">' + o.body + "</td></tr>" +
+    '<tr><td bgcolor="#fff" style="background:#fff;padding:8px 48px 40px"><p style="' + t + 'margin:0;font-size:17px;font-weight:700;color:#111c44">Zibura</p></td></tr>' +
+    '<tr><td align="center" bgcolor="#111c44" style="background:#111c44;padding:36px 30px"><img src="https://zibura.com/assets/email/logo-wordmark-sky.png" alt="Zibura" width="110" style="display:block;margin:0 auto 18px;border:0"><p style="' + t + 'margin:0;font-size:12px;line-height:1.9;color:#9fb0d8">Zibura, 167 King Street North, Waterloo, N2J 0B6, Canada</p></td></tr>' +
+    "</table></td></tr></table></body></html>";
+}
+function gcCodeBlock(c) {
+  return '<div style="border:2px dashed #b8bfd3;border-radius:16px;text-align:center;padding:20px;margin:0 0 22px"><div style="font-family:\'Public Sans\',Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:2px;color:#5a6384">YOUR CODE</div><div style="font-family:\'Bricolage Grotesque\',Arial,sans-serif;font-weight:800;font-size:28px;letter-spacing:1px;color:#111c44;margin:6px 0 4px">' + gcShow(c.code) + '</div><div style="font-family:\'Public Sans\',Arial,sans-serif;font-size:16px;font-weight:600;color:#111c44">' + gcMoney(c.currency, c.amount) + "</div></div>";
+}
+function gcButton(label, href) {
+  return '<table role="presentation" cellspacing="0" cellpadding="0" style="margin:10px 0 18px"><tr><td style="background:#f0b04a;border-radius:99px;border-bottom:4px solid #c88a22"><a href="' + href + '" style="display:inline-block;padding:16px 36px;font-family:\'Public Sans\',Arial,sans-serif;font-weight:700;font-size:17px;color:#111c44;text-decoration:none">' + gcEsc(label) + "</a></td></tr></table>";
+}
+async function gcSendEmails(env, c) {
+  const money = gcMoney(c.currency, c.amount);
+  const p = (x) => '<p style="font-family:\'Public Sans\',Arial,Helvetica,sans-serif;margin:0 0 18px;font-size:17px;line-height:1.7;color:#111c44">' + x + "</p>";
+  const spendLine = p("Spend it all at once or a bit at a time. Check what's left any time at zibura.com/gift-card/balance/.");
+  let ok = true;
+  if (c.for_self) {
+    const to = c.buyer_email; if (!to) return false;
+    const html = gcEmailHtml({ preview: "Print it, forward it or keep it.", pill: "GIFT CARD", headline: "Here's your gift card.", image: true, body: p("Here's your gift card for " + money + ". Print it, forward it or keep it for yourself. We won't tell.") + gcCodeBlock(c) + gcButton("Start shopping", "https://zibura.com/shop/") + spendLine });
+    return sendMail(env, to, "Your Zibura gift card", html);
+  }
+  const from = c.buyer_name || "Someone";
+  const note = c.message ? '<div style="background:#f2f7fd;border-left:4px solid #f0b04a;padding:18px 22px;border-radius:0 12px 12px 0;font-family:\'Public Sans\',Arial,sans-serif;font-size:17px;line-height:1.6;color:#111c44;margin:0 0 24px">' + gcEsc(c.message) + '<div style="font-size:13px;color:#5a6384;margin-top:8px">' + gcEsc(from) + "</div></div>" : "";
+  const html = gcEmailHtml({ preview: c.message ? "There's a note in here too." : "A gift card is waiting for you.", pill: "GIFT CARD", headline: "Look what " + from + " sent you.", image: true, body: p("Hi " + gcEsc(c.recipient_name || "there") + ",") + p(gcEsc(from) + " sent you a Zibura gift card for " + money + (c.message ? ". Here's what they had to say:" : ".")) + note + gcCodeBlock(c) + gcButton("Start shopping", "https://zibura.com/shop/") + spendLine });
+  ok = (await sendMail(env, c.recipient_email, from + " sent you a Zibura gift card", html)) && ok;
+  if (c.buyer_email) {
+    const rc = gcEmailHtml({ preview: "The code ends in " + c.code.slice(-4) + ".", pill: "GIFT CARD", headline: "Sent with your note.", image: false, body: p("Hi " + gcEsc(c.buyer_name || "there") + ",") + p("We sent your " + money + " Zibura gift card to " + gcEsc(c.recipient_name) + " at " + gcEsc(c.recipient_email) + (c.message ? ", with your note" : "") + ". The code ends in " + c.code.slice(-4) + ", in case they ask.") });
+    await sendMail(env, c.buyer_email, "Your gift card for " + c.recipient_name + " is on its way", rc);
+  }
+  return ok;
+}
+// Checks a code and returns its balance. Used by the cart and the balance page. Ten tries every ten minutes from one connection.
+async function giftCardCheck(request, env) {
+  const off = needDb(env); if (off) return off;
+  const limited = await tooMany(env, request, "gccheck", 10, 600); if (limited) return limited;
+  let b; try { b = await request.json(); } catch (e) { return json({ error: "The request could not be read." }, 400); }
+  const code = gcNormalize(b.code);
+  const c = code ? await gcFind(env, code) : null;
+  if (!c || c.status === "pending") return json({ error: GC_BAD_CODE }, 404);
+  if (c.status === "cancelled") return json({ error: "This gift card has been cancelled. Write to us if that looks wrong." }, 410);
+  const bal = await gcBalance(env, c.id);
+  const last = await env.DB.prepare("SELECT created_at FROM gift_card_tx WHERE card_id = ? AND kind = 'hold' AND state = 'final' ORDER BY id DESC LIMIT 1").bind(c.id).first();
+  return json({ ok: true, currency: c.currency, balance: bal, last4: code.slice(-4), lastUsed: last ? last.created_at : null }, 200, { "cache-control": "no-store" });
+}
+// Stripe says a checkout ran out of time: the held amount goes back on the card.
+async function giftCardsExpired(env, s) {
+  if (env.DB && s && s.id) {
+    await gcRelease(env, s.id);
+    await env.DB.prepare("UPDATE gift_cards SET status = 'cancelled' WHERE stripe_session = ? AND status = 'pending'").bind(s.id).run();
+  }
+}
+// A full refund cancels a gift card that was bought in that payment, and gives back what a payment spent from a card.
+// A part refund needs a person: it goes to the owner's inbox and the admin page can adjust the card.
+async function giftCardsRefunded(env, ch) {
+  if (!env.DB || !ch) return;
+  const pi = typeof ch.payment_intent === "string" ? ch.payment_intent : "";
+  if (!pi) return;
+  const bought = ((await env.DB.prepare("SELECT * FROM gift_cards WHERE payment_intent = ? AND status = 'active'").bind(pi).all()).results) || [];
+  const spent = ((await env.DB.prepare("SELECT * FROM gift_card_tx WHERE payment_intent = ? AND kind = 'hold' AND state = 'final'").bind(pi).all()).results) || [];
+  if (!bought.length && !spent.length) return;
+  if (!ch.refunded) { await notifyOwner(env, "Part refund on an order with a gift card", ["Stripe charge " + ch.id + " was partly refunded. It has a gift card in it. Open the gift cards list in admin and adjust the balance if needed."]); return; }
+  for (const c of bought) {
+    const bal = await gcBalance(env, c.id);
+    await env.DB.prepare("UPDATE gift_cards SET status = 'cancelled' WHERE id = ?").bind(c.id).run();
+    if (bal !== 0) await env.DB.prepare("INSERT INTO gift_card_tx (card_id, kind, amount, state, payment_intent, note, created_at) VALUES (?, 'cancel', ?, 'final', ?, 'Refunded in Stripe', ?)").bind(c.id, -bal, pi, new Date().toISOString()).run();
+    if (bal < c.amount) await notifyOwner(env, "Refunded gift card was already used", ["Gift card ending " + c.code.slice(-4) + " was refunded after " + gcMoney(c.currency, c.amount - bal) + " had been spent."]);
+  }
+  for (const t of spent) {
+    const done = await env.DB.prepare("SELECT id FROM gift_card_tx WHERE kind = 'restore' AND session = ? AND card_id = ?").bind(t.session, t.card_id).first();
+    if (done) continue;
+    await env.DB.prepare("INSERT INTO gift_card_tx (card_id, kind, amount, state, session, payment_intent, note, created_at) VALUES (?, 'restore', ?, 'final', ?, ?, 'Order refunded in Stripe', ?)").bind(t.card_id, -t.amount, t.session, pi, new Date().toISOString()).run();
+  }
+}
+// Admin: change a card's balance, cancel it or send its email again.
+async function adminGiftCard(request, env) {
+  const gate = await adminGate(request, env); if (gate) return gate;
+  let b; try { b = await request.json(); } catch (e) { return json({ error: "The request could not be read." }, 400); }
+  const code = gcNormalize(b.code);
+  const c = code ? await gcFind(env, code) : null;
+  if (!c) return json({ error: "No gift card has that code." }, 404);
+  const now = new Date().toISOString();
+  if (b.action === "adjust") {
+    const amt = Math.round(Number(b.amount) * 100);
+    if (!Number.isFinite(amt) || amt === 0) return json({ error: "Give an amount to add or take off." }, 400);
+    if (amt < 0 && (await gcBalance(env, c.id)) + amt < 0) return json({ error: "That is more than the card has left." }, 400);
+    await env.DB.prepare("INSERT INTO gift_card_tx (card_id, kind, amount, state, note, created_at) VALUES (?, 'adjust', ?, 'final', ?, ?)").bind(c.id, amt, clean(b.note, 200), now).run();
+  } else if (b.action === "cancel") {
+    const bal = await gcBalance(env, c.id);
+    await env.DB.prepare("UPDATE gift_cards SET status = 'cancelled' WHERE id = ?").bind(c.id).run();
+    if (bal !== 0) await env.DB.prepare("INSERT INTO gift_card_tx (card_id, kind, amount, state, note, created_at) VALUES (?, 'cancel', ?, 'final', ?, ?)").bind(c.id, -bal, clean(b.note, 200) || "Cancelled by admin", now).run();
+  } else if (b.action === "resend") {
+    if (c.status !== "active") return json({ error: "Only an active card can be sent again." }, 400);
+    if (!(await gcSendEmails(env, c))) return json({ error: "The email did not send." }, 502);
+  } else return json({ error: "Unknown action." }, 400);
+  return json({ ok: true, balance: await gcBalance(env, c.id) });
+}
+
+async function createSession(env, origin, lines, currency, opts) {
+  opts = opts || {};
+  const tax = env.STRIPE_TAX !== "0"; // Stripe Tax is on. Setting STRIPE_TAX to 0 in Cloudflare switches it off.
   const params = new URLSearchParams();
   params.set("mode", "payment");
   params.set("success_url", origin + "/thanks/?session_id={CHECKOUT_SESSION_ID}");
   params.set("cancel_url", origin + "/cart/");
-  SHIP_TO.forEach((c, i) => {
-    params.set("shipping_address_collection[allowed_countries][" + i + "]", c);
-  });
+  // A cart with only gift cards has nothing to ship.
+  if (lines.some((l) => l.kind !== "gift")) {
+    SHIP_TO.forEach((c, i) => {
+      params.set("shipping_address_collection[allowed_countries][" + i + "]", c);
+    });
+  }
+  if (tax) params.set("automatic_tax[enabled]", "true");
   lines.forEach((line, i) => {
-    const amount = Math.round(line.piece.prices[currency] * 100);
     const p = "line_items[" + i + "]";
-    params.set(p + "[quantity]", String(line.qty));
+    params.set(p + "[quantity]", String(line.qty || 1));
     params.set(p + "[price_data][currency]", currency.toLowerCase());
+    if (tax) params.set(p + "[price_data][tax_behavior]", "exclusive");
+    if (line.kind === "gift") {
+      params.set(p + "[price_data][unit_amount]", String(line.amount * 100));
+      params.set(p + "[price_data][product_data][name]", "Zibura Gift Card");
+      params.set(p + "[price_data][product_data][description]", line.forSelf ? currency + " " + line.amount + ", sent to you by email" : currency + " " + line.amount + ", for " + line.toName);
+      if (tax) params.set(p + "[price_data][product_data][tax_code]", env.GIFT_TAX_CODE || GC_TAX_CODE);
+      return;
+    }
+    const amount = Math.round(line.piece.prices[currency] * 100);
     params.set(p + "[price_data][unit_amount]", String(amount));
     params.set(p + "[price_data][product_data][name]", line.piece.name);
     params.set(
@@ -86,6 +288,9 @@ async function createSession(env, origin, lines, currency) {
       line.size ? line.color + ", " + line.size : line.color
     );
   });
+  if (opts.coupon) params.set("discounts[0][coupon]", opts.coupon);
+  if (opts.expiresAt) params.set("expires_at", String(opts.expiresAt));
+  if (opts.giftIds && opts.giftIds.length) params.set("metadata[gift_cards]", opts.giftIds.join(","));
   const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
     headers: {
@@ -95,6 +300,7 @@ async function createSession(env, origin, lines, currency) {
     body: params.toString()
   });
   const data = await res.json();
+  if (!res.ok) console.log("Stripe checkout failed", res.status, JSON.stringify(data.error || {}).slice(0, 300));
   return { ok: res.ok, data };
 }
 
@@ -111,7 +317,7 @@ async function checkout(request, env) {
     return json({ error: "The request could not be read." }, 400);
   }
 
-  const currency = CURRENCIES.includes(body.currency) ? body.currency : "USD";
+  let currency = CURRENCIES.includes(body.currency) ? body.currency : "USD";
   const items = Array.isArray(body.items) ? body.items.slice(0, 50) : [];
   if (items.length === 0) {
     return json({ error: "Your cart is empty. The Republic has plenty to show you." }, 400);
@@ -125,6 +331,14 @@ async function checkout(request, env) {
   const lines = [];
   for (const item of items) {
     if (!item || typeof item !== "object") return json({ error: "A product in your cart is no longer available." }, 400);
+    if (item.slug === "gift-card") {
+      if (!env.DB) return json({ error: "Gift cards are being set up. Please check back soon." }, 503);
+      if (lines.filter((l) => l.kind === "gift").length >= 5) return json({ error: "You can buy up to 5 gift cards in one order." }, 400);
+      const g = gcItem(item, currency);
+      if (g.error) return json({ error: g.error }, 400);
+      lines.push(g.line);
+      continue;
+    }
     const piece = bySlug.get(item.slug);
     if (!piece || !piece.colors.includes(item.color) || (piece.sizes.length ? !piece.sizes.includes(item.size) : false)) {
       return json({ error: "A product in your cart is no longer available." }, 400);
@@ -132,19 +346,73 @@ async function checkout(request, env) {
     const qty = Math.min(Math.max(parseInt(item.qty, 10) || 1, 1), 10);
     lines.push({ piece, color: item.color, size: piece.sizes.length ? item.size : "", qty });
   }
+  const gifts = lines.filter((l) => l.kind === "gift");
 
-  let result = await createSession(env, origin, lines, currency);
-  if (!result.ok && currency !== "USD") {
-    result = await createSession(env, origin, lines, "USD");
+  // A gift card code: the order is charged in the card's currency, and the amount comes off as a one-time discount.
+  let card = null;
+  if (body.giftCode) {
+    const off = needDb(env); if (off) return off;
+    const limitedCode = await tooMany(env, request, "gccode", 20, 600); if (limitedCode) return limitedCode;
+    const code = gcNormalize(body.giftCode);
+    if (gifts.length) return json({ error: "A gift card can't be used to buy another gift card." }, 400);
+    card = code ? await gcFind(env, code) : null;
+    if (!card || card.status !== "active") return json({ error: GC_BAD_CODE }, 400);
+    currency = card.currency;
+    if (lines.some((l) => !(l.piece.prices[currency] > 0))) return json({ error: "That gift card is in " + currency + ", and something in your cart isn't priced in " + currency + "." }, 400);
+  }
+
+  // Gift cards bought in this order are saved first as pending. They switch on when Stripe says the payment went through.
+  const giftIds = [];
+  const dropPending = async () => { for (const id of giftIds) { try { await env.DB.prepare("DELETE FROM gift_cards WHERE id = ? AND status = 'pending'").bind(id).run(); } catch (e) {} } };
+  for (const g of gifts) {
+    let saved = null;
+    for (let tries = 0; tries < 4 && !saved; tries++) {
+      try {
+        saved = await env.DB.prepare("INSERT INTO gift_cards (code, currency, amount, status, for_self, buyer_name, recipient_name, recipient_email, message, created_at) VALUES (?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?) RETURNING id")
+          .bind(gcNewCode(), currency, g.amount * 100, g.forSelf ? 1 : 0, g.fromName, g.toName, g.forSelf ? "" : g.toEmail, g.note, new Date().toISOString()).first();
+      } catch (e) { saved = null; }
+    }
+    if (!saved) { await dropPending(); return json({ error: "Something went wrong on our side. Try again in a moment." }, 502); }
+    giftIds.push(saved.id);
+  }
+
+  let holdKey = "", opts = { giftIds };
+  if (card) {
+    const total = lines.reduce((s, l) => s + Math.round(l.piece.prices[currency] * 100) * l.qty, 0);
+    const bal = await gcBalance(env, card.id);
+    let d = Math.min(bal, total);
+    const minCharge = GC_MIN_CHARGE[currency] || 50;
+    const rest = total - d;
+    if (rest > 0 && rest < minCharge) d = bal >= total ? total : Math.max(0, total - minCharge);
+    if (d <= 0) return json({ error: bal <= 0 ? "That gift card has nothing left on it." : "Your order is too small to use this gift card on." }, 400);
+    const expiresAt = Math.floor(Date.now() / 1000) + 31 * 60; // Stripe lets a checkout run out after 30 minutes or more
+    holdKey = crypto.randomUUID();
+    if (!(await gcHold(env, card.id, d, holdKey, (expiresAt + 600) * 1000))) return json({ error: "That gift card doesn't have enough left." }, 400);
+    const coupon = await gcStripeCoupon(env, currency, d);
+    if (!coupon) { await gcRelease(env, holdKey); return json({ error: "Something went wrong on our side. Try again in a moment." }, 502); }
+    opts.coupon = coupon; opts.expiresAt = expiresAt;
+  }
+
+  let result = await createSession(env, origin, lines, currency, opts);
+  if (!result.ok && currency !== "USD" && !card && !gifts.length) {
+    result = await createSession(env, origin, lines, "USD", opts);
   }
   if (!result.ok || !result.data.url) {
+    if (holdKey) await gcRelease(env, holdKey);
+    await dropPending();
     return json({ error: "Something went wrong on our side. Try again in a moment." }, 502);
   }
+  try {
+    if (holdKey) await env.DB.prepare("UPDATE gift_card_tx SET session = ? WHERE session = ?").bind(result.data.id, holdKey).run();
+    if (giftIds.length) await env.DB.prepare("UPDATE gift_cards SET stripe_session = ? WHERE id IN (" + giftIds.map(() => "?").join(",") + ")").bind(result.data.id, ...giftIds).run();
+  } catch (e) { console.log("Gift card link failed", String(e)); }
   try {
     const user = await currentUser(request, env);
     if (env.DB && user) {
       const cur = result.data.currency ? result.data.currency.toUpperCase() : currency;
-      const items = lines.map((l) => ({ slug: l.piece.slug, name: l.piece.name, color: l.color, size: l.size, qty: l.qty, unit: l.piece.prices[cur] || l.piece.prices.USD }));
+      const items = lines.map((l) => l.kind === "gift"
+        ? { slug: "gift-card", name: "Zibura Gift Card", color: "", size: "", qty: 1, unit: l.amount }
+        : { slug: l.piece.slug, name: l.piece.name, color: l.color, size: l.size, qty: l.qty, unit: l.piece.prices[cur] || l.piece.prices.USD });
       await env.DB.prepare("INSERT OR IGNORE INTO orders (user_id, stripe_session, status, currency, total, items_json, ship_json, created_at) VALUES (?, ?, 'pending', ?, ?, ?, '', ?)")
         .bind(user.id, result.data.id, cur, Math.round((result.data.amount_total || items.reduce((s, i) => s + i.unit * i.qty * 100, 0))), JSON.stringify(items), new Date().toISOString()).run();
     }
@@ -163,7 +431,7 @@ async function confirmOrder(request, env) {
   const id = clean(b.session_id, 200);
   if (!id || !env.STRIPE_SECRET_KEY) return json({ ok: false });
   const s = await stripeSession(env, id);
-  if (!s || s.payment_status !== "paid") return json({ ok: false });
+  if (!s || !isPaid(s)) return json({ ok: false });
   const sd = s.shipping_details || (s.collected_information && s.collected_information.shipping_details) || null;
   const ship = sd ? JSON.stringify({ name: sd.name, address: sd.address }) : "";
   const who = await currentUser(request, env);
@@ -175,6 +443,7 @@ async function confirmOrder(request, env) {
       .bind(s.amount_total || 0, String(s.currency || "usd").toUpperCase(), ship, (s.customer_details && s.customer_details.email) || "", id).run();
   }
   const row = await (who ? env.DB.prepare("SELECT id FROM orders WHERE stripe_session = ? AND user_id = ?").bind(id, who.id) : env.DB.prepare("SELECT id FROM orders WHERE stripe_session = ?").bind(id)).first();
+  try { await giftCardsPaid(env, s); } catch (e) { console.log("Gift card follow up failed", String(e)); }
   try { await finalizeOrder(env, id); } catch (e) { console.log("Order follow up failed", String(e)); }
   return json({ ok: true, number: row ? orderNo(row.id) : "" });
 }
@@ -187,7 +456,7 @@ async function finalizeOrder(env, id) {
   const res = await fetch("https://api.stripe.com/v1/checkout/sessions/" + encodeURIComponent(id) + "?expand[]=line_items", { headers: { authorization: "Bearer " + env.STRIPE_SECRET_KEY } });
   if (!res.ok) return false;
   const s = await res.json();
-  if (s.payment_status !== "paid") return false;
+  if (!isPaid(s)) return false;
   const cd = s.customer_details || {};
   const email = String(cd.email || "").toLowerCase();
   if (!email) return false;
@@ -227,17 +496,25 @@ async function stripeWebhook(request, env) {
   if (!safeEqual(mac, v1)) return json({ error: "Bad signature." }, 400);
   let ev; try { ev = JSON.parse(raw); } catch (e) { return json({ error: "Bad body." }, 400); }
   const o = ev && ev.data && ev.data.object;
-  if ((ev.type === "checkout.session.completed" || ev.type === "checkout.session.async_payment_succeeded") && o && o.id && o.payment_status === "paid") {
+  if (ev.type === "checkout.session.expired" && o && o.id) {
+    try { await giftCardsExpired(env, o); } catch (e) { console.log("Gift card release failed", String(e)); return json({ error: "Try again." }, 500); }
+  }
+  if (ev.type === "charge.refunded" && o && o.id) {
+    try { await giftCardsRefunded(env, o); } catch (e) { console.log("Gift card refund failed", String(e)); return json({ error: "Try again." }, 500); }
+  }
+  if ((ev.type === "checkout.session.completed" || ev.type === "checkout.session.async_payment_succeeded") && o && o.id && isPaid(o)) {
     const sd = o.shipping_details || (o.collected_information && o.collected_information.shipping_details) || null;
     const ship = sd ? JSON.stringify({ name: sd.name, address: sd.address }) : "";
     try {
       await env.DB.prepare("UPDATE orders SET status = 'paid', total = ?, currency = ?, ship_json = ?, email = ? WHERE stripe_session = ?")
         .bind(o.amount_total || 0, String(o.currency || "usd").toUpperCase(), ship, (o.customer_details && o.customer_details.email) || "", o.id).run();
+      await giftCardsPaid(env, o);
       await finalizeOrder(env, o.id);
     } catch (e) { console.log("Webhook order failed", String(e)); return json({ error: "Try again." }, 500); }
   }
   return json({ ok: true });
 }
+const isPaid = (s) => s && (s.payment_status === "paid" || s.payment_status === "no_payment_required");
 const orderNo = (id) => "ZR-" + String(1000 + id);
 
 async function account(request, env) {
@@ -522,7 +799,7 @@ async function notifyOwner(env, subject, lines) {
 async function status(env) {
   const out = { database: !!env.DB, photos: !!env.PHOTOS, mail: !!(env.BREVO_API_KEY && env.MAIL_FROM), mailFrom: env.MAIL_FROM ? String(env.MAIL_FROM).replace(/^.*@/, "@") : null, notify: !!env.NOTIFY_TO, admin: !!env.ADMIN_KEY, stripe: !!env.STRIPE_SECRET_KEY, stripeWebhook: !!env.STRIPE_WEBHOOK_SECRET, tables: {} };
   if (env.DB) {
-    for (const t of ["waitlist", "users", "sessions", "postcards", "submissions", "subscribers", "password_resets", "rate_limits"]) {
+    for (const t of ["waitlist", "users", "sessions", "postcards", "submissions", "subscribers", "password_resets", "rate_limits", "gift_cards", "gift_card_tx"]) {
       try { await env.DB.prepare("SELECT 1 FROM " + t + " LIMIT 1").first(); out.tables[t] = true; } catch (e) { out.tables[t] = false; }
     }
   }
@@ -953,6 +1230,7 @@ const ADMIN_SQL = {
   newsletter: ["", "SELECT email, first, province AS style, created_at AS joined FROM subscribers ORDER BY id DESC LIMIT 2000"],
   community: ["", "SELECT kind, name, email, data, created_at AS sent FROM submissions ORDER BY id DESC LIMIT 2000"],
   orders: ["", "SELECT id AS number, email, status, currency, ROUND(total / 100.0, 2) AS total, items_json AS items, created_at AS ordered FROM orders WHERE status = 'paid' ORDER BY id DESC LIMIT 2000"],
+  giftcards: ["", "SELECT c.id, c.status, c.currency, ROUND(c.amount / 100.0, 2) AS value, ROUND((SELECT COALESCE(SUM(t.amount), 0) FROM gift_card_tx t WHERE t.card_id = c.id AND (t.state = 'final' OR (t.state = 'held' AND t.expires_at > strftime('%s', 'now') * 1000))) / 100.0, 2) AS balance, c.code, c.buyer_email, c.recipient_name, c.recipient_email, c.created_at AS bought FROM gift_cards c WHERE c.status != 'pending' ORDER BY c.id DESC LIMIT 2000"],
   postcards: ["", "SELECT id, place, story, signed, status, created_at AS sent FROM postcards ORDER BY id DESC LIMIT 500"]
 };
 async function adminData(request, env) {
@@ -1129,6 +1407,8 @@ async function route(request, env) {
     if (url.pathname === "/api/checkout" && request.method === "POST") {
       return checkout(request, env);
     }
+    if (url.pathname === "/api/giftcard/check" && request.method === "POST") return giftCardCheck(request, env);
+    if (url.pathname === "/api/admin/giftcard" && request.method === "POST") return adminGiftCard(request, env);
     if (url.pathname === "/api/reviews" && request.method === "GET") return reviewsGet(url, env);
     if (url.pathname === "/api/reviews" && request.method === "POST") return reviewPost(request, env);
     if (url.pathname === "/api/ratings" && request.method === "GET") return ratingsGet(env);
