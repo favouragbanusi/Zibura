@@ -72,7 +72,7 @@ function region(request) {
 const GC_RANGE = { CAD: [1, 1000], USD: [1, 700], GBP: [1, 550], EUR: [1, 650], AUD: [1, 1000], AED: [5, 2500], ZAR: [15, 11500], NGN: [1000, 950000] };
 // The smallest amount Stripe will charge a card, in cents. A gift card never leaves a balance due below this.
 const GC_MIN_CHARGE = { CAD: 50, USD: 50, GBP: 30, EUR: 50, AUD: 50, AED: 200, ZAR: 1000, NGN: 10000 };
-const GC_TAX_CODE = "txcd_10502000"; // Stripe's tax code for a gift card
+// Gift cards are taxed when they are sold, like any other line. Setting GIFT_TAX_CODE in Cloudflare gives them a Stripe tax code of their own.
 const GC_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const GC_BAD_CODE = "That code doesn't match a gift card. Check the letters and try again.";
 const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
@@ -277,7 +277,7 @@ async function createSession(env, origin, lines, currency, opts) {
       params.set(p + "[price_data][unit_amount]", String(line.amount * 100));
       params.set(p + "[price_data][product_data][name]", "Zibura Gift Card");
       params.set(p + "[price_data][product_data][description]", line.forSelf ? currency + " " + line.amount + ", sent to you by email" : currency + " " + line.amount + ", for " + line.toName);
-      if (tax) params.set(p + "[price_data][product_data][tax_code]", env.GIFT_TAX_CODE || GC_TAX_CODE);
+      if (tax && env.GIFT_TAX_CODE) params.set(p + "[price_data][product_data][tax_code]", env.GIFT_TAX_CODE);
       return;
     }
     const amount = Math.round(line.piece.prices[currency] * 100);

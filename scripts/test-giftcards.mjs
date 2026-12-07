@@ -27,7 +27,7 @@ let r=await post("/api/checkout",{currency:"CAD",items:[{slug:"gift-card",amount
 let j=await r.json(); ok(r.status===200&&j.url,"gift card checkout opens");
 let last=calls.filter(c=>c.u.includes("checkout/sessions")).pop().body; const q=new URLSearchParams(last);
 ok(q.get("line_items[0][price_data][unit_amount]")==="10000","amount 10000");
-ok(q.get("line_items[0][price_data][product_data][tax_code]")==="txcd_10502000","gift card tax code");
+ok(q.get("line_items[0][price_data][tax_behavior]")==="exclusive"&&!q.has("line_items[0][price_data][product_data][tax_code]"),"gift card taxed on top, default tax code");
 ok(q.get("automatic_tax[enabled]")==="true","automatic tax on");
 ok(!q.has("shipping_address_collection[allowed_countries][0]"),"no shipping for gift only");
 ok(q.get("metadata[gift_cards]")==="1","metadata ids");
