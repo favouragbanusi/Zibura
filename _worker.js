@@ -1057,8 +1057,24 @@ async function adminReset(request, env) {
   return json({ ok: true });
 }
 
+// Old addresses and hidden pages. build.js fills this list from its address table on every build.
+// Each entry is [from, to, status]. A from ending in * covers every address under it, and :splat in to carries the rest over.
+const REDIRECTS = [];
+function redirectFor(url) {
+  let p = url.pathname;
+  if (!p.endsWith("/") && !/\.[a-z0-9]+$/i.test(p)) p += "/";
+  for (const [from, to, status] of REDIRECTS) {
+    let dest = null;
+    if (from.endsWith("*")) { const base = from.slice(0, -1); if (p.startsWith(base)) dest = to.replace(":splat", p.slice(base.length)); }
+    else if (p === from) dest = to;
+    if (dest !== null && dest !== p) return new Response(null, { status, headers: { location: dest + url.search + url.hash } });
+  }
+  return null;
+}
+
 async function route(request, env) {
     const url = new URL(request.url);
+    if (request.method === "GET" || request.method === "HEAD") { const r = redirectFor(url); if (r) return r; }
     if (url.pathname.startsWith("/api/") && request.method !== "GET" && request.method !== "HEAD") {
       // Requests from other websites are refused, and request bodies are capped so nobody can send huge payloads.
       const origin = request.headers.get("origin");
@@ -1128,6 +1144,10 @@ export default {
     let res;
     try { res = await route(request, env); }
     catch (e) { res = json({ error: "Something went wrong on our side. Try again in a moment." }, 500); }
-    return secure(res);
+    res = secure(res);
+    // Preview copies of the site (the pages.dev addresses) stay out of search engines. Only zibura.com is indexed.
+    const host = new URL(request.url).hostname;
+    if (host !== "zibura.com" && host !== "www.zibura.com") res.headers.set("x-robots-tag", "noindex, nofollow");
+    return res;
   }
 };

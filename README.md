@@ -8,12 +8,19 @@ Secrets and bindings: STRIPE_SECRET_KEY, D1 database DB (zibura), R2 bucket PHOT
 PAGES AND LOGIC
 build.js: builds every page, sitemap, robots, headers, manifest and redirects into dist.
 sheet.js: reads the Google Sheet tabs (Pieces, Copy, Images, Links, Looks, Visibility) during the build.
-_worker.js: handles /api routes (checkout, accounts, waitlist, reviews, Zi Cards, admin).
+_worker.js: handles /api routes (checkout, accounts, waitlist, reviews, Zi Cards, admin) and every redirect.
 app.js: shared behaviour (menu, cart, cursor, reveals, Zi Card).
 looks.js: Zi Looks wall.
 waitlist.js: waitlist page effects.
 styles.css: all styling.
 schema.sql, update.sql, update-passport.sql: database setup and updates.
+
+ADDRESSES
+The MOVES table near the top of build.js sets every page address. Old addresses redirect to the new ones for good.
+Campaign pages: /campaign-name/ (The Link landing is /the-link/, its pages sit under it).
+Products: /product/name/ (The Link is /product/the-link/). Zi Republic pages: /zi-republic/ (Zi Card: /zi-republic/zi-card/).
+Founder note: /zi-in-chief/. Collections: /collections/. Test and ad landing pages: /lp/name/, always hidden from search engines.
+While launch mode is on, zibura.com/ sends visitors to /the-link/ until the Zibura brand home page is built.
 
 DATA
 products.json: product list.

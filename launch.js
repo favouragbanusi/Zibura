@@ -9,10 +9,10 @@ const path = require("path");
 // The pages that are hidden while launch mode is on, with the page each one sends visitors to.
 // These are temporary (302) redirects, so search engines keep the original pages on record and the pages can return later.
 const HIDDEN = [
-  { vis: "page.explore", from: "/explore/", to: "/brand/" },
-  { vis: "page.looks", from: "/looks/", to: "/bag/" },
-  { vis: "page.style-compass", from: "/style-compass/", to: "/bag/" },
-  { vis: "page.shop", from: "/shop/", to: "/bag/" }
+  { vis: "page.explore", from: "/collections/", to: "/zi-republic/" },
+  { vis: "page.looks", from: "/looks/", to: "/product/the-link/" },
+  { vis: "page.style-compass", from: "/style-compass/", to: "/product/the-link/" },
+  { vis: "page.shop", from: "/shop/", to: "/product/the-link/" }
 ];
 
 // Wording that changes while one bag is the whole launch. Only the built in wording changes here. Wording typed into the Copy tab stays as typed.
@@ -345,7 +345,7 @@ function install(ctx) {
   <div class="hs-pin">
     <div class="wrap hs-head"><h2>${T("hp.m-h", "Get the Link.")}</h2></div>
     <div class="hs-track">
-      ${MOMENTS.map((m, i) => `<figure class="hs-card${m[5] ? " up r" : ""}">${pos(eager(img(m[0], m[4])), m[1], m[2])}${i === MOMENTS.length - 1 ? `<a class="btn light hs-cta" href="/bag/">${T("launch.i-btn", "See The Link")}</a>` : ""}</figure>`).join("\n      ")}
+      ${MOMENTS.map((m, i) => `<figure class="hs-card${m[5] ? " up r" : ""}">${pos(eager(img(m[0], m[4])), m[1], m[2])}${i === MOMENTS.length - 1 ? `<a class="btn light hs-cta" href="/product/the-link/">${T("launch.i-btn", "See The Link")}</a>` : ""}</figure>`).join("\n      ")}
     </div>
     <div class="hs-bar" aria-hidden="true"><i></i></div>
   </div>
@@ -375,7 +375,7 @@ function install(ctx) {
     </div>
     <div class="dk-foot">
       <p class="st-sub lx-it">${T("hp.hero-sub", "Don’t blink. Get the Link.")}</p>
-      <div class="st-cta">${joinBtn("light")}<a class="btn ghost-light" href="/bag/">${T("launch.b-btn", "See The Link")}</a></div>
+      <div class="st-cta">${joinBtn("light")}<a class="btn ghost-light" href="/product/the-link/">${T("launch.b-btn", "See The Link")}</a></div>
     </div>
   </div>
 </section>`;
@@ -389,7 +389,7 @@ ${story}
         <h2 class="lx-h1 sm" data-seq-item>${T("launch.b-h", "Your Link, your way.")}</h2>
         <p class="lx-lede" data-seq-item>${T("launch.b-line2", "Easy to carry, easy to love.")}</p>
         <p class="lx-body" data-seq-item>${T("hp.b-body", "Meet The Link. Your new everyday bag, ready for wherever you’re headed.")}</p>
-        <div data-seq-item><a class="btn" href="/bag/">${T("launch.b-btn", "See The Link")}</a></div>
+        <div data-seq-item><a class="btn" href="/product/the-link/">${T("launch.b-btn", "See The Link")}</a></div>
       </div>
       <div class="lx-carry-stage" data-seq-swap>
         <figure class="on">${pos(img("lk-walk", T("launch.alt-walk", "A woman walking down the street with The Link in her hand")), "50% 38%")}</figure>
@@ -437,7 +437,7 @@ ${moments}
     <div class="lx-who-head" data-reveal>
       <h2 id="h-h" class="lx-h2">${T("launch.h-h", "How We Linked")}</h2>
       ${HOWSTORY}
-      ${tbc(T("launch.h-btn", "Tell us how you linked"), "light", "/how-we-linked/")}
+      ${tbc(T("launch.h-btn", "Tell us how you linked"), "light", "/the-link/how-we-linked/")}
     </div>
   </div>
   <div class="vid" data-video>
@@ -454,7 +454,7 @@ ${moments}
     <p class="lx-lede">${T("hp.c-line", "Wherever you go, your Link goes.")}</p>
     <p class="lx-body">${T("hp.c-b1", "A new city means new places to see, new people to meet and, hopefully, a few good recommendations along the way.")}</p>
     <p class="lx-body">${T("hp.c-b2", "Send us a postcard from wherever you and your Link happen to be. We’d love to see where you’re taking it.")}</p>
-    <a class="btn" href="/postcards/">${T("launch.c-btn", "Send a postcard")}</a>
+    <a class="btn" href="/the-link/postcards/">${T("launch.c-btn", "Send a postcard")}</a>
   </div>
   ${flagRibbon()}
   ${postcards()}
@@ -513,7 +513,7 @@ ${full}
     <p class="lx-ok" role="status" hidden>${T("launch.pf-ok", "Postcard received. Keep an eye on the wall.")}</p>
   </form>`;
   const pcPage = `<main class="lx lx-pcpage"><div class="lx-hd">
-<div class="lx-wrap">${ctx.crumbs([["Home", "/"], [T("launch.c-h", "New city, new links.")]])}</div>
+<div class="lx-wrap">${ctx.crumbs([["Home", "/"], [esc(NAME), "/the-link/"], [T("launch.c-h", "New city, new links.")]])}</div>
 <section class="lx-sec lx-wrap lx-pc-grid">
   <div class="lx-pc-copy"><h1 class="lx-h1 sm" data-kinetic="scroll">${kin(TR("launch.c-h", "New city, new links."))}</h1><p class="lx-lede">${T("launch.pf-line", "Show us where you are. Your postcard could be featured here.")}</p></div>
   ${pcForm}
@@ -535,7 +535,7 @@ ${full}
     description: desc,
     page: slug,
     body: `<main class="lx lx-pcpage"><div class="lx-hd">
-<div class="lx-wrap">${ctx.crumbs([["Home", "/"], [crumbLabel]])}</div>
+<div class="lx-wrap">${ctx.crumbs([["Home", "/"], [esc(NAME), "/the-link/"], [crumbLabel]])}</div>
 <section class="lx-sec lx-wrap lx-pc-grid">${inner}</section></div>
 </main>
 <script src="/assets/lx.js?v=${BUILD_V}" defer></script>`
@@ -595,15 +595,16 @@ ${full}
 
   // ---------- The bag page ----------
   const price = ctx.priceText;
+  // This page is the product page for The Link at /product/the-link/. While the sale is on, the button adds the bag to the cart.
   const action = sale
-    ? `<a class="btn" href="/product/${esc(bag.slug)}/">${T("launch.buy", "Grab your Link")}</a>`
+    ? `<button class="btn" type="button" data-add-link="${esc(bag.slug)}" data-color="${esc((bag.colors || ["Navy"])[0])}" data-size="${esc((bag.sizes || ["One size"])[0])}">${T("launch.buy", "Grab your Link")}</button>`
     : `<a class="btn" href="/waitlist/">${T("launch.join", "Join the waitlist")}</a>`;
   const bagPage = `<main class="lx lx-bagpage">
 <div class="lx-wrap">${ctx.crumbs([["Home", "/"], [esc(NAME)]])}</div>
 <section class="lx-wrap lx-bag-grid">
   ${viewer()}
   <div class="lx-info">
-    <h1 class="lx-h1 sm lx-bag-h">${T("bag4.h", "The Link Bag")}</h1>
+    <h1 class="lx-h1 sm lx-bag-h">${T("bag4.h", "The Link")}</h1>
     ${price ? `<p class="lx-price">${price}</p>` : ""}
     <p class="lx-lede lx-pd-lede">${T("bag4.i1", "A deep navy bag with metallic detailing and a polished finish, designed to go everywhere your day takes you.")}</p>
     <p class="lx-lede lx-pd-lede">${T("bag3.i3", "Everybody needs a good bag. Everybody needs a link.")}</p>
@@ -667,7 +668,7 @@ ${sale ? "" : closeBlock("lb", false)}
   <p class="fade big">${T("rep.hero-l", "Welcome to Zi Republic, the country of Zibura.")}</p>
   <p class="fade">${T("rep.hero-1", "Built around expression, individuality and belonging, we’re a country with an identity of our own. We have our institutions, membership, traditions, calendar and rewards system. As any self-respecting country should.")}</p>
   <p class="fade">${T("rep.hero-2", "There’s quite a bit going on around here. Come have a look.")}</p>
-  <p class="cta-pair fade" style="margin-top:28px"><a class="btn" href="#introduction">${T("rep.cta-explore", "Explore the Republic")}</a><a class="btn line" href="/zi-card/">${T("rep.cta-apply", "Apply for Zi Residency")}</a></p>
+  <p class="cta-pair fade" style="margin-top:28px"><a class="btn" href="#introduction">${T("rep.cta-explore", "Explore the Republic")}</a><a class="btn line" href="/zi-republic/zi-card/">${T("rep.cta-apply", "Apply for Zi Residency")}</a></p>
 </div></section>
 
 <section class="wrap" id="introduction" data-reveal>
@@ -753,7 +754,7 @@ ${sale ? "" : closeBlock("lb", false)}
   <div class="prose" data-reveal>
     <p class="big">${T("rep.j-1", "Whether you’re here for the style, the ideas or the community, there’s a place for you in the Republic.")}</p>
     <p>${T("rep.j-2", "We’d love to have you.")}</p>
-    <p style="margin-top:28px"><a class="btn light" href="/zi-card/">${T("rep.cta-apply", "Apply for Zi Residency")}</a></p>
+    <p style="margin-top:28px"><a class="btn light" href="/zi-republic/zi-card/">${T("rep.cta-apply", "Apply for Zi Residency")}</a></p>
   </div>
 </div></section>
 
@@ -782,23 +783,23 @@ ${sale ? "" : closeBlock("lb", false)}
 function chrome(ctx) {
   const { T, TR, esc, SOCIAL, sale } = ctx;
   const NAME = TR("bag.name", ctx.bag.name);
-  const notice = `<div class="notice">${sale ? T("launch.notice-sale", "The Link is on sale now.") : T("launch.notice", "The Link is coming.")} <a href="${sale ? "/bag/" : "/waitlist/"}">${sale ? T("launch.notice-link-sale", "Grab your Link") : T("notice_link", "Join the waitlist")}</a></div>`;
+  const notice = `<div class="notice">${sale ? T("launch.notice-sale", "The Link is on sale now.") : T("launch.notice", "The Link is coming.")} <a href="${sale ? "/product/the-link/" : "/waitlist/"}">${sale ? T("launch.notice-link-sale", "Grab your Link") : T("notice_link", "Join the waitlist")}</a></div>`;
   const nav = `<nav class="nav" aria-label="Main">
-      <a href="/bag/">${esc(NAME)}</a>
-      <a href="/brand/">${T("site.zi-republic", "Zi Republic")}</a>
-      <a href="/note/">${T("site.from-the-zi-in-chief", "From the Zi-in-Chief")}</a>
+      <a href="/product/the-link/">${esc(NAME)}</a>
+      <a href="/zi-republic/">${T("site.zi-republic", "Zi Republic")}</a>
+      <a href="/zi-in-chief/">${T("site.from-the-zi-in-chief", "From the Zi-in-Chief")}</a>
     </nav>`;
-  const cta = `<a class="btn nav-cta" href="${sale ? "/bag/" : "/waitlist/"}">${sale ? T("launch.nav-shop", "Grab your Link") : T("site.join-the-waitlist", "Join the waitlist")}</a>`;
+  const cta = `<a class="btn nav-cta" href="${sale ? "/product/the-link/" : "/waitlist/"}">${sale ? T("launch.nav-shop", "Grab your Link") : T("site.join-the-waitlist", "Join the waitlist")}</a>`;
   const drawer = `<div class="drawer-in">
-    <a class="d-link big" href="/bag/">${esc(NAME)}</a>
-    <a class="d-link big" href="/brand/">${T("site.zi-republic", "Zi Republic")}</a>
-    <a class="d-link big" href="/note/">${T("site.from-the-zi-in-chief", "From the Zi-in-Chief")}</a>
-    <a class="d-link" href="/zi-card/">${T("site.apply-for-zi-residency", "Apply for Zi Residency")}</a>
+    <a class="d-link big" href="/product/the-link/">${esc(NAME)}</a>
+    <a class="d-link big" href="/zi-republic/">${T("site.zi-republic", "Zi Republic")}</a>
+    <a class="d-link big" href="/zi-in-chief/">${T("site.from-the-zi-in-chief", "From the Zi-in-Chief")}</a>
+    <a class="d-link" href="/zi-republic/zi-card/">${T("site.apply-for-zi-residency", "Apply for Zi Residency")}</a>
     <a class="d-link" href="/account/" id="acct-link-m">${T("site.my-account", "My account")}</a>
     <a class="d-link" href="/cart/">${T("site.cart", "Cart")}</a>
     <div class="d-cur" role="group" aria-label="Currency">${["CAD", "USD", "GBP", "EUR", "AUD", "AED", "ZAR", "NGN"].map((c) => `<button type="button" data-cur="${c}">${c}</button>`).join("")}</div>
     <div class="socs d-socs">${SOCIAL}</div>
-    <a class="btn wide" href="${sale ? "/bag/" : "/waitlist/"}">${sale ? T("launch.nav-shop", "Grab your Link") : T("site.join-the-waitlist", "Join the waitlist")}</a>
+    <a class="btn wide" href="${sale ? "/product/the-link/" : "/waitlist/"}">${sale ? T("launch.nav-shop", "Grab your Link") : T("site.join-the-waitlist", "Join the waitlist")}</a>
   </div>`;
   const footer = `<div class="top">
       <div class="f-brand">
@@ -807,19 +808,19 @@ function chrome(ctx) {
       </div>
       <div>
         <h2 class="foot-h">${T("launch.f-bag", "The Link")}</h2>
-        <a href="/bag/">${esc(NAME)}</a>
+        <a href="/product/the-link/">${esc(NAME)}</a>
         <a href="/cart/">${T("site.your-cart", "Your cart")}</a>
       </div>
       <div>
         <h3>${T("site.zi-republic-heading", "Zi Republic")}</h3>
-        <a href="/brand/">${T("site.about-zi-republic", "About Zi Republic")}</a>
-        <a href="/brand/#ministries">${T("site.the-ministries", "The Ministries")}</a>
-        <a href="/zi-card/">${T("site.zi-residency", "Zi Residency")}</a>
-        <a href="/brand/#calendar">${T("site.zi-day-and-ziesta", "Zi Day and Ziesta")}</a>
+        <a href="/zi-republic/">${T("site.about-zi-republic", "About Zi Republic")}</a>
+        <a href="/zi-republic/#ministries">${T("site.the-ministries", "The Ministries")}</a>
+        <a href="/zi-republic/zi-card/">${T("site.zi-residency", "Zi Residency")}</a>
+        <a href="/zi-republic/#calendar">${T("site.zi-day-and-ziesta", "Zi Day and Ziesta")}</a>
       </div>
       <div>
         <h3>${T("site.explore-heading", "Explore")}</h3>
-        <a href="/note/">${T("site.from-the-zi-in-chief", "From the Zi-in-Chief")}</a>
+        <a href="/zi-in-chief/">${T("site.from-the-zi-in-chief", "From the Zi-in-Chief")}</a>
         <a href="/waitlist/">${T("site.join-the-waitlist", "Join the waitlist")}</a>
         <a href="/account/">${T("site.your-account", "Your account")}</a>
         <h3 class="f-follow">${T("site.follow-zibura", "Follow Zibura")}</h3>

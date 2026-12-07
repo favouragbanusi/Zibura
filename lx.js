@@ -272,12 +272,25 @@
     });
   });
 
+  // Product page while the sale is on: Grab your Link adds the bag to the cart and opens the cart.
+  $all("[data-add-link]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var slug = b.getAttribute("data-add-link"), color = b.getAttribute("data-color"), size = b.getAttribute("data-size");
+      var cart = [];
+      try { cart = JSON.parse(localStorage.getItem("zibura_cart") || "[]") || []; } catch (e) {}
+      var line = cart.filter(function (l) { return l.slug === slug && l.color === color && l.size === size; })[0];
+      if (line) line.qty = Math.min(line.qty + 1, 10); else cart.push({ slug: slug, color: color, size: size, qty: 1 });
+      try { localStorage.setItem("zibura_cart", JSON.stringify(cart)); } catch (e) {}
+      location.href = "/cart/";
+    });
+  });
+
   // Share the site link
   $all("[data-share]").forEach(function (b) {
     var label = b.textContent;
     function note(t) { b.textContent = t; setTimeout(function () { b.textContent = label; }, 2400); }
     b.addEventListener("click", function () {
-      var url = location.origin + "/";
+      var url = location.origin + "/the-link/";
       var data = { title: "Zibura | The Link", text: "Saw this and thought of you.", url: url };
       if (navigator.share) { navigator.share(data).catch(function () {}); return; }
       function legacy() {
