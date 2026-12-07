@@ -5,7 +5,7 @@ const path = require("path");
 
 exports.install = function ({ TR, write, layout, find, BUILD_V }) {
   const markup = fs.readFileSync(find("home.html"), "utf8");
-  for (const f of ["zh-duo.jpg", "zh-hands.jpg", "zh-woman.jpg", "zh-people.png"]) write("assets/" + f, fs.readFileSync(find(f)));
+  for (const f of ["zh-duo.jpg", "zh-hands.jpg", "zh-woman.jpg", "zh-people.png", "secret-bg.jpg"]) write("assets/" + f, fs.readFileSync(find(f)));
   write("assets/home.css", fs.readFileSync(find("home.css")));
   write("assets/home.js", fs.readFileSync(find("home.js")));
   const page = layout({
