@@ -1,4 +1,4 @@
-// The Zibura iris emblem: the one master drawing of the spiral eye mark.
+// The ZIris (said "Z iris"; "the ZIris seal" in official use): the one master drawing of the Zibura spiral eye emblem.
 // Every place that draws the emblem in code reads its rings from here, so the lines and the spiral stay identical
 // on the Zi Card, the home page, Zi Republic and anything new. Only the finish changes (colour, foil, glow, motion).
 // Four woven rings, outer to inner. Each ring is a hypotrochoid: R = fixed circle, r = rolling circle, d = pen offset,
