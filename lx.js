@@ -34,6 +34,8 @@
   $all("[data-loader]").forEach(function (ld) {
     var tz = ld.querySelector(".tz"), root = document.documentElement;
     var seen = false; try { seen = window.sessionStorage.getItem("zld") === "1"; } catch (e) {}
+    // Right after the password the loading screen plays again, even if it already played this visit.
+    if (/(?:^|;\s*)zibura_in=1/.test(document.cookie)) { seen = false; document.cookie = "zibura_in=; Path=/; Max-Age=0; Secure; SameSite=Lax"; }
     function finish() {
       if (ld.getAttribute("data-gone")) return; ld.setAttribute("data-gone", "1");
       try { window.sessionStorage.setItem("zld", "1"); } catch (e) {}
