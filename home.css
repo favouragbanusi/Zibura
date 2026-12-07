@@ -1076,16 +1076,15 @@
 /* eye v3: the Zibura iris design (woven spirograph), not a realistic eye. Zooms out as you scroll. */
 .zh-eye2 .zh-eye-rose, .zh-eye2 .zh-eye-fib, .zh-eye2 .zh-eye-look, .zh-eye2 .zh-eye-pupil { animation: none; }
 .zh-eye2 .zh-eye-all { animation: none !important; }
-.zh-eye2 .zh-eye-l1 { transform-box: view-box; transform-origin: 0 0; transform: rotate(calc(var(--cp) * 60deg)); animation: zhSpinA 80s linear infinite; }
-.zh-eye2 .zh-eye-l2 { transform-box: view-box; transform-origin: 0 0; transform: rotate(calc(var(--cp) * -90deg)); animation: zhSpinB 55s linear infinite; }
-.zh-eye2 .zh-eye-l3 { transform-box: view-box; transform-origin: 0 0; transform: rotate(calc(var(--cp) * 120deg)); animation: zhSpinA 38s linear infinite; }
+/* the iris emblem turns as one piece, so its rings keep the same weave as the Zi Card */
+.zh-eye2 .zh-eye-iris { transform-box: view-box; transform-origin: 0 0; transform: rotate(calc(var(--cp) * 60deg)); animation: zhSpinA 90s linear infinite; }
 .zh-eye2 .zh-eye-halo { transform-box: view-box; transform-origin: 0 0; animation: zhBreathe 7s ease-in-out infinite; }
 .zh-eye2 .zh-eye-core { transform-box: view-box; transform-origin: 0 0; animation: zhBreathe 7s ease-in-out infinite reverse; }
 @keyframes zhSpinA { to { rotate: 360deg; } }
 @keyframes zhSpinB { to { rotate: -360deg; } }
 @keyframes zhBreathe { 0%, 100% { scale: 1; opacity: .85; } 50% { scale: 1.12; opacity: 1; } }
 .zh-eye.zh-eye2 { opacity: calc(.3 + var(--cp) * .4) !important; filter: none; }
-@media (prefers-reduced-motion: reduce) { .zh-eye2 .zh-eye-l1, .zh-eye2 .zh-eye-l2, .zh-eye2 .zh-eye-l3, .zh-eye2 .zh-eye-halo, .zh-eye2 .zh-eye-core { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .zh-eye2 .zh-eye-iris, .zh-eye2 .zh-eye-halo, .zh-eye2 .zh-eye-core { animation: none; } }
 /* passport data page: one more row, cleaner grid */
 .zh-d2-grid { grid-template-columns: 1.4fr .6fr !important; margin-top: 4cqw !important; gap: 2.4cqw 3cqw !important; }
 .zh-d2-grid span:nth-child(2), .zh-d2-grid span:nth-child(3) { grid-column: auto !important; grid-row: auto !important; }

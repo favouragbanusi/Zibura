@@ -75,3 +75,7 @@ Each colour has one meaning. A second shade of the same colour is not used for a
 
 ## Shape rule
 Every card, tag and panel uses the Z corner: sharp top left, all other corners round. Buttons and inputs are full pills. Circles are used for icons and avatars.
+
+## The ZIris
+The ZIris (said "Z iris") is the spiral eye emblem: four woven rings. In official Zi Republic use it is "the ZIris seal".
+The drawing lives in one place, iris.js. Anything that draws it reads the rings from there, or uses /assets/zi-iris.svg (flat, takes the text colour), zi-iris-light.svg or zi-iris-navy.svg (holographic). Only the finish changes from place to place: colour, foil, glow and motion. The lines and the spiral never change.

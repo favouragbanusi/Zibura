@@ -1882,7 +1882,10 @@ ${body}
 // Assets and data
 write("assets/styles.css", fs.readFileSync(find("styles.css")));
 write("assets/app.js", fs.readFileSync(find("app.js")));
-write("assets/zicard.js", fs.readFileSync(find("zicard.js")));
+// The iris emblem master (iris.js) goes in front of zicard.js so the card draws the same rings as everywhere else.
+write("assets/zicard.js", fs.readFileSync(find("iris.js"), "utf8") + "\n" + fs.readFileSync(find("zicard.js"), "utf8"));
+// The master emblem as plain SVG files: flat (takes the text colour) and holographic for light and navy grounds.
+{ const ZI = require("./iris.js"); write("assets/zi-iris.svg", ZI.svg()); write("assets/zi-iris-light.svg", ZI.svg({ stroke: "holo-light" })); write("assets/zi-iris-navy.svg", ZI.svg({ stroke: "holo-navy" })); }
 write("assets/looks.js", fs.readFileSync(find("looks.js")));
 for (const f of [
   "logo-wordmark-sky.png",
