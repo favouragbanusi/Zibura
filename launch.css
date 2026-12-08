@@ -2375,3 +2375,9 @@ body[data-page="zicard"] main > .page-head > *, body[data-page="zicard"] main > 
 /* Get the Link. slides: landscape screens use a version with backdrop beside the bag so nothing is clipped */
 .lx .hs-card > img[data-hsd] { display: none; }
 @media (min-aspect-ratio: 1/1) { .lx .hs-card > img[data-hsd] { display: block; } .lx .hs-card > img[data-hsp] { display: none; } }
+
+/* Your Link, your way.: stronger, easier to read supporting lines */
+.lx .lx-carry-copy { gap: clamp(16px, 2.2vw, 28px); }
+.lx .lx-carry-copy .lx-lede { font-size: clamp(24px, 2.7vw, 40px); font-weight: 500; line-height: 1.15; letter-spacing: -.02em; max-width: 16em; color: var(--navy); }
+.lx .lx-carry-copy .lx-body { font-size: clamp(18px, 1.6vw, 24px); line-height: 1.55; font-weight: 400; color: color-mix(in srgb, var(--navy) 82%, white); max-width: 24em; }
+.lx .lx-carry-copy .btn { padding-block: 18px; padding-inline: 34px; font-size: clamp(16px, 1.2vw, 18px); }
