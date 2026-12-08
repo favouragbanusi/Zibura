@@ -2381,3 +2381,6 @@ body[data-page="zicard"] main > .page-head > *, body[data-page="zicard"] main > 
 .lx .lx-carry-copy .lx-lede { font-size: clamp(24px, 2.7vw, 40px); font-weight: 500; line-height: 1.15; letter-spacing: -.02em; max-width: 16em; color: var(--navy); }
 .lx .lx-carry-copy .lx-body { font-size: clamp(18px, 1.6vw, 24px); line-height: 1.55; font-weight: 400; color: color-mix(in srgb, var(--navy) 82%, white); max-width: 24em; }
 .lx .lx-carry-copy .btn { padding-block: 18px; padding-inline: 34px; font-size: clamp(16px, 1.2vw, 18px); }
+
+/* Get the Link. slides: no dark overlay over the photos */
+.lx .hs-card::after, .lx .hs-card:not(.text)::after { content: none !important; display: none !important; }
