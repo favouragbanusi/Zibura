@@ -2371,3 +2371,7 @@ body[data-page="zicard"] main > .section { min-height: 100svh; display: flex; fl
 body[data-page="zicard"] main > .page-head > *, body[data-page="zicard"] main > .section > * { width: 100%; }
 .lx-quiz-sec, .lx-sign { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
 .lx-quiz-sec > *, .lx-sign > * { width: 100%; }
+
+/* Get the Link. slides: landscape screens use a version with backdrop beside the bag so nothing is clipped */
+.lx .hs-card > img[data-hsd] { display: none; }
+@media (min-aspect-ratio: 1/1) { .lx .hs-card > img[data-hsd] { display: block; } .lx .hs-card > img[data-hsp] { display: none; } }
