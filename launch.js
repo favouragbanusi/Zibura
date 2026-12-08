@@ -79,14 +79,14 @@ function install(ctx) {
     ["Back", "lk-back", T("launch.alt-back", "The back of The Link")],
     ["Side", "lk-side", T("launch.alt-side", "The Link from the side, showing its soft curve and the gold ring on the handle")],
     ["Gold rings", "lk-rings", T("launch.alt-rings", "Where the handle meets The Link")],
-    ["At the cafe", "lk-seated", T("launch.alt-seated", "A woman at a cafe table with The Link on the chair beside her")]
+    ["In hand", "lk-cream-hold", T("launch.alt-n3", "A woman in a cream fringe dress, holding The Link on her knee")]
   ];
   const viewer = () => `<div class="lx-viewer" data-viewer>
     <div class="lx-stage">${VIEWS.map((v, i) => `<figure class="lx-view${i ? "" : " on"}" data-view="${i}" aria-label="${esc(v[0])}">${i === 0 ? img(v[1], v[2], true) : img(v[1], v[2])}</figure>`).join("")}
       <button type="button" class="lx-arrow prev" aria-label="Previous view" data-view-step="-1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button type="button" class="lx-arrow next" aria-label="Next view" data-view-step="1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <div class="lx-thumbs" role="tablist" aria-label="${esc(TR("launch.views-label", "Views of The Link"))}">${VIEWS.map((v, i) => `<button type="button" role="tab" class="lx-thumb${i ? "" : " on"}" aria-selected="${i ? "false" : "true"}" aria-label="${esc(v[0])}" data-view-btn="${i}">${photo(["lk-front", "lk-back", "lk-t4", "lk-t2", "lk-t1"][i], "")}</button>`).join("")}</div>
+    <div class="lx-thumbs" role="tablist" aria-label="${esc(TR("launch.views-label", "Views of The Link"))}">${VIEWS.map((v, i) => `<button type="button" role="tab" class="lx-thumb${i ? "" : " on"}" aria-selected="${i ? "false" : "true"}" aria-label="${esc(v[0])}" data-view-btn="${i}">${photo(["lk-front", "lk-back", "lk-t4", "lk-t2", "lk-cream-hold-sq"][i], "")}</button>`).join("")}</div>
   </div>`;
 
   const detail = (k, h, p, name, alt, op, zoom) => `<div class="lx-detail">
@@ -112,7 +112,7 @@ function install(ctx) {
     ["bag2.d3", "The Link is made for days like that. The everyday errands, the planned outings and the spontaneous additions."],
     ["bag2.d4", "One bag to take along, whatever the day has in store."]
   ]), "lk-handle", T("launch.alt-handle", "A hand holding the folded handle of The Link"), "50% 30%")}
-  <div class="lx-daystrip" data-reveal>${[["lk-walk", "50% 70%", T("launch.alt-walk", "A woman walking down the street with The Link in her hand")], ["lk-seated", "50% 20%", T("launch.alt-seated", "A woman at a cafe table with The Link on the chair beside her")], ["lk-shoulder", "50% 10%", T("launch.alt-shoulder", "A woman looking back over her shoulder, holding The Link by its handle")]].map((s) => `<figure>${pos(img(s[0], s[2]), s[1])}</figure>`).join("")}</div>
+  <div class="lx-daystrip" data-reveal>${[["lk-cream-chin", "50% 30%", T("launch.alt-n1", "A woman in a cream fringe dress, resting her chin on her hand, with The Link at her side")], ["lk-green-chin", "50% 30%", T("launch.alt-n8", "A woman in a green fringe dress, resting her chin on her hand, with The Link in front of her")], ["lk-cream-stand", "50% 30%", T("launch.alt-n2", "A woman in a cream fringe dress, standing with The Link in her hand")]].map((s) => `<figure>${pos(img(s[0], s[2]), s[1])}</figure>`).join("")}</div>
   ${dblock(T("bag2.p-h", "And the people you meet along the way."), para([
     ["bag2.p1", "Of course, the best part of going places is often who you meet when you get there."],
     ["bag2.p2", "A friend introduces you to someone. Someone recommends a new restaurant. A quick hello turns into a conversation, and a conversation turns into plans for next weekend."],
@@ -203,11 +203,11 @@ function install(ctx) {
     { art: () => artA(), t: T("launch.q-a", "The one with the plan."), d: T("hp.q-da", "Restaurant picked. Reservation made. Group chat updated. You’re wondering why everyone else is still asking what the plan is.") },
     { art: () => lmPhoto("lk-face-w", "50% 30%", T("launch.chat-n1", "Lincoln"), "lk-face-m", T("hp.lm-m2", "You have to wear that."), "br"), t: T("hp.lm-t2", "The one who’s your biggest fan."), d: T("hp.lm-d2", "First to like it. First to say you have to wear that.") },
     { art: () => artB(), t: T("launch.q-b", "The one who’s always down."), d: T("hp.q-db", "You don’t need much convincing. Just send the time and location. You’re already figuring out what to wear.") },
-    { art: () => lmPin("lk-walk", "50% 52%", T("hp.lm-m4", "Best table in town.")), t: T("hp.lm-t4", "The one who knows the town."), d: T("hp.lm-d4", "Best coffee, best table, best spot you haven’t heard of yet. They know it.") },
+    { art: () => lmPin("lk-cream-stand", "50% 22%", T("hp.lm-m4", "Best table in town.")), t: T("hp.lm-t4", "The one who knows the town."), d: T("hp.lm-d4", "Best coffee, best table, best spot you haven’t heard of yet. They know it.") },
     { art: () => lmPhoto("lk-handle", "50% 30%", T("launch.chat-n2", "Lindsay"), "lk-face-w", T("hp.lm-m5", "Got snacks. Check the bag."), "tl"), t: T("hp.lm-t5", "The one who brings the snack."), d: T("hp.lm-d5", "There’s something in the bag for everyone. It’s always the right thing.") },
     { art: () => lmPhoto("lk-face-m", "50% 30%", T("launch.chat-n2", "Lindsay"), "lk-face-w", T("hp.lm-m6", "Whatever you need. Call me."), "br"), t: T("hp.lm-t6", "The one who has your back."), d: T("hp.lm-d6", "Late call, early flight, big news. They pick up.") },
-    { art: () => lmPhoto("lk-shoulder", "50% 28%", T("launch.chat-n2", "Lindsay"), "lk-face-w", T("hp.lm-m7", "Be there in 5."), "tl"), t: T("hp.lm-t7", "The one who’s fashionably late."), d: T("hp.lm-d7", "Everyone is seated. They walk in and the night starts.") },
-    { art: () => lmPhoto("lk-cover", "60% 30%", T("launch.chat-n1", "Lincoln"), "lk-face-m", T("hp.lm-m8", "Where are you? I’m here!"), "br"), t: T("hp.lm-t8", "The one who can’t wait."), d: T("hp.lm-d8", "Early, excited and already at the table.") }
+    { art: () => lmPhoto("lk-cobalt-shoulder", "50% 2%", T("launch.chat-n2", "Lindsay"), "lk-face-w", T("hp.lm-m7", "Be there in 5."), "tl"), t: T("hp.lm-t7", "The one who’s fashionably late."), d: T("hp.lm-d7", "Everyone is seated. They walk in and the night starts.") },
+    { art: () => lmPhoto("lk-wine-lift", "50% 30%", T("launch.chat-n1", "Lincoln"), "lk-face-m", T("hp.lm-m8", "Where are you? I’m here!"), "br"), t: T("hp.lm-t8", "The one who can’t wait."), d: T("hp.lm-d8", "Early, excited and already at the table.") }
   ];
   const lmBlock = () => {
     const card = (c, i, dup) => `<article class="lm-card${i % 2 ? " alt" : ""}"${dup ? ' aria-hidden="true"' : ""}>${c.art()}<div class="lm-foot"><h3 class="lm-t">${c.t}</h3><p class="lm-d">${c.d}</p></div></article>`;
@@ -337,9 +337,9 @@ function install(ctx) {
       <p class="lx-body">${T("hp.h-s4", "Tell us the story, including the funny parts. We’d love to feature some of your stories right here.")}</p>`;
   const fl = (cls, name, par) => `<figure class="lx-fl ${cls}" data-parallax="${par}" aria-hidden="true"><div class="lx-fl-in">${photo(name, "")}</div></figure>`;
   const MOMENTS = [
-    ["lk-walk", "50% 78%", "74% 50%", T("launch.m1", "Off to meet my people."), T("launch.alt-walk", "A woman walking down the street with The Link in her hand"), 1],
-    ["lk-seated", "50% 0%", "28% 55%", T("launch.m3", "Coffee first, then the plan."), T("launch.alt-seated", "A woman at a cafe table with The Link on the chair beside her"), 1],
-    ["lk-hero", "50% 60%", "50% 60%", T("launch.m5", "Pass me my Link."), ALT_MAIN, 1]
+    ["lk-yellow-full-wide", "88% 50%", "90% 50%", T("launch.m1", "Off to meet my people."), T("launch.alt-n7y", "A woman in a long yellow fringe dress, standing with The Link in her hand"), 1],
+    ["lk-cobalt-chair-wide", "82% 50%", "84% 50%", T("launch.m3", "Coffee first, then the plan."), T("launch.alt-n5", "A woman in a blue fringe dress, sitting on a chair with The Link beside her"), 1],
+    ["lk-cream-hold-wide", "50% 50%", "50% 50%", T("launch.m5", "Pass me my Link."), T("launch.alt-n3", "A woman in a cream fringe dress, holding The Link on her knee"), 1]
   ];
   const moments = `<section class="hscroll" data-hscroll aria-label="${esc(TR("launch.moments-label", "The Link, in the day"))}">
   <div class="hs-pin">
@@ -357,11 +357,11 @@ function install(ctx) {
   const kin = (s) => `<span class="sr">${esc(s)}</span>` + s.split(" ").map((w) => `<span class="kw">${Array.from(w).map((c) => `<span class="kl" aria-hidden="true">${esc(c)}</span>`).join("")}</span>`).join(" ");
   const H1 = T("launch.h1", "Everybody needs a link.");
   const DECK = [
-    ["lk-cover", "50% 50%", T("launch.alt-cover", "A woman at a cafe table with The Link beside her, resting her chin on her hand"), ".61", "70"],
-    ["lk-shoulder", "50% 50%", T("launch.alt-shoulder", "A woman looking back over her shoulder, holding The Link by its handle"), ".46", "68"],
-    ["lk-gaze", "50% 50%", T("launch.alt-gaze", "A woman at a cafe table looking into the camera, The Link beside her"), ".64", "66"],
-    ["lk-seated", "50% 50%", T("launch.alt-seated", "A woman at a cafe table with The Link on the chair beside her"), ".58", "70"],
-    ["lk-table", "50% 50%", T("launch.alt-table", "A woman at a cafe table with The Link in front of her"), ".62", "72"]
+    ["lk-cream-hold", "50% 30%", T("launch.alt-n3", "A woman in a cream fringe dress, holding The Link on her knee"), ".61", "70"],
+    ["lk-green-chin", "50% 40%", T("launch.alt-n8", "A woman in a green fringe dress, resting her chin on her hand, with The Link in front of her"), ".46", "68"],
+    ["lk-rust-floor", "50% 40%", T("launch.alt-n4", "A woman in a rust fringe dress, sitting on the floor with The Link in front of her"), ".64", "66"],
+    ["lk-cobalt-shoulder", "50% 30%", T("launch.alt-n6", "A woman in a blue fringe dress, with The Link on her shoulder"), ".58", "70"],
+    ["lk-wine-lift", "50% 40%", T("launch.alt-n9", "A woman in a wine fringe dress, sitting on a stool and holding up The Link"), ".62", "72"]
   ];
   const kw = (w) => `<span class="kw">${Array.from(w).map((c) => `<span class="kl" aria-hidden="true">${esc(c)}</span>`).join("")}</span>`;
   const story = `<section class="lx-top lx-deck" data-deck aria-labelledby="lx-title">
@@ -392,7 +392,7 @@ ${story}
         <div data-seq-item><a class="btn" href="/product/the-link/">${T("launch.b-btn", "See The Link")}</a></div>
       </div>
       <div class="lx-carry-stage" data-seq-swap>
-        <figure class="on">${pos(img("lk-walk", T("launch.alt-walk", "A woman walking down the street with The Link in her hand")), "50% 38%")}</figure>
+        <figure class="on">${pos(img("lk-cobalt-shoulder", T("launch.alt-n6", "A woman in a blue fringe dress, with The Link on her shoulder")), "50% 35%")}</figure>
         <figure>${pos(img("lk-handle", T("launch.alt-handle", "A hand holding the folded handle of The Link")), "50% 30%")}</figure>
       </div>
     </div>
