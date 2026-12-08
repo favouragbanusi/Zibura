@@ -483,7 +483,6 @@ ${moments}
 
 <section class="lx-sec lx-memo" id="zi-memo" aria-labelledby="memo-h"><div class="lx-wrap">
   <div class="lx-memo-card" data-reveal>
-    <div class="lx-memo-paper" aria-hidden="true"><img src="/assets/logo-icon-navy.png" alt="" width="120" height="120"><i></i><i></i><i class="s"></i><i></i><i class="s"></i></div>
     <div class="lx-memo-copy">
       <h2 id="memo-h" class="lx-h2">${T("hp.n-h", "Get the Zi Memo.")}</h2>
       <p class="lx-body">${T("hp.n-t", "A little note from Zibura. New things, updates, things we’re working on and the occasional announcement from Zi Republic.")}</p>
