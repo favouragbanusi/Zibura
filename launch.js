@@ -78,15 +78,14 @@ function install(ctx) {
     ["Front", "lk-front", ALT_MAIN],
     ["Back", "lk-back", T("launch.alt-back", "The back of The Link")],
     ["Side", "lk-side", T("launch.alt-side", "The Link from the side, showing its soft curve and the gold ring on the handle")],
-    ["Gold rings", "lk-rings", T("launch.alt-rings", "Where the handle meets The Link")],
-    ["In hand", "lk-cream-hold", T("launch.alt-n3", "A woman in a cream fringe dress, holding The Link on her knee")]
+    ["Gold rings", "lk-rings", T("launch.alt-rings", "Where the handle meets The Link")]
   ];
   const viewer = () => `<div class="lx-viewer" data-viewer>
     <div class="lx-stage">${VIEWS.map((v, i) => `<figure class="lx-view${i ? "" : " on"}" data-view="${i}" aria-label="${esc(v[0])}">${i === 0 ? img(v[1], v[2], true) : img(v[1], v[2])}</figure>`).join("")}
       <button type="button" class="lx-arrow prev" aria-label="Previous view" data-view-step="-1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button type="button" class="lx-arrow next" aria-label="Next view" data-view-step="1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <div class="lx-thumbs" role="tablist" aria-label="${esc(TR("launch.views-label", "Views of The Link"))}">${VIEWS.map((v, i) => `<button type="button" role="tab" class="lx-thumb${i ? "" : " on"}" aria-selected="${i ? "false" : "true"}" aria-label="${esc(v[0])}" data-view-btn="${i}">${photo(["lk-front", "lk-back", "lk-t4", "lk-t2", "lk-cream-hold-sq"][i], "")}</button>`).join("")}</div>
+    <div class="lx-thumbs" role="tablist" aria-label="${esc(TR("launch.views-label", "Views of The Link"))}">${VIEWS.map((v, i) => `<button type="button" role="tab" class="lx-thumb${i ? "" : " on"}" aria-selected="${i ? "false" : "true"}" aria-label="${esc(v[0])}" data-view-btn="${i}">${photo(["lk-front", "lk-back", "lk-t4", "lk-t2"][i], "")}</button>`).join("")}</div>
   </div>`;
 
   const detail = (k, h, p, name, alt, op, zoom) => `<div class="lx-detail">
@@ -114,15 +113,15 @@ function install(ctx) {
   ]), "lk-handle", T("launch.alt-handle", "A hand holding the folded handle of The Link"), "50% 30%")}
   <div class="lx-daystrip" data-reveal aria-label="${esc(TR("launch.strip-label", "The Link, styled nine ways"))}">${(() => {
     const STRIP = [
+      ["lk-cobalt-chair", "50% 50%", T("launch.alt-n5", "A woman in a blue fringe dress, sitting on a chair with The Link beside her")],
       ["lk-rust-floor", "50% 80%", T("launch.alt-n4", "A woman in a rust fringe dress, sitting on the floor with The Link in front of her")],
       ["lk-cream-stand", "50% 75%", T("launch.alt-n2", "A woman in a cream fringe dress, standing with The Link in her hand")],
       ["lk-green-chin", "50% 100%", T("launch.alt-n8", "A woman in a green fringe dress, resting her chin on her hand, with The Link in front of her")],
-      ["lk-yellow-full", "50% 50%", T("launch.alt-n7y", "A woman in a long yellow fringe dress, standing with The Link in her hand")],
-      ["lk-cobalt-chair", "50% 50%", T("launch.alt-n5", "A woman in a blue fringe dress, sitting on a chair with The Link beside her")],
-      ["lk-cream-chin", "50% 100%", T("launch.alt-n1", "A woman in a cream fringe dress, resting her chin on her hand, with The Link at her side")],
       ["lk-wine-lift", "50% 30%", T("launch.alt-n9", "A woman in a wine fringe dress, sitting on a stool and holding up The Link")],
-      ["lk-cream-hold", "50% 60%", T("launch.alt-n3", "A woman in a cream fringe dress, holding The Link on her knee")],
-      ["lk-cobalt-shoulder", "50% 50%", T("launch.alt-n6", "A woman in a blue fringe dress, with The Link on her shoulder")]
+      ["lk-cream-chin", "50% 100%", T("launch.alt-n1", "A woman in a cream fringe dress, resting her chin on her hand, with The Link at her side")],
+      ["lk-cobalt-shoulder", "50% 50%", T("launch.alt-n6", "A woman in a blue fringe dress, with The Link on her shoulder")],
+      ["lk-yellow-full", "50% 50%", T("launch.alt-n7y", "A woman in a long yellow fringe dress, standing with The Link in her hand")],
+      ["lk-cream-hold", "50% 60%", T("launch.alt-n3", "A woman in a cream fringe dress, holding The Link on her knee")]
     ];
     const fig = (s, dup) => `<figure${dup ? ' aria-hidden="true"' : ""}>${pos(dup ? img(s[0], "") : img(s[0], s[2]), s[1])}</figure>`;
     return `<div class="lx-ds-track">${STRIP.map((s) => fig(s, false)).join("")}${STRIP.map((s) => fig(s, true)).join("")}</div>`;
