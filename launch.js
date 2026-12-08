@@ -112,7 +112,7 @@ function install(ctx) {
     ["bag2.d3", "The Link is made for days like that. The everyday errands, the planned outings and the spontaneous additions."],
     ["bag2.d4", "One bag to take along, whatever the day has in store."]
   ]), "lk-handle", T("launch.alt-handle", "A hand holding the folded handle of The Link"), "50% 30%")}
-  <div class="lx-daystrip" data-reveal>${[["lk-cream-stand", "50% 30%", T("launch.alt-n2", "A woman in a cream fringe dress, standing with The Link in her hand")], ["lk-green-chin", "50% 30%", T("launch.alt-n8", "A woman in a green fringe dress, resting her chin on her hand, with The Link in front of her")], ["lk-cobalt-shoulder", "50% 30%", T("launch.alt-n6", "A woman in a blue fringe dress, with The Link on her shoulder")]].map((s) => `<figure>${pos(img(s[0], s[2]), s[1])}</figure>`).join("")}</div>
+  <div class="lx-daystrip" data-reveal>${[["lk-cream-chin", "50% 30%", T("launch.alt-n1", "A woman in a cream fringe dress, resting her chin on her hand, with The Link at her side")], ["lk-green-chin", "50% 30%", T("launch.alt-n8", "A woman in a green fringe dress, resting her chin on her hand, with The Link in front of her")], ["lk-cream-stand", "50% 30%", T("launch.alt-n2", "A woman in a cream fringe dress, standing with The Link in her hand")]].map((s) => `<figure>${pos(img(s[0], s[2]), s[1])}</figure>`).join("")}</div>
   ${dblock(T("bag2.p-h", "And the people you meet along the way."), para([
     ["bag2.p1", "Of course, the best part of going places is often who you meet when you get there."],
     ["bag2.p2", "A friend introduces you to someone. Someone recommends a new restaurant. A quick hello turns into a conversation, and a conversation turns into plans for next weekend."],
@@ -337,7 +337,7 @@ function install(ctx) {
       <p class="lx-body">${T("hp.h-s4", "Tell us the story, including the funny parts. We’d love to feature some of your stories right here.")}</p>`;
   const fl = (cls, name, par) => `<figure class="lx-fl ${cls}" data-parallax="${par}" aria-hidden="true"><div class="lx-fl-in">${photo(name, "")}</div></figure>`;
   const MOMENTS = [
-    ["lk-cream-full-wide", "88% 50%", "90% 50%", T("launch.m1", "Off to meet my people."), T("launch.alt-n7", "A woman in a long cream fringe dress, standing with The Link in her hand"), 1],
+    ["lk-yellow-full-wide", "88% 50%", "90% 50%", T("launch.m1", "Off to meet my people."), T("launch.alt-n7y", "A woman in a long yellow fringe dress, standing with The Link in her hand"), 1],
     ["lk-cobalt-chair-wide", "82% 50%", "84% 50%", T("launch.m3", "Coffee first, then the plan."), T("launch.alt-n5", "A woman in a blue fringe dress, sitting on a chair with The Link beside her"), 1],
     ["lk-cream-hold-wide", "50% 50%", "50% 50%", T("launch.m5", "Pass me my Link."), T("launch.alt-n3", "A woman in a cream fringe dress, holding The Link on her knee"), 1]
   ];
@@ -360,8 +360,8 @@ function install(ctx) {
     ["lk-cream-hold", "50% 30%", T("launch.alt-n3", "A woman in a cream fringe dress, holding The Link on her knee"), ".61", "70"],
     ["lk-green-chin", "50% 40%", T("launch.alt-n8", "A woman in a green fringe dress, resting her chin on her hand, with The Link in front of her"), ".46", "68"],
     ["lk-rust-floor", "50% 40%", T("launch.alt-n4", "A woman in a rust fringe dress, sitting on the floor with The Link in front of her"), ".64", "66"],
-    ["lk-wine-lift", "50% 40%", T("launch.alt-n9", "A woman in a wine fringe dress, sitting on a stool and holding up The Link"), ".58", "70"],
-    ["lk-cream-chin", "50% 40%", T("launch.alt-n1", "A woman in a cream fringe dress, resting her chin on her hand, with The Link at her side"), ".62", "72"]
+    ["lk-cobalt-shoulder", "50% 30%", T("launch.alt-n6", "A woman in a blue fringe dress, with The Link on her shoulder"), ".58", "70"],
+    ["lk-wine-lift", "50% 40%", T("launch.alt-n9", "A woman in a wine fringe dress, sitting on a stool and holding up The Link"), ".62", "72"]
   ];
   const kw = (w) => `<span class="kw">${Array.from(w).map((c) => `<span class="kl" aria-hidden="true">${esc(c)}</span>`).join("")}</span>`;
   const story = `<section class="lx-top lx-deck" data-deck aria-labelledby="lx-title">
