@@ -201,7 +201,7 @@ function install(ctx) {
   const lmPin = (name, op, msg) => `<span class="zq-art lm-ph" aria-hidden="true">${pos(img(name, ""), op)}<span class="lm-pinb"><span class="lm-pin">${PIN}</span>${msg}</span></span>`;
   const LM = [
     { art: () => artA(), t: T("launch.q-a", "The one with the plan."), d: T("hp.q-da", "Restaurant picked. Reservation made. Group chat updated. You’re wondering why everyone else is still asking what the plan is.") },
-    { art: () => lmPhoto("lk-face-w", "50% 30%", T("launch.chat-n1", "Lincoln"), "lk-face-m", T("hp.lm-m2", "You have to wear that."), "br"), t: T("hp.lm-t2", "The one who’s your biggest fan."), d: T("hp.lm-d2", "First to like it. First to say you have to wear that.") },
+    { art: () => lmPhoto("lk-cream-chin", "50% 6%", T("launch.chat-n1", "Lincoln"), "lk-face-m", T("hp.lm-m2", "You have to wear that."), "br"), t: T("hp.lm-t2", "The one who’s your biggest fan."), d: T("hp.lm-d2", "First to like it. First to say you have to wear that.") },
     { art: () => artB(), t: T("launch.q-b", "The one who’s always down."), d: T("hp.q-db", "You don’t need much convincing. Just send the time and location. You’re already figuring out what to wear.") },
     { art: () => lmPin("lk-cream-stand", "50% 22%", T("hp.lm-m4", "Best table in town.")), t: T("hp.lm-t4", "The one who knows the town."), d: T("hp.lm-d4", "Best coffee, best table, best spot you haven’t heard of yet. They know it.") },
     { art: () => lmPhoto("lk-handle", "50% 30%", T("launch.chat-n2", "Lindsay"), "lk-face-w", T("hp.lm-m5", "Got snacks. Check the bag."), "tl"), t: T("hp.lm-t5", "The one who brings the snack."), d: T("hp.lm-d5", "There’s something in the bag for everyone. It’s always the right thing.") },
