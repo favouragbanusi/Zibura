@@ -112,7 +112,21 @@ function install(ctx) {
     ["bag2.d3", "The Link is made for days like that. The everyday errands, the planned outings and the spontaneous additions."],
     ["bag2.d4", "One bag to take along, whatever the day has in store."]
   ]), "lk-handle", T("launch.alt-handle", "A hand holding the folded handle of The Link"), "50% 30%")}
-  <div class="lx-daystrip" data-reveal>${[["lk-cream-chin", "50% 30%", T("launch.alt-n1", "A woman in a cream fringe dress, resting her chin on her hand, with The Link at her side")], ["lk-green-chin", "50% 30%", T("launch.alt-n8", "A woman in a green fringe dress, resting her chin on her hand, with The Link in front of her")], ["lk-cream-stand", "50% 30%", T("launch.alt-n2", "A woman in a cream fringe dress, standing with The Link in her hand")]].map((s) => `<figure>${pos(img(s[0], s[2]), s[1])}</figure>`).join("")}</div>
+  <div class="lx-daystrip" data-reveal aria-label="${esc(TR("launch.strip-label", "The Link, styled nine ways"))}">${(() => {
+    const STRIP = [
+      ["lk-rust-floor", "50% 80%", T("launch.alt-n4", "A woman in a rust fringe dress, sitting on the floor with The Link in front of her")],
+      ["lk-cream-stand", "50% 75%", T("launch.alt-n2", "A woman in a cream fringe dress, standing with The Link in her hand")],
+      ["lk-green-chin", "50% 100%", T("launch.alt-n8", "A woman in a green fringe dress, resting her chin on her hand, with The Link in front of her")],
+      ["lk-yellow-full", "50% 50%", T("launch.alt-n7y", "A woman in a long yellow fringe dress, standing with The Link in her hand")],
+      ["lk-cobalt-chair", "50% 50%", T("launch.alt-n5", "A woman in a blue fringe dress, sitting on a chair with The Link beside her")],
+      ["lk-cream-chin", "50% 100%", T("launch.alt-n1", "A woman in a cream fringe dress, resting her chin on her hand, with The Link at her side")],
+      ["lk-wine-lift", "50% 30%", T("launch.alt-n9", "A woman in a wine fringe dress, sitting on a stool and holding up The Link")],
+      ["lk-cream-hold", "50% 60%", T("launch.alt-n3", "A woman in a cream fringe dress, holding The Link on her knee")],
+      ["lk-cobalt-shoulder", "50% 50%", T("launch.alt-n6", "A woman in a blue fringe dress, with The Link on her shoulder")]
+    ];
+    const fig = (s, dup) => `<figure${dup ? ' aria-hidden="true"' : ""}>${pos(dup ? img(s[0], "") : img(s[0], s[2]), s[1])}</figure>`;
+    return `<div class="lx-ds-track">${STRIP.map((s) => fig(s, false)).join("")}${STRIP.map((s) => fig(s, true)).join("")}</div>`;
+  })()}</div>
   ${dblock(T("bag2.p-h", "And the people you meet along the way."), para([
     ["bag2.p1", "Of course, the best part of going places is often who you meet when you get there."],
     ["bag2.p2", "A friend introduces you to someone. Someone recommends a new restaurant. A quick hello turns into a conversation, and a conversation turns into plans for next weekend."],
