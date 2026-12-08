@@ -1214,9 +1214,3 @@
 /* Closing section fills the screen (Fay, Dec 7) */
 .zh-close { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
 .zh-close > * { width: 100%; }
-
-/* Zi Memo: text and form only, centred (Dec 8, graphic removed) */
-.zh-memo-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; }
-.zh-memo-copy { max-width: 760px; padding-left: 0; text-align: center; }
-.zh-memo-copy .lx-memo-form { margin-inline: auto; text-align: left; }
-.zh-memo-copy .form-legal, .zh-memo-copy .sub-msg { text-align: center; }
