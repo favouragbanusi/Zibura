@@ -78,14 +78,15 @@ function install(ctx) {
     ["Front", "lk-front", ALT_MAIN],
     ["Back", "lk-back", T("launch.alt-back", "The back of The Link")],
     ["Side", "lk-side", T("launch.alt-side", "The Link from the side, showing its soft curve and the gold ring on the handle")],
-    ["Gold rings", "lk-rings", T("launch.alt-rings", "Where the handle meets The Link")]
+    ["Gold rings", "lk-rings", T("launch.alt-rings", "Where the handle meets The Link")],
+    ["The Z", "lk-clasp", T("launch.alt-clasp", "Close on the gold Z on the front of The Link")]
   ];
   const viewer = () => `<div class="lx-viewer" data-viewer>
     <div class="lx-stage">${VIEWS.map((v, i) => `<figure class="lx-view${i ? "" : " on"}" data-view="${i}" aria-label="${esc(v[0])}">${i === 0 ? img(v[1], v[2], true) : img(v[1], v[2])}</figure>`).join("")}
       <button type="button" class="lx-arrow prev" aria-label="Previous view" data-view-step="-1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button type="button" class="lx-arrow next" aria-label="Next view" data-view-step="1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <div class="lx-thumbs" role="tablist" aria-label="${esc(TR("launch.views-label", "Views of The Link"))}">${VIEWS.map((v, i) => `<button type="button" role="tab" class="lx-thumb${i ? "" : " on"}" aria-selected="${i ? "false" : "true"}" aria-label="${esc(v[0])}" data-view-btn="${i}">${photo(["lk-front", "lk-back", "lk-t4", "lk-t2"][i], "")}</button>`).join("")}</div>
+    <div class="lx-thumbs" role="tablist" aria-label="${esc(TR("launch.views-label", "Views of The Link"))}">${VIEWS.map((v, i) => `<button type="button" role="tab" class="lx-thumb${i ? "" : " on"}" aria-selected="${i ? "false" : "true"}" aria-label="${esc(v[0])}" data-view-btn="${i}">${photo(["lk-front", "lk-back", "lk-t4", "lk-t2", "lk-clasp"][i], "")}</button>`).join("")}</div>
   </div>`;
 
   const detail = (k, h, p, name, alt, op, zoom) => `<div class="lx-detail">
