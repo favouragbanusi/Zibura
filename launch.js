@@ -351,9 +351,9 @@ function install(ctx) {
       <p class="lx-body">${T("hp.h-s4", "Tell us the story, including the funny parts. We’d love to feature some of your stories right here.")}</p>`;
   const fl = (cls, name, par) => `<figure class="lx-fl ${cls}" data-parallax="${par}" aria-hidden="true"><div class="lx-fl-in">${photo(name, "")}</div></figure>`;
   const MOMENTS = [
-    ["lk-yellow-full-wide-b", "100% 50%", "88% 50%", T("launch.m1", "Off to meet my people."), T("launch.alt-n7y", "A woman in a long yellow fringe dress, standing with The Link in her hand"), 1, "lk-yellow-full-wided-b"],
-    ["lk-cobalt-chair-wide-b", "100% 50%", "100% 50%", T("launch.m3", "Coffee first, then the plan."), T("launch.alt-n5", "A woman in a blue fringe dress, sitting on a chair with The Link beside her"), 1, "lk-cobalt-chair-wided-b"],
-    ["lk-cream-hold-wide-b", "50% 50%", "50% 50%", T("launch.m5", "Pass me my Link."), T("launch.alt-n3", "A woman in a cream fringe dress, holding The Link on her knee"), 1]
+    ["lk-yellow-full-wide-c", "100% 50%", "88% 50%", T("launch.m1", "Off to meet my people."), T("launch.alt-n7y", "A woman in a long yellow fringe dress, standing with The Link in her hand"), 1, "lk-yellow-full-wided-c"],
+    ["lk-cobalt-chair-wide-c", "100% 50%", "100% 50%", T("launch.m3", "Coffee first, then the plan."), T("launch.alt-n5", "A woman in a blue fringe dress, sitting on a chair with The Link beside her"), 1, "lk-cobalt-chair-wided-c"],
+    ["lk-cream-hold-wide-c", "50% 50%", "50% 50%", T("launch.m5", "Pass me my Link."), T("launch.alt-n3", "A woman in a cream fringe dress, holding The Link on her knee"), 1]
   ];
   const moments = `<section class="hscroll" data-hscroll aria-label="${esc(TR("launch.moments-label", "The Link, in the day"))}">
   <div class="hs-pin">
