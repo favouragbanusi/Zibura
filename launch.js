@@ -351,15 +351,15 @@ function install(ctx) {
       <p class="lx-body">${T("hp.h-s4", "Tell us the story, including the funny parts. We’d love to feature some of your stories right here.")}</p>`;
   const fl = (cls, name, par) => `<figure class="lx-fl ${cls}" data-parallax="${par}" aria-hidden="true"><div class="lx-fl-in">${photo(name, "")}</div></figure>`;
   const MOMENTS = [
-    ["lk-yellow-full-wide", "100% 50%", "88% 50%", T("launch.m1", "Off to meet my people."), T("launch.alt-n7y", "A woman in a long yellow fringe dress, standing with The Link in her hand"), 1],
-    ["lk-cobalt-chair-wide", "100% 50%", "100% 50%", T("launch.m3", "Coffee first, then the plan."), T("launch.alt-n5", "A woman in a blue fringe dress, sitting on a chair with The Link beside her"), 1],
+    ["lk-yellow-full-wide", "100% 50%", "88% 50%", T("launch.m1", "Off to meet my people."), T("launch.alt-n7y", "A woman in a long yellow fringe dress, standing with The Link in her hand"), 1, "lk-yellow-full-wided"],
+    ["lk-cobalt-chair-wide", "100% 50%", "100% 50%", T("launch.m3", "Coffee first, then the plan."), T("launch.alt-n5", "A woman in a blue fringe dress, sitting on a chair with The Link beside her"), 1, "lk-cobalt-chair-wided"],
     ["lk-cream-hold-wide", "50% 50%", "50% 50%", T("launch.m5", "Pass me my Link."), T("launch.alt-n3", "A woman in a cream fringe dress, holding The Link on her knee"), 1]
   ];
   const moments = `<section class="hscroll" data-hscroll aria-label="${esc(TR("launch.moments-label", "The Link, in the day"))}">
   <div class="hs-pin">
     <div class="wrap hs-head"><h2>${T("hp.m-h", "Get the Link.")}</h2></div>
     <div class="hs-track">
-      ${MOMENTS.map((m, i) => `<figure class="hs-card${m[5] ? " up r" : ""}">${pos(eager(img(m[0], m[4])), m[1], m[2])}${i === MOMENTS.length - 1 ? `<a class="btn light hs-cta" href="/product/the-link/">${T("launch.i-btn", "See The Link")}</a>` : ""}</figure>`).join("\n      ")}
+      ${MOMENTS.map((m, i) => `<figure class="hs-card${m[5] ? " up r" : ""}">${m[6] ? pos(img(m[6], m[4]), "50% 50%").replace("<img ", '<img data-hsd ') : ""}${pos(eager(img(m[0], m[4])), m[1], m[2]).replace("<img ", m[6] ? '<img data-hsp ' : "<img ")}${i === MOMENTS.length - 1 ? `<a class="btn light hs-cta" href="/product/the-link/">${T("launch.i-btn", "See The Link")}</a>` : ""}</figure>`).join("\n      ")}
     </div>
     <div class="hs-bar" aria-hidden="true"><i></i></div>
   </div>
