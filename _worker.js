@@ -162,15 +162,15 @@ function gcEmailHtml(o) {
   const t = "font-family:'Public Sans',Arial,Helvetica,sans-serif;";
   const h = "font-family:'Bricolage Grotesque',Arial,Helvetica,sans-serif;font-weight:800;";
   const p = (x) => '<p style="' + t + 'margin:0 0 18px;font-size:17px;line-height:1.7;color:#111c44">' + x + "</p>";
-  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;padding:0;background:#e9ecf3">' +
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;padding:0;background:#d2eaff">' +
     '<div style="display:none;max-height:0;overflow:hidden">' + gcEsc(o.preview) + '</div>' +
-    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#e9ecf3"><tr><td align="center"><table role="presentation" width="600" cellspacing="0" cellpadding="0" style="width:100%;max-width:600px;background:#fff">' +
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#d2eaff"><tr><td align="center"><table role="presentation" width="600" cellspacing="0" cellpadding="0" style="width:100%;max-width:600px;background:#fff">' +
     '<tr><td align="center" style="' + t + 'background:#f0b04a;padding:10px;font-size:13px;font-weight:700;letter-spacing:1px;color:#111c44">Zi Republic</td></tr>' +
-    '<tr><td align="center" bgcolor="#111c44" style="background:#111c44;padding:30px 0 8px"><a href="https://zibura.com"><img src="https://zibura.com/assets/email/logo-wordmark-sky.png" alt="Zibura" width="156" style="display:block;margin:auto;border:0"></a></td></tr>' +
+    '<tr><td align="center" bgcolor="#111c44" style="background:#111c44;padding:30px 0 8px"><a href="https://zibura.com"><img src="https://zibura.com/assets/logo-main-sky.png" alt="Zibura" width="96" height="101" style="display:block;margin:auto;border:0"></a></td></tr>' +
     '<tr><td align="center" bgcolor="#111c44" style="background:#111c44;padding:26px 36px 30px"><span style="' + t + 'display:inline-block;background:#f0b04a22;color:#f0b04a;border:1px solid #f0b04a66;border-radius:99px;padding:6px 16px;font-size:12px;font-weight:700;letter-spacing:2px">' + gcEsc(o.pill) + '</span><h1 style="' + h + 'margin:18px 0 0;font-size:38px;line-height:1.08;color:#fff">' + gcEsc(o.headline) + "</h1></td></tr>" +
     (o.image ? '<tr><td bgcolor="#111c44" style="background:#111c44;line-height:0"><img src="https://zibura.com/assets/email/gift-card.png" alt="Zibura gift card" width="600" style="display:block;width:100%;border:0"></td></tr>' : "") +
     '<tr><td bgcolor="#fff" style="background:#fff;padding:40px 48px 16px;text-align:left">' + o.body + "</td></tr>" +
-    '<tr><td bgcolor="#fff" style="background:#fff;padding:8px 48px 40px"><p style="' + t + 'margin:0;font-size:17px;font-weight:700;color:#111c44">Zibura</p></td></tr>' +
+    '<tr><td bgcolor="#fff" style="background:#fff;padding:8px 48px 40px"><p style="' + t + 'margin:0;font-size:17px;font-weight:700;color:#111c44">Ministry of Commerce and Trade</p></td></tr>' +
     '<tr><td align="center" bgcolor="#111c44" style="background:#111c44;padding:36px 30px"><img src="https://zibura.com/assets/email/logo-wordmark-sky.png" alt="Zibura" width="132" style="display:block;margin:0 auto 18px;border:0"><p style="' + t + 'margin:0;font-size:12px;line-height:1.9;color:#9fb0d8">Zibura, 167 King Street North, Waterloo, N2J 0B6, Canada</p></td></tr>' +
     "</table></td></tr></table></body></html>";
 }
@@ -191,7 +191,7 @@ async function gcSendEmails(env, c) {
     return sendMail(env, to, "Your Zibura gift card", html);
   }
   const from = c.buyer_name || "Someone";
-  const note = c.message ? '<div style="background:#f2f7fd;border-left:4px solid #f0b04a;padding:18px 22px;border-radius:0 12px 12px 0;font-family:\'Public Sans\',Arial,sans-serif;font-size:17px;line-height:1.6;color:#111c44;margin:0 0 24px">' + gcEsc(c.message) + '<div style="font-size:13px;color:#5a6384;margin-top:8px">' + gcEsc(from) + "</div></div>" : "";
+  const note = c.message ? '<div style="background:#eef6ff;border-left:4px solid #f0b04a;padding:18px 22px;border-radius:0 12px 12px 0;font-family:\'Public Sans\',Arial,sans-serif;font-size:17px;line-height:1.6;color:#111c44;margin:0 0 24px">' + gcEsc(c.message) + '<div style="font-size:13px;color:#5a6384;margin-top:8px">' + gcEsc(from) + "</div></div>" : "";
   const html = gcEmailHtml({ preview: c.message ? "There's a note in here too." : "A gift card is waiting for you.", pill: "GIFT CARD", headline: "Look what " + from + " sent you.", image: true, body: p("Hi " + gcEsc(c.recipient_name || "there") + ",") + p(gcEsc(from) + " sent you a Zibura gift card for " + money + (c.message ? ". Here's what they had to say:" : ".")) + note + gcCodeBlock(c) + gcButton("Start shopping", "https://zibura.com/shop/") + spendLine });
   ok = (await sendMail(env, c.recipient_email, from + " sent you a Zibura gift card", html)) && ok;
   if (c.buyer_email) {
@@ -682,7 +682,7 @@ async function sendMail(env, to, subject, html) {
   return res.ok;
 }
 // Sends one of the designed Brevo templates. Returns false if Brevo refuses (for example the template is not active yet).
-const TPL = { accountWelcome: 2, applicationReceived: 3, cardReady: 4, orderConfirmation: 5, waitlistThanks: 31 };
+const TPL = { accountWelcome: 2, applicationReceived: 3, cardReady: 4, orderConfirmation: 5, waitlistThanks: 31, passwordReset: 32, applicationUpdate: 33, storyThanks: 36 };
 async function sendTemplate(env, to, templateId, params, scheduledAt) {
   if (!env.BREVO_API_KEY) return false;
   try {
@@ -835,7 +835,7 @@ async function forgotPassword(request, env) {
   await env.DB.prepare("INSERT INTO password_resets (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)")
     .bind(await sha256(token), user.id, Date.now() + 3600000, Date.now()).run();
   const link = new URL(request.url).origin + "/reset/?token=" + token;
-  await sendMail(env, email, "Reset your Zibura password",
+  if (!(await sendTemplate(env, email, TPL.passwordReset, { FIRSTNAME: user.first, RESET_URL: link }))) await sendMail(env, email, "Reset your Zibura password",
     "<p>Hello " + user.first.replace(/[<>&]/g, "") + ",</p><p>Republic Administration received a request to reset your password. Use the link below within one hour.</p><p><a href=\"" + link + "\">Reset my password</a></p><p>If you did not ask for this, you can ignore this email. Your password stays the same.</p>");
   return done;
 }
@@ -947,6 +947,7 @@ async function submitPost(request, env) {
     return json({ error: "Something went wrong on our side. Try again in a moment." }, 500);
   }
   if (kind !== "linktype" || data.consent) await addToBrevo(env, email, { first: name, source: kind === "story" ? "how-we-linked" : kind === "linktype" ? "link-type" : "signup", joined: new Date().toISOString() }, "Zibura Community");
+  if (kind === "story") await sendTemplate(env, email, TPL.storyThanks, { FIRSTNAME: name.split(/\s+/)[0] });
   await notifyOwner(env, "New " + (kind === "story" ? "How We Linked story" : kind === "linktype" ? "link type" : "sign up") + " from " + name, [name + " (" + email + ")", data.story || (data.type ? (data.category ? data.category + ": " : "") + data.type + (data.line ? " | " + data.line : "") : "")]);
   return json({ ok: true });
 }
@@ -998,8 +999,6 @@ async function subscribe(request, env) {
     return json({ error: "Something went wrong on our side. Try again in a moment." }, 500);
   }
   try {
-    await sendMail(env, email, "You are on the Zibura list",
-      "<p>Hi " + first.replace(/[<>&]/g, "") + ",</p><p>Thank you for joining. We will send you the Zi Memo and The Link news.</p><p>Warm regards,<br>Zibura</p>");
     await notifyOwner(env, "New email sign up", [first + " (" + email + ")"]);
   } catch (e) {}
   await addToBrevo(env, email, { first, style: province, source: "newsletter", joined: new Date().toISOString() }, "Zibura Newsletter");
@@ -1297,6 +1296,7 @@ async function adminDecide(request, env) {
   if (b.decision === "decline") {
     await env.DB.prepare("UPDATE applications SET status = 'declined', decided_at = ? WHERE id = ?").bind(now.toISOString(), id).run();
     await syncCard(env, id);
+    try { const u = await env.DB.prepare("SELECT u.email, u.first FROM applications a JOIN users u ON u.id = a.user_id WHERE a.id = ?").bind(id).first(); if (u) await sendTemplate(env, u.email, TPL.applicationUpdate, { FIRSTNAME: u.first }); } catch (e) {}
     return json({ ok: true });
   }
   if (b.decision !== "approve") return json({ error: "Unknown decision." }, 400);
