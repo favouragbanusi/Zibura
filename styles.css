@@ -1599,7 +1599,7 @@ body[data-page="waitlist"], body[data-page="join"] { background: #f3f6fa; color:
 .mu { --u: clamp(96px, 15.6vw, 229px); --p: 0; --tag: 0; --form: 0; background: #f3f6fa; font-family: "Noto Sans", "Public Sans", sans-serif; overflow-x: clip; }
 .mu .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .mu-top { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: clamp(20px, 2.4vw, 32px) clamp(20px, 2.4vw, 34px); }
-.mu-logo img { display: block; width: clamp(84px, 8vw, 112px); height: auto; }
+.mu-logo img { display: block; width: clamp(117px, 11vw, 156px); height: auto; }
 .mu-soc { display: flex; gap: clamp(14px, 1.6vw, 22px); }
 .mu-soc a { color: rgba(255, 255, 255, .78); display: grid; place-items: center; width: 24px; height: 24px; transition: color .25s, transform .25s; }
 .mu-soc a:hover, .mu-soc a:focus-visible { color: #fff; transform: translateY(-2px); }
@@ -1636,8 +1636,8 @@ body[data-page="waitlist"], body[data-page="join"] { background: #f3f6fa; color:
 .mu-t1 { --cx: -1; --cy: -1; } .mu-t2 { --cx: 0; --cy: -1; --ty: var(--st); } .mu-t3 { --cx: 1; --cy: -1; }
 .mu-t4 { --cx: -1; --cy: 0; } .mu-t5 { --cx: 1; --cy: 0; }
 .mu-t6 { --cx: -1; --cy: 1; } .mu-t7 { --cx: 0; --cy: 1; --ty: var(--st); } .mu-t8 { --cx: 1; --cy: 1; }
-.mu-core { --mh: calc(clamp(120px, 11vw, 164px) * .19); position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, calc(var(--mh) / -2)); width: min(620px, calc(100vw - 40px)); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
-.mu-mark { width: clamp(120px, 11vw, 164px); height: auto; display: block; }
+.mu-core { --mh: calc(clamp(167px, 15.3vw, 228px) * .136); position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, calc(var(--mh) / -2)); width: min(620px, calc(100vw - 40px)); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+.mu-mark { width: clamp(167px, 15.3vw, 228px); height: auto; display: block; }
 .mu-tag { margin: 0; font: 300 14px/1.5 "Noto Sans", sans-serif; letter-spacing: .04em; text-transform: uppercase; color: rgba(17, 28, 68, .62); opacity: var(--tag); transform: translateY(calc((1 - var(--tag)) * 8px)); max-width: 34ch; }
 .mu-mail { position: relative; display: flex; gap: 10px; width: 100%; margin-top: clamp(18px, 4svh, 48px); opacity: var(--form); transform: translateY(calc((1 - var(--form)) * 10px)); }
 .mu-zoom:not(.is-end) .mu-mail { visibility: hidden; }
@@ -1960,7 +1960,7 @@ html { scroll-behavior: auto; }
   [data-reveal], .rise, .fade { opacity: 1 !important; transform: none !important; }
   .navy-band, .site-footer { background: #fff !important; color: #000 !important; }
 }
-.site-footer .word { width: 117px; height: 22px; aspect-ratio: 636 / 120; }
+.site-footer .word { width: 162px; height: 22px; aspect-ratio: 884 / 120; }
 @media (max-width: 1024px), (pointer: coarse) {
   .rail-nav button { min-width: 44px; min-height: 44px; }
   .mu-down { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
@@ -2152,8 +2152,8 @@ body[data-page="join"] { background: var(--navy); color: var(--white); }
 .mu-hero .mu-btn:hover, .mu-hero .mu-btn:focus-visible { background: var(--white); border-color: var(--white); color: var(--navy); }
 .mu-tile { border-radius: 24px; background: var(--honey-t); }
 .mu-tag { font-family: var(--sans); font-weight: 400; color: var(--navy); letter-spacing: .02em; text-transform: none; font-size: 16px; }
-.mu-mark { width: clamp(72px, 6.5vw, 104px); }
-.mu-core { --mh: calc(clamp(72px, 6.5vw, 104px) * .19); }
+.mu-mark { width: clamp(100px, 9vw, 144px); }
+.mu-core { --mh: calc(clamp(100px, 9vw, 144px) * .136); }
 .mu-mail input { font-family: var(--sans); font-size: 16px; border-radius: 999px; padding: 0 22px; background: var(--white); border: 1px solid var(--edge); color: var(--navy); }
 .mu-mail input::placeholder { color: var(--navy); opacity: .6; }
 .mu-mail input:focus { outline: 3px solid var(--navy); outline-offset: 3px; background: var(--white); }
@@ -2195,7 +2195,7 @@ body[data-page="join"] { background: var(--navy); color: var(--white); }
 .hs-card .tag-soon, .ap-txt .tag-soon, .sg-sealed .tag-soon { background: var(--white); color: var(--navy); border-color: var(--white); }
 /* Waitlist page: lighter headline and caption, logo grows with the scroll and is full size by the middle. */
 .mu-count-row span { font-size: 13px; }
-.mu-core { --mw: calc(clamp(72px, 6.5vw, 104px) * (1 + 2.1 * min(var(--p) * 2, 1))); --mh: calc(var(--mw) * .19); }
+.mu-core { --mw: calc(clamp(100px, 9vw, 144px) * (1 + 2.1 * min(var(--p) * 2, 1))); --mh: calc(var(--mw) * .136); }
 .mu-mark { width: var(--mw); max-width: calc(100vw - 80px); }
 /* Active tabs and filters stay navy with white text in every state. */
 .d-sub a.on, .d-sub a.on:hover, .d-sub a.on:focus-visible, .cats a.on, .cats a.on:hover, .cats a.on:focus-visible, a.on:hover, a.on:focus-visible { background: var(--navy); color: var(--white); }

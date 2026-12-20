@@ -98,3 +98,10 @@ Format: file and location | old | new | reason
 - Borders: every border is 1px. Cards, tags, status badges and dividers use one faint colour (--edge #d9dce6, --line and --rule #e6e9f1). Inputs use a slightly stronger 1px edge (#c9cddb).
 - Calendar: event list is hairline rows with plain navy icons and no fills. The selected event shows in the detail card above the list with a faint border. Event days in the grid have a thin navy ring, the selected day is navy, and honey is no longer used in the calendar.
 - Speed: scroll reveals 0.35s with a 12px rise (was 0.8s and 22px), hero title and fade delays cut, waitlist entrance delays cut to a quarter.
+37. logo-icon-navy.png, logo-icon-sky.png | old Z | refined Z, sky file now in Mist #EEF6FF | New Zibura logo, approved Dec 20, 2026.
+38. logo-wordmark-navy.png, logo-wordmark-sky.png | old ZIBURA, 636 by 120 | new rounded ZIBURA, 884 by 120, sky file now in Mist #EEF6FF | New Zibura logo.
+39. favicon.png, favicon-dark.png, favicon.ico, apple-touch-icon.png, icon-192.png, icon-512.png, share.png | old Z | new Z, navy tile with Mist Z (dark tab icon is Mist tile with navy Z) | New Zibura logo.
+40. build.js, home.html, launch.js, giftcard-card.js, wordmark img tags | width 636 height 120 | width 884 height 120 | Matches the new wordmark shape.
+41. styles.css, footer logo, menu logo and splash mark | 117px wide, 636 to 120, clamp widths for 636 to 120 | 162px wide, 884 to 120, widths raised so the letters stay the same height | New wordmark is wider.
+42. giftcard.css, card wordmark | 30%, 46%, 44% wide | 40%, 60%, 58% wide | Letters stay the same height.
+43. emailsrc and _worker.js, email wordmark | 130 and 110 pixels wide | 156 and 132 pixels wide | Letters stay readable with the wider wordmark.

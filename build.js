@@ -369,7 +369,7 @@ function layoutFull({ title, description, page, body }) {
       <a href="/zi-republic/">${T("site.zi-republic", "Zi Republic")}</a>
       <a href="/zi-in-chief/">${T("site.from-the-zi-in-chief", "From the Zi-in-Chief")}</a>
     </nav>
-    <a class="brand" href="/" aria-label="Zibura home"><img src="/assets/logo-wordmark-navy.png" alt="Zibura" width="636" height="120"></a>
+    <a class="brand" href="/" aria-label="Zibura home"><img src="/assets/logo-wordmark-navy.png" alt="Zibura" width="884" height="120"></a>
     <nav class="nav right" aria-label="Account and cart">
       <label class="icon-btn cur" data-tip="Currency"><span class="sr">${T("site.currency", "Currency")}</span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><span class="cur-code" id="cur-code">USD</span>
         <select id="currency" aria-label="Currency">
@@ -411,7 +411,7 @@ ${body}
     </div>
     <div class="top">
       <div class="f-brand">
-        <img class="word" src="/assets/logo-wordmark-navy.png" alt="Zibura" width="636" height="120">
+        <img class="word" src="/assets/logo-wordmark-navy.png" alt="Zibura" width="884" height="120">
         <p class="s">${T("footer_about", "Zibura is a lifestyle brand built around personal expression. Zi Republic is its country, and anyone may apply to join.")}</p>
       </div>
       <div>
@@ -1067,7 +1067,7 @@ function waitlistPage() {
     page: "waitlist",
     body: `${LAUNCH ? `<link rel="stylesheet" href="/assets/waitlist-art.css?v=${BUILD_V}">\n` : ""}<div class="mu">
 <header class="mu-top">
-  <a class="mu-logo" href="/" aria-label="Zibura home"><img src="/assets/logo-wordmark-sky.png" alt="Zibura" width="636" height="120"></a>
+  <a class="mu-logo" href="/" aria-label="Zibura home"><img src="/assets/logo-wordmark-sky.png" alt="Zibura" width="884" height="120"></a>
   <nav class="mu-soc" aria-label="Social">
     <a href="${LINKS.instagram || "https://www.instagram.com/thezibura/"}" target="_blank" rel="noopener" aria-label="Zibura on Instagram">${ICON_IG}</a>
     <a href="${LINKS.tiktok || "https://www.tiktok.com/@thezibura"}" target="_blank" rel="noopener" aria-label="Zibura on TikTok">${ICON_TT}</a>
@@ -1096,7 +1096,7 @@ function waitlistPage() {
   <div class="mu-stage">
     <div class="mu-grid" aria-hidden="false">${tiles}</div>
     <div class="mu-core">
-      <img class="mu-mark" src="/assets/logo-wordmark-navy.png" alt="Zibura" width="636" height="120">
+      <img class="mu-mark" src="/assets/logo-wordmark-navy.png" alt="Zibura" width="884" height="120">
       <p class="mu-tag">${LAUNCH ? T("waitlist.launch-tagline", "Join the waitlist and be first to know when The Link goes live.") : T("waitlist.tagline", "Be the first through the door when the capsule collection opens.")}</p>
       <form class="mu-mail" novalidate data-mu-mail>
         <label class="sr" for="mu-email">${T("forms.email", "Email")}</label>

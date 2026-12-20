@@ -23,7 +23,7 @@
     o = o || {};
     var amt = o.amount ? '<div class="amt"><small>' + esc(o.cur || "CAD") + "</small>" + esc(o.amount) + "</div>" : '<div class="amt"></div>';
     var no = '<span class="no">ZIB &bull; &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; ' + esc(o.tail || "9HRT") + "</span>";
-    return '<div class="gx-card' + (o.cls ? " gx-" + o.cls : "") + '"' + (o.live ? " data-gx-live" : "") + ">" + GUIL + '<span class="tex"></span><img class="wm" src="/assets/logo-wordmark-sky.png" alt="Zibura" width="636" height="120"><span class="lab">GIFT CARD</span>' + CHIP + NFC + amt + no + '<span class="shine"></span><span class="edge"></span></div>';
+    return '<div class="gx-card' + (o.cls ? " gx-" + o.cls : "") + '"' + (o.live ? " data-gx-live" : "") + ">" + GUIL + '<span class="tex"></span><img class="wm" src="/assets/logo-wordmark-sky.png" alt="Zibura" width="884" height="120"><span class="lab">GIFT CARD</span>' + CHIP + NFC + amt + no + '<span class="shine"></span><span class="edge"></span></div>';
   }
   var api = { card: card };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.ZiGiftCard = api;

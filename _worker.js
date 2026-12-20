@@ -166,12 +166,12 @@ function gcEmailHtml(o) {
     '<div style="display:none;max-height:0;overflow:hidden">' + gcEsc(o.preview) + '</div>' +
     '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#e9ecf3"><tr><td align="center"><table role="presentation" width="600" cellspacing="0" cellpadding="0" style="width:100%;max-width:600px;background:#fff">' +
     '<tr><td align="center" style="' + t + 'background:#f0b04a;padding:10px;font-size:13px;font-weight:700;letter-spacing:1px;color:#111c44">Zi Republic</td></tr>' +
-    '<tr><td align="center" bgcolor="#111c44" style="background:#111c44;padding:30px 0 8px"><a href="https://zibura.com"><img src="https://zibura.com/assets/email/logo-wordmark-sky.png" alt="Zibura" width="130" style="display:block;margin:auto;border:0"></a></td></tr>' +
+    '<tr><td align="center" bgcolor="#111c44" style="background:#111c44;padding:30px 0 8px"><a href="https://zibura.com"><img src="https://zibura.com/assets/email/logo-wordmark-sky.png" alt="Zibura" width="156" style="display:block;margin:auto;border:0"></a></td></tr>' +
     '<tr><td align="center" bgcolor="#111c44" style="background:#111c44;padding:26px 36px 30px"><span style="' + t + 'display:inline-block;background:#f0b04a22;color:#f0b04a;border:1px solid #f0b04a66;border-radius:99px;padding:6px 16px;font-size:12px;font-weight:700;letter-spacing:2px">' + gcEsc(o.pill) + '</span><h1 style="' + h + 'margin:18px 0 0;font-size:38px;line-height:1.08;color:#fff">' + gcEsc(o.headline) + "</h1></td></tr>" +
     (o.image ? '<tr><td bgcolor="#111c44" style="background:#111c44;line-height:0"><img src="https://zibura.com/assets/email/gift-card.png" alt="Zibura gift card" width="600" style="display:block;width:100%;border:0"></td></tr>' : "") +
     '<tr><td bgcolor="#fff" style="background:#fff;padding:40px 48px 16px;text-align:left">' + o.body + "</td></tr>" +
     '<tr><td bgcolor="#fff" style="background:#fff;padding:8px 48px 40px"><p style="' + t + 'margin:0;font-size:17px;font-weight:700;color:#111c44">Zibura</p></td></tr>' +
-    '<tr><td align="center" bgcolor="#111c44" style="background:#111c44;padding:36px 30px"><img src="https://zibura.com/assets/email/logo-wordmark-sky.png" alt="Zibura" width="110" style="display:block;margin:0 auto 18px;border:0"><p style="' + t + 'margin:0;font-size:12px;line-height:1.9;color:#9fb0d8">Zibura, 167 King Street North, Waterloo, N2J 0B6, Canada</p></td></tr>' +
+    '<tr><td align="center" bgcolor="#111c44" style="background:#111c44;padding:36px 30px"><img src="https://zibura.com/assets/email/logo-wordmark-sky.png" alt="Zibura" width="132" style="display:block;margin:0 auto 18px;border:0"><p style="' + t + 'margin:0;font-size:12px;line-height:1.9;color:#9fb0d8">Zibura, 167 King Street North, Waterloo, N2J 0B6, Canada</p></td></tr>' +
     "</table></td></tr></table></body></html>";
 }
 function gcCodeBlock(c) {
