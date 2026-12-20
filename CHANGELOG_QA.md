@@ -105,3 +105,5 @@ Format: file and location | old | new | reason
 41. styles.css, footer logo, menu logo and splash mark | 117px wide, 636 to 120, clamp widths for 636 to 120 | 162px wide, 884 to 120, widths raised so the letters stay the same height | New wordmark is wider.
 42. giftcard.css, card wordmark | 30%, 46%, 44% wide | 40%, 60%, 58% wide | Letters stay the same height.
 43. emailsrc and _worker.js, email wordmark | 130 and 110 pixels wide | 156 and 132 pixels wide | Letters stay readable with the wider wordmark.
+44. build.js and styles.css, site header | ZIBURA centred between the menus | ZIBURA on the left, menu right after it, on desktop and phones | People notice the logo more on the left.
+45. build.js and launch.js, footer logo; new files logo-main-sky.png, logo-main-navy.png | ZIBURA wordmark | the Z with ZIBURA under it, in Mist | The Z sits in the footer.
