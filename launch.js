@@ -823,7 +823,7 @@ function chrome(ctx) {
   </div>`;
   const footer = `<div class="top">
       <div class="f-brand">
-        <img class="word" src="/assets/logo-wordmark-sky.png" alt="Zibura" width="884" height="120">
+        <img class="word foot-logo" src="/assets/logo-main-sky.png" alt="Zibura" width="568" height="600">
         <p class="s">${T("launch.footer-about", "A lifestyle brand built around personal expression. Zi Republic is our country, and we’d love for you to be part of it.")}</p>
       </div>
       <div>

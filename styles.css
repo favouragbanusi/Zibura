@@ -2520,19 +2520,18 @@ dialog#wl-modal.memo .memo-body .check input { width: 22px !important; height: 2
 dialog#wl-modal.memo .memo-body { padding-top: 88px; }
 @media (max-width: 760px) { dialog#wl-modal.memo .memo-body { padding-top: 22px; } dialog#wl-modal.memo .memo-top { padding-right: 52px; } }
 
-/* Header logo on the left: the Z with ZIBURA beside it (Dec 20, 2026) */
+/* Header logo on the left, ZIBURA only; the Z with ZIBURA sits in the footer (Dec 20, 2026) */
 .site-header .wrap { grid-template-columns: auto 1fr auto; }
-.brand { order: -1; justify-self: start; gap: 10px; }
-.brand img.brand-z { height: 30px; width: auto; }
-.brand img.brand-word { height: 17px; width: auto; }
+.brand { order: -1; justify-self: start; }
+.brand img.brand-word { height: 20px; width: auto; }
 .site-header .nav:not(.right) { justify-content: flex-start; padding-left: clamp(12px, 2.5vw, 40px); }
+.site-footer .foot-logo { width: 104px; height: auto; aspect-ratio: 568 / 600; margin-bottom: 22px; }
 @media (max-width: 1259px) {
   .site-header .wrap { grid-template-columns: auto 1fr auto; }
   .brand { order: 0; justify-self: start; }
 }
 @media (max-width: 720px) {
   .site-header .wrap { grid-template-columns: auto 1fr auto; justify-items: stretch; }
-  .brand { gap: 8px; }
-  .brand img.brand-z { height: 26px; }
-  .brand img.brand-word { height: 14px; }
+  .brand img.brand-word { height: 17px; }
+  .site-footer .foot-logo { width: 88px; }
 }
