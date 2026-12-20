@@ -1214,3 +1214,32 @@
 /* Closing section fills the screen (Fay, Dec 7) */
 .zh-close { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
 .zh-close > * { width: 100%; }
+/* Envelope rework (Dec 20): one front drawn as SVG, the letter slides out of the top. Options a, b, c on data-opt. */
+.zh-env2 { position: relative; width: min(560px, 100%); aspect-ratio: 600 / 414; justify-self: center; margin-top: 36%; cursor: pointer; outline: none; container-type: inline-size; transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotate(-2deg); transition: transform .3s ease-out; filter: drop-shadow(0 2px 2px rgba(10,18,48,.3)) drop-shadow(0 18px 24px rgba(10,18,48,.26)); -webkit-tap-highlight-color: transparent; }
+.zh-env2:focus-visible { outline: 2px solid #111C44; outline-offset: 12px; }
+.ze-back { position: absolute; inset: 0; background: #0b1334; border-radius: 8px; }
+.ze-card { position: absolute; z-index: 1; left: 7%; right: 7%; top: 6%; height: 90%; margin: 0; padding: 5.2cqw 5.7cqw; background: #fff; color: #111C44; border-radius: 6px; overflow: hidden; transition: transform 1s .3s cubic-bezier(.3, 1.2, .4, 1); }
+.zh-env2:not(.open):hover .ze-card { transform: translateY(-7%); transition-delay: 0s; }
+.zh-env2.open .ze-card { transform: translateY(-67%); }
+.ze-wm { position: absolute; right: -6%; top: 4%; width: 36%; color: #111C44; opacity: .08; pointer-events: none; }
+.ze-card p { position: relative; margin: 0; }
+.ze-top { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 2.4cqw; border-bottom: 1px solid rgba(17,28,68,.15); font: 600 max(9px, 1.7cqw)/1 "Public Sans", sans-serif; letter-spacing: .26em; text-transform: uppercase; }
+.ze-top span:last-child { font-weight: 700; }
+.ze-link { margin-top: 3.6cqw !important; font: 800 11.3cqw/.95 "Bricolage Grotesque", sans-serif; letter-spacing: -.045em; }
+.ze-big { margin-top: 1.6cqw !important; font: 500 5cqw/1.05 "Bricolage Grotesque", sans-serif; letter-spacing: -.025em; }
+.ze-sub { margin-top: 1.4cqw !important; font: 400 max(12px, 2.35cqw)/1.35 "Public Sans", sans-serif; opacity: .75; }
+.ze-front { position: absolute; inset: 0; z-index: 2; border-radius: 8px; }
+.ze-face { display: none; width: 100%; height: 100%; }
+.zh-env2[data-opt="a"] .ze-a, .zh-env2[data-opt="b"] .ze-b, .zh-env2[data-opt="c"] .ze-c { display: block; }
+.ze-seal { display: none; position: absolute; z-index: 3; left: 50%; top: .8%; width: 10%; transform: translate(-50%, -50%); transition: transform .7s cubic-bezier(.5, 0, .3, 1), opacity .5s .15s; filter: drop-shadow(0 2px 3px rgba(5,10,40,.35)); }
+.zh-env2[data-opt="a"] .ze-seal-a, .zh-env2[data-opt="b"] .ze-seal-b { display: block; }
+.zh-env2.open .ze-seal { transform: translate(-50%, -150%) rotate(-28deg); opacity: 0; }
+.zh-env2:not(.open) .ze-seal { animation: zeSeal 2.8s ease-in-out infinite; }
+@keyframes zeSeal { 50% { transform: translate(-50%, -50%) scale(1.08); } }
+.ze-string { transition: opacity .5s; }
+.zh-env2.open .ze-string { opacity: 0; }
+.ze-hint { position: absolute; left: 50%; bottom: -12cqw; transform: translateX(-50%) rotate(2deg); padding: 1.6cqw 3.2cqw; border-radius: 999px; background: #111C44; color: #EEF6FF; white-space: nowrap; font: 600 max(10px, 2cqw)/1 "Public Sans", sans-serif; letter-spacing: .2em; text-transform: uppercase; pointer-events: none; }
+.ze-hint i { font-style: normal; } .ze-hint .c { display: none; }
+.zh-env2.open .ze-hint .o { display: none; } .zh-env2.open .ze-hint .c { display: inline; }
+@media (max-width: 1024px) { .zh-env2 { margin-top: 48%; margin-bottom: 8%; } }
+@media (prefers-reduced-motion: reduce) { .ze-card, .ze-seal, .zh-env2 { transition: none; } .zh-env2:not(.open) .ze-seal { animation: none; } }

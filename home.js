@@ -139,3 +139,5 @@
   addEventListener("scroll", paint, { passive: true }); addEventListener("resize", paint); paint();
 })();
 (function(){function s(){var h=document.querySelector('.zh-hero');if(!h)return;var t=h.getBoundingClientRect().top+window.pageYOffset;document.documentElement.style.setProperty('--zh-hh',Math.round(t)+'px');}s();window.addEventListener('resize',s);window.addEventListener('load',s);})();
+// Preview only: ?env=a, b or c shows that envelope design
+(function () { var e = document.querySelector(".zh-env2"), o = new URLSearchParams(location.search).get("env"); if (e && /^[abc]$/.test(o || "")) e.setAttribute("data-opt", o); })();

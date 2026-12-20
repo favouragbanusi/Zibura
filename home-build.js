@@ -20,7 +20,7 @@ exports.install = function ({ TR, write, layout, find, BUILD_V }) {
     "index.html",
     page
       .replace('<body data-page="home">', '<body data-page="home" class="zhome">')
-      .replace("</head>", `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap">\n<link rel="stylesheet" href="/assets/home.css?v=${BUILD_V}">\n</head>`)
+      .replace("</head>", `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Caveat:wght@400..700&display=swap">\n<link rel="stylesheet" href="/assets/home.css?v=${BUILD_V}">\n</head>`)
       .replace("</body>", `<script src="/assets/home.js?v=${BUILD_V}" defer></script>\n</body>`)
   );
 };
