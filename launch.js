@@ -651,14 +651,16 @@ ${sale ? "" : closeBlock("lb", false)}
     people: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="11" r="4.5"/><circle cx="23" cy="13" r="3.5"/><path d="M3 27c0-5 4-8.500 9-8.500s9 3.500 9 8.500 M20.500 19.500c4.500-.5 8 2 8.500 7"/></svg>`,
     voice: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 13v6l5 1 11 6V6L10 12z M25 11c2 1.500 2 8.500 0 10"/></svg>`,
     trade: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 11h18l-1.500 16h-15z M11 11a5 5 0 0 1 10 0"/></svg>`,
-    admin: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 26h20 M9 26v-9h14v9 M12 17v-4h8v4 M16 4v9 M16 4l5 2.500-5 2.500"/></svg>`
+    admin: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 26h20 M9 26v-9h14v9 M12 17v-4h8v4 M16 4v9 M16 4l5 2.500-5 2.500"/></svg>`,
+    looks: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13.500 8a2.500 2.500 0 1 1 2.500 2.500v2 M16 12.500L4.500 21.500c-1 .8-.5 2.500.8 2.500h21.400c1.300 0 1.800-1.700.8-2.500z"/></svg>`
   };
   const MINISTRY = [
     ["design", T("rep.m1n", "Ministry of Creative and Design"), T("rep.m1t", "The creative heartbeat of the Republic."), T("rep.m1d", "This is where our creative direction, design, visual identity and product concepts come together.")],
     ["people", T("rep.m2n", "Ministry of Community and Culture"), T("rep.m2t", "Looking after our people, traditions and shared experiences."), T("rep.m2d", "This Ministry oversees community programmes, cultural initiatives, Republic events, Zi Day and Ziesta.")],
     ["voice", T("rep.m3n", "Ministry of Communications"), T("rep.m3t", "Our official voice."), T("rep.m3d", "Responsible for public announcements, campaigns, editorial and media relations. We do occasionally have things to say.")],
     ["trade", T("rep.m4n", "Ministry of Commerce and Trade"), T("rep.m4t", "Where business gets done."), T("rep.m4d", "This Ministry oversees our products, sales, orders, partnerships, Zillar and commercial activity.")],
-    ["admin", T("rep.m5n", "Ministry of Republic Administration"), T("rep.m5t", "Someone has to keep the official business in order."), T("rep.m5d", "This Ministry looks after Zi Cards, passports, Zi Card applications, Zitizenship Calls and our official records.")]
+    ["admin", T("rep.m5n", "Ministry of Republic Administration"), T("rep.m5t", "Someone has to keep the official business in order."), T("rep.m5d", "This Ministry looks after Zi Cards, passports, Zi Card applications, Zitizenship Calls and our official records.")],
+    ["looks", T("rep.m6n", "Ministry of Looks"), T("rep.m6t", "Style, fit and finish, inspection of every piece and the hang tag."), T("rep.m6d", "This Ministry oversees style, fit and finish, inspection of every piece and the hang tag.")]
   ];
   const DAYS = [
     ["2027-01-09", "January", "9", T("rep.c1n", "Zigzag Day"), T("rep.c1d", "Straight lines are overrated. Today, we celebrate the detours, unexpected turns and wonderfully unconventional ways of doing things. If it isn’t a little zigzag, are you even participating?")],

@@ -1381,12 +1381,9 @@ table.rights tbody th { font-weight: 400; max-width: 46ch; }
   .filters-pane.open { box-shadow: -24px 0 60px rgba(17, 28, 68, .15); visibility: visible; transition: transform .35s ease; }
 }
 
-/* Ministries: balanced 3 + 2 layout at tablet widths */
-@media (min-width: 641px) and (max-width: 1199px) {
-  .mini-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .mini-grid > .mini { grid-column: span 2; }
-  .mini-grid > .mini:nth-child(4) { grid-column: 2 / 4; }
-  .mini-grid > .mini:nth-child(5) { grid-column: 4 / 6; }
+/* Ministries: balanced 3 + 3 layout from tablet widths up */
+@media (min-width: 641px) {
+  .mini-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 #ministries { padding-top: clamp(56px, 8vw, 112px); }
 .mini-head h2 { margin-bottom: 14px; }
@@ -2215,7 +2212,7 @@ body[data-page="join"] { background: var(--navy); color: var(--white); }
 .plain-list.light > div { border: 0; padding: 0; }
 .plain-list .tag-soon { background: var(--white); }
 
-/* Ministries: five distinct turn cards. Front shows an icon and the name. Hover, focus or tap turns the card to show what the ministry looks after.
+/* Ministries: six distinct turn cards. Front shows an icon and the name. Hover, focus or tap turns the card to show what the ministry looks after.
    Each card has its own Z family corner pattern. */
 .mini-grid { align-items: stretch; gap: 16px; }
 .mini-grid .mini { position: relative; display: block; height: 280px; padding: 0; background: none; border: 0; color: var(--navy); text-align: left; cursor: pointer; perspective: 1000px; border-radius: 0; font: inherit; }

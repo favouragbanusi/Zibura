@@ -620,7 +620,9 @@ const MINI_ICONS = [
   // Commerce: shopping bag with a smile
   SV('<path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/><path d="M9.5 13c1.3 2 3.7 2 5 0"/>'),
   // Administration: passport with a globe
-  SV('<path d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"/><circle cx="12" cy="10" r="3.2"/><path d="M8.8 10h6.4M12 6.8c-1.6 2-1.6 4.4 0 6.4M9 17h6"/>')
+  SV('<path d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"/><circle cx="12" cy="10" r="3.2"/><path d="M8.8 10h6.4M12 6.8c-1.6 2-1.6 4.4 0 6.4M9 17h6"/>'),
+  // Looks: clothes hanger
+  SV('<path d="M10 5.5a2 2 0 112 2V9"/><path d="M12 9l-8.2 6.3c-.7.5-.3 1.7.6 1.7h15.2c.9 0 1.3-1.2.6-1.7L12 9z"/>')
 ];
 const TURN_ICON = SV('<path d="M20 12a8 8 0 11-2.4-5.7"/><path d="M20 4v4h-4"/>');
 const CAL_ICONS = {
@@ -638,7 +640,8 @@ const MINISTRIES = [
   ["Ministry of Community and Culture", "Responsible for Zi Card holders, community programs, cultural initiatives, Republic events, Zi Day and Ziesta."],
   ["Ministry of Communications", "Responsible for public announcements, campaigns, editorial and media relations."],
   ["Ministry of Commerce and Trade", "Responsible for products, sales, orders, partnerships, Zillar and commercial activity."],
-  ["Ministry of Republic Administration", "Responsible for Zi Cards, passports, Zi Card applications, Zitizenship Calls and official records."]
+  ["Ministry of Republic Administration", "Responsible for Zi Cards, passports, Zi Card applications, Zitizenship Calls and official records."],
+  ["Ministry of Looks", "Responsible for style, fit and finish, inspection of every piece and the hang tag."]
 ].map(([n, d], i) => [TR(`brand.ministry-${i + 1}-name`, n), TR(`brand.ministry-${i + 1}-role`, d)]);
 // PLACEHOLDER EVENTS AND DATES: invented for design. Replace or override in the Copy sheet (keys brand.calendar-<name>-description, -iso, -date).
 const CALENDAR = [
