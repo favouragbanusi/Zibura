@@ -660,7 +660,7 @@ ${sale ? "" : closeBlock("lb", false)}
     ["voice", T("rep.m3n", "Ministry of Communications"), T("rep.m3t", "Our official voice."), T("rep.m3d", "Responsible for public announcements, campaigns, editorial and media relations. We do occasionally have things to say.")],
     ["trade", T("rep.m4n", "Ministry of Commerce and Trade"), T("rep.m4t", "Where business gets done."), T("rep.m4d", "This Ministry oversees our products, sales, orders, partnerships, Zillar and commercial activity.")],
     ["admin", T("rep.m5n", "Ministry of Republic Administration"), T("rep.m5t", "Someone has to keep the official business in order."), T("rep.m5d", "This Ministry looks after Zi Cards, passports, Zi Card applications, Zitizenship Calls and our official records.")],
-    ["looks", T("rep.m6n", "Ministry of Looks"), T("rep.m6t", "Style, fit and finish, inspection of every piece and the hang tag."), T("rep.m6d", "This Ministry oversees style, fit and finish, inspection of every piece and the hang tag.")]
+    ["looks", T("rep.m6n", "Ministry of Looks"), T("rep.m6t", "Nothing leaves without a second look."), T("rep.m6d", "This Ministry oversees style, fit and finish, inspection of every piece and the hang tag.")]
   ];
   const DAYS = [
     ["2027-01-09", "January", "9", T("rep.c1n", "Zigzag Day"), T("rep.c1d", "Straight lines are overrated. Today, we celebrate the detours, unexpected turns and wonderfully unconventional ways of doing things. If it isn’t a little zigzag, are you even participating?")],
@@ -752,7 +752,7 @@ ${sale ? "" : closeBlock("lb", false)}
 <section class="rb-sec rb-min" id="ministries"><div class="lx-wrap rb-min-in">
   <div class="rb-min-head" data-reveal>
     <h2 class="rb-h2">${T("rep.mn-h", "Every country needs a government. Meet ours.")}</h2>
-    <p class="rb-body">${T("rep.mn-l", "We’ve got a few important institutions keeping things moving. From creative direction and cultural affairs to commerce and administration, each Ministry has a part to play.")}</p>
+    <p class="rb-body">${T("rep.mn-l", "We’ve got a few important institutions keeping things moving. From creative direction and cultural affairs to commerce, administration and style, each Ministry has a part to play.")}</p>
   </div>
   <div class="rb-acc" data-acc>${MINISTRY.map((m, i) => `<div class="rb-it-row"><h3><button type="button" id="mn-b${i}" aria-expanded="false" aria-controls="mn-p${i}"><span class="ic">${MI[m[0]]}</span><span class="nm"><b>${m[1]}</b><em>${m[2]}</em></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg></span></button></h3><div class="pn" id="mn-p${i}" role="region" aria-labelledby="mn-b${i}"><div><p>${m[3]}</p></div></div></div>`).join("")}</div>
 </div></section>

@@ -711,7 +711,7 @@ write(
 <!--vis:brand.ministries--><section class="section" id="ministries"><div class="wrap">
   <div class="mini-head" data-reveal>
     <h2 class="display">${T("brand.ministries-title", "The Ministries.")}</h2>
-    <p class="province-intro">${T("brand.ministries-intro", "The Ministries oversee the Republic's public functions, from creative direction and community programs to communications, commerce and administration.")}</p>
+    <p class="province-intro">${T("brand.ministries-intro", "The Ministries oversee the Republic's public functions, from creative direction and community programs to communications, commerce, administration and style.")}</p>
   </div>
   <div class="mini-grid" data-reveal>
 ${MINISTRIES.map(([n, d], i) => `    <button type="button" class="mini" aria-expanded="false"><span class="fl"><span class="face front"><span class="ic" aria-hidden="true">${MINI_ICONS[i]}</span><span class="foot"><span class="mn">${n}</span></span></span><span class="face back"><span class="mn">${n}</span><span class="md">${d}</span></span></span></button>`).join("\n")}
