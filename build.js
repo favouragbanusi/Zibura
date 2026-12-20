@@ -444,7 +444,7 @@ ${categories.map((c) => `        <a href="/shop/?category=${encodeURIComponent(c
       </div>
     </div>
     <div class="legal-row">
-      <p class="legal">${T("legal_line", "&copy; 2026 Zibura. Official business. Unofficial personalities.")}</p>
+      <p class="legal">${T("legal_line", "&copy; 2026 Zibura. Signed, stamped and styled.")}</p>
       <nav class="legal-links" aria-label="${esc(TR("policy.nav-label", "Policies"))}"><a href="/privacy/">${T("policy.privacy-link", "Privacy")}</a><a href="/terms/">${T("policy.terms-link", "Terms")}</a><a href="/shipping-returns/">${T("policy.shipping-link", "Shipping and returns")}</a><a href="/contact/">${T("contact.link", "Contact")}</a></nav>
       <button type="button" class="to-top" id="to-top">${T("site.back-to-top", "Back to top")}</button>
     </div>
@@ -1108,7 +1108,7 @@ function waitlistPage() {
   </div>
 </section>
 <section class="mu-after">
-  <p class="mu-foot"><a href="/">${T("join.enter", "Enter Zibura")}</a> <span>${T("legal_line", "&copy; 2026 Zibura. Official business. Unofficial personalities.")}</span></p>
+  <p class="mu-foot"><a href="/">${T("join.enter", "Enter Zibura")}</a> <span>${T("legal_line", "&copy; 2026 Zibura. Signed, stamped and styled.")}</span></p>
 </section>
 </main>
 <dialog class="mu-dialog" id="mu-dialog" aria-label="${esc(TR("waitlist.dialog-label", "Join the waitlist"))}">
