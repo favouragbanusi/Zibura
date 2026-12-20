@@ -67,7 +67,7 @@ export async function onRequestPost({ request, env }) {
   for (const item of items) {
     const piece = bySlug.get(item.slug);
     if (!piece || !piece.colors.includes(item.color) || !piece.sizes.includes(item.size)) {
-      return json({ error: "A Piece in your cart is no longer available." }, 400);
+      return json({ error: "A product in your cart is no longer available." }, 400);
     }
     const qty = Math.min(Math.max(parseInt(item.qty, 10) || 1, 1), 10);
     lines.push({ piece, color: item.color, size: item.size, qty });
