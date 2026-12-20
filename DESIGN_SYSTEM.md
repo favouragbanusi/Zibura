@@ -10,6 +10,7 @@ Mist #EEF6FF (--mist). The logo colour on navy (the files named sky are in Mist)
 LOGO
 The Z with ZIBURA under it is the main logo. The site uses the ZIBURA wordmark in the header and footer, navy on light and Mist on navy. The logo is always one colour and sits on a calm background. Full guide: Zibura brand guide (Dec 20, 2026).
 White #FFFFFF (--white). Default page and surface colour.
+Champagne Gold #E8C988. Foil gold for the passport cover (lettering, crest, chip) and printed foil, matching the approved packaging (Dec 20, 2026). Never for buttons or the logo on the site.
 Surfaces: white or very pale grey (#F6F7FA, #F1F3F8) with a hairline border (--line #E4E8F2). Light blue fills and borders appear only where they do a job.
 Secondary text: --ink-soft #5A6481.
 Product and campaign colours (--yellow, --red, --green, --orange, --purple) appear in product swatches, Style Compass profiles and the Zi Card. They are not part of the permanent brand palette.
