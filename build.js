@@ -369,7 +369,7 @@ function layoutFull({ title, description, page, body }) {
       <a href="/zi-republic/">${T("site.zi-republic", "Zi Republic")}</a>
       <a href="/zi-in-chief/">${T("site.from-the-zi-in-chief", "From the Zi-in-Chief")}</a>
     </nav>
-    <a class="brand" href="/" aria-label="Zibura home"><img src="/assets/logo-wordmark-navy.png" alt="Zibura" width="884" height="120"></a>
+    <a class="brand" href="/" aria-label="Zibura home"><img class="brand-z" src="/assets/logo-icon-navy.png" alt="" width="434" height="435"><img class="brand-word" src="/assets/logo-wordmark-navy.png" alt="Zibura" width="884" height="120"></a>
     <nav class="nav right" aria-label="Account and cart">
       <label class="icon-btn cur" data-tip="Currency"><span class="sr">${T("site.currency", "Currency")}</span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><span class="cur-code" id="cur-code">USD</span>
         <select id="currency" aria-label="Currency">
