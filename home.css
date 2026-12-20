@@ -426,12 +426,12 @@
 .zh-pass-in em { font: normal 700 clamp(11px, 1.35vw, 20px)/1 "Public Sans", sans-serif; letter-spacing: .4em; text-indent: .4em; background: linear-gradient(180deg,#f6e2a1,#c79a3f 60%,#e9c978); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .zh-pass-in span { display: none; }
 .zh-crest { position: relative; width: 68%; aspect-ratio: 1; display: grid; place-items: center; margin: 4% 0; }
-.zh-crest-rose { width: 100%; height: 100%; color: #e0b95c; filter: drop-shadow(0 1px 0 rgba(0,0,0,.45)); }
-.zh-crest span { position: absolute; inset: 31%; border-radius: 50%; border: 1.5px solid #e0b95c; box-shadow: 0 0 0 4px rgba(224,185,92,.0), inset 0 0 0 5px rgba(224,185,92,.25); background: radial-gradient(circle, rgba(224,185,92,.18), transparent 70%); }
-.zh-crest span::after { content: ""; position: absolute; inset: 22%; border-radius: 50%; border: 1px solid rgba(224,185,92,.7); }
-.zh-chip { width: 15%; color: #e0b95c; opacity: .85; }
+.zh-crest-rose { width: 100%; height: 100%; color: #E8C988; filter: drop-shadow(0 1px 0 rgba(0,0,0,.45)); }
+.zh-crest span { position: absolute; inset: 31%; border-radius: 50%; border: 1.5px solid #E8C988; box-shadow: 0 0 0 4px rgba(232,201,136,.0), inset 0 0 0 5px rgba(232,201,136,.25); background: radial-gradient(circle, rgba(232,201,136,.18), transparent 70%); }
+.zh-crest span::after { content: ""; position: absolute; inset: 22%; border-radius: 50%; border: 1px solid rgba(232,201,136,.7); }
+.zh-chip { width: 15%; color: #E8C988; opacity: .85; }
 .zh-pass.sm .zh-pass-in { padding: 11% 8% 9%; } .zh-pass.sm .zh-chip { display: none; }
-.zh-pass .zh-pass-in::before { content: ""; position: absolute; inset: 5%; border: 1px solid rgba(224,185,92,.35); border-radius: 3px 8px 8px 3px; pointer-events: none; }
+.zh-pass .zh-pass-in::before { content: ""; position: absolute; inset: 5%; border: 1px solid rgba(232,201,136,.35); border-radius: 3px 8px 8px 3px; pointer-events: none; }
 .zh-dayst { display: none !important; }
 
 /* envelope */
@@ -517,11 +517,11 @@
 
 /* passport */
 .zh-crest { width: 74%; aspect-ratio: 200 / 230; margin: 2% 0; }
-.zh-crest-svg { width: 100%; height: 100%; color: #e0b95c; filter: drop-shadow(0 1px 0 rgba(0,0,0,.5)) drop-shadow(0 -1px 0 rgba(255,235,180,.25)); }
+.zh-crest-svg { width: 100%; height: 100%; color: #E8C988; filter: drop-shadow(0 1px 0 rgba(0,0,0,.5)) drop-shadow(0 -1px 0 rgba(255,235,180,.25)); }
 .zh-crest span { display: none; }
 .zh-pass { border-radius: 4px 10px 10px 4px; box-shadow: 3px 0 0 #ece7d8, 5px 1px 0 #cdc6b2, 7px 2px 0 #ece7d8, 9px 3px 0 #b9b19b !important; }
 .zh-pass.sm { box-shadow: 2px 0 0 #ece7d8, 4px 1px 0 #b9b19b !important; }
-.zh-pass-in::before { inset: 4.5%; border-color: rgba(224,185,92,.5); border-width: 1.5px; }
+.zh-pass-in::before { inset: 4.5%; border-color: rgba(232,201,136,.5); border-width: 1.5px; }
 .zh-pass-in b { font-size: clamp(10px, 1.05vw, 16px); }
 .zh-pass-in em { font-size: clamp(12px, 1.5vw, 22px); }
 .zh-entry { color: #3f8f6a; }
@@ -1239,3 +1239,14 @@
 .zh-env2.open .ze-hint .o { display: none; } .zh-env2.open .ze-hint .c { display: inline; }
 @media (max-width: 1024px) { .zh-env2 { margin-top: 48%; margin-bottom: 8%; } }
 @media (prefers-reduced-motion: reduce) { .ze-card, .ze-seal, .zh-env2 { transition: none; } .zh-env2:not(.open) .ze-seal { animation: none; } }
+
+/* ===== round 17 (Dec 20, 2026): passport cover matches the approved packaging (H1) ===== */
+/* Champagne Gold #E8C988 on lettering, crest and chip; chip shown under PASSPORT; PASSPORT in wide Public Sans like the printed cover */
+.zh-pass { --zp-gold: #E8C988; container: zpass / inline-size; color: var(--zp-gold); }
+.zh-pass .zh-pass-in { justify-content: space-between; padding: 11% 5% 9%; }
+.zh-pass .zh-pass-in b { color: var(--zp-gold); font-size: 8.6cqw; letter-spacing: .1em; text-indent: .1em; }
+.zh-pass .zh-crest { width: 60%; margin: 0; flex: none; }
+.zh-pass .zh-crest-svg { color: var(--zp-gold); }
+.zh-pass .zh-pass-in em { font-family: "Public Sans", sans-serif; font-weight: 700; color: var(--zp-gold); font-size: 6.6cqw; letter-spacing: .34em; text-indent: .34em; }
+.zh-pass .zh-pchip { display: block; flex: none; width: 17%; margin: 0; color: var(--zp-gold); opacity: 1; }
+.zh-pass .zh-pchip g { stroke-width: 2.4; }
