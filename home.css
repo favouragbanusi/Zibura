@@ -1256,3 +1256,4 @@
 @media (max-width: 1024px) { .zh-hero .zh-hero-photo { right: 0 !important; height: auto !important; max-height: 62vh !important; max-width: 100% !important; } }
 @media (max-width: 560px) { .zh-hero { padding-bottom: 0 !important; height: auto !important; max-height: none !important; } .zh-hero .zh-hero-photo { position: relative !important; grid-column: 1; grid-row: 2; justify-self: center; right: auto !important; height: auto !important; max-height: none !important; width: 100% !important; margin-top: 24px; } }
 .zh-h1 .kw { display: inline-block; white-space: nowrap; }
+@media (min-width: 1025px) and (max-width: 1360px) { .zh-hero .zh-hero-photo { right: 0 !important; height: auto !important; width: 40% !important; max-height: 94% !important; object-fit: contain; object-position: right bottom; } }
