@@ -777,7 +777,7 @@
 .zh-hero-art { display: block !important; opacity: .55; mix-blend-mode: screen; z-index: 1 !important; }
 .zh-hero-art .zh-fl, .zh-hero-art .zh-border, .zh-hero-art .zh-hero-mark { display: none !important; }
 .zh-rose { animation: zhSpin 110s linear infinite; }
-.zh-hero-photo { position: absolute !important; z-index: 2 !important; top: auto !important; bottom: 0 !important; right: -4% !important; height: 104% !important; width: auto !important; min-width: 0 !important; max-width: none !important; object-fit: contain; object-position: right bottom; -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent 100%) !important; mask-image: linear-gradient(180deg, #000 80%, transparent 100%) !important; filter: drop-shadow(0 0 1px rgba(210,234,255,.55)) drop-shadow(0 0 30px rgba(110,150,255,.28)); opacity: 1 !important; }
+.zh-hero-photo { position: absolute !important; z-index: 2 !important; top: auto !important; bottom: 0 !important; right: -4% !important; height: 104% !important; width: auto !important; min-width: 0 !important; max-width: none !important; object-fit: contain !important; object-position: right bottom !important; min-width: 0 !important; -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent 100%) !important; mask-image: linear-gradient(180deg, #000 80%, transparent 100%) !important; filter: drop-shadow(0 0 1px rgba(210,234,255,.55)) drop-shadow(0 0 30px rgba(110,150,255,.28)); opacity: 1 !important; }
 .zh-hero::before { z-index: 1 !important; background: radial-gradient(520px 520px at var(--mx, 70%) var(--my, 40%), rgba(210,234,255,.10), transparent 65%) !important; }
 .zh-hero-copy { z-index: 4 !important; }
 @media (max-width: 1024px) {
@@ -1252,8 +1252,8 @@
 .zh-pass .zh-pchip g { stroke-width: 2.4; }
 
 /* Home hero: studio group cut-out */
-.zh-hero .zh-hero-photo { top: auto !important; left: auto !important; right: 0 !important; bottom: 0 !important; width: 56% !important; height: 90% !important; object-fit: contain; object-position: right bottom; -webkit-mask-image: linear-gradient(180deg, #000 88%, transparent 100%) !important; mask-image: linear-gradient(180deg, #000 88%, transparent 100%) !important; filter: none; }
-@media (min-width: 1025px) and (max-width: 1360px) { .zh-hero .zh-hero-photo { width: 51% !important; } }
+.zh-hero .zh-hero-photo { top: auto !important; left: auto !important; right: 0 !important; bottom: 0 !important; width: 56% !important; height: 90% !important; object-fit: contain !important; object-position: right bottom !important; min-width: 0 !important; -webkit-mask-image: linear-gradient(180deg, #000 88%, transparent 100%) !important; mask-image: linear-gradient(180deg, #000 88%, transparent 100%) !important; filter: none; }
+@media (min-width: 1025px) and (max-width: 1360px) { .zh-hero .zh-hero-photo { width: 55% !important; } }
 @media (max-width: 1024px) { .zh-hero .zh-hero-photo { width: 100% !important; height: 56vh !important; } }
 @media (max-width: 560px) { .zh-hero { padding-bottom: 0 !important; height: auto !important; max-height: none !important; } .zh-hero .zh-hero-photo { position: relative !important; grid-column: 1; grid-row: 2; justify-self: center; right: auto !important; height: auto !important; max-height: none !important; width: 100% !important; max-width: 100% !important; min-width: 0; margin-top: 24px; } }
 .zh-h1 .kw { display: inline-block; white-space: nowrap; }
