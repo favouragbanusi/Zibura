@@ -1561,7 +1561,7 @@
       var meta = [];
       if (prov) meta.push("Style Compass: " + legName(prov));
       if (me.card) meta.push(me.card.id);
-      meta.push("Zi Card holder since " + fmtDate(u.since));
+      meta.push((me.card ? "Zi Card holder since " : "With Zibura since ") + fmtDate(u.since));
       document.getElementById("d-meta").textContent = meta.join(", ");
       document.getElementById("acct-who").textContent = u.email;
       document.getElementById("acct-sub").textContent = "Your orders, Zi Card, Style Compass, wish list and saved details.";
