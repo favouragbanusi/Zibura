@@ -1268,3 +1268,13 @@
   .zh-hero .zh-h1 { font-size: clamp(30px, 4vw, 48px) !important; }
   .zh-hero .zh-hero-photo { width: 50% !important; height: 90% !important; }
 }
+
+/* QA, December 25, 2026 */
+/* Closing message: text keeps the page margin on a phone. */
+@media (max-width: 760px) { .zh-close .zh-close-h, .zh-close .zh-close-lead, .zh-close .zh-close-sub { box-sizing: border-box; padding-inline: 20px; } }
+/* Memo: the stamp sits under the tick boxes instead of over their words. */
+@media (max-width: 1024px) { .zh-memo-paper { padding-bottom: 108px; } .zh-mp-rcv { bottom: 22px; width: 38%; max-width: 170px; } }
+/* Memo: the clipped photo and the headline beside it keep a gap. */
+@media (min-width: 1025px) { .zh-print { right: -19% !important; } .zh-memo-copy { padding-left: 5%; } }
+/* Founder note: the PERSONAL mark drops under the greeting on the narrowest phones instead of leaving the paper. */
+@media (max-width: 360px) { .zh-lt-to { flex-wrap: wrap; gap: 8px; } }
