@@ -2069,10 +2069,8 @@ body[data-page="policy"] .page-head h1::after, body[data-page="zicard"] .page-he
 .zs-8 .zw { opacity: .25; } .zs.read.zs-8 .zw, .zn.vo .zs-8 .zw.on { opacity: 1; } .zs-8 .zw.now { color: #111c44; }
 .zs-8 .zart { position: absolute; inset: 0; width: auto; min-height: 0; align-self: stretch; pointer-events: none; display: grid; align-content: space-around; overflow: hidden; }
 .zm { display: grid; gap: 4vh; width: 100%; } .zm div { white-space: nowrap; overflow: hidden; } /* Outline lettering: the stroke sits under a filled copy, so only the outside edge shows and the joins inside each letter stay hidden */
-.zm span { display: inline-block; position: relative; font-family: var(--serif); font-weight: 800; font-size: clamp(70px, 13vw, 190px); line-height: 1; letter-spacing: -.03em; color: transparent; -webkit-text-stroke: 5px #cf9a48; animation: zmq 38s linear infinite paused; }
+.zm span { display: inline-block; position: relative; font-family: var(--serif); font-weight: 800; font-size: clamp(70px, 13vw, 190px); line-height: 1; letter-spacing: -.03em; color: transparent; -webkit-text-stroke: 5px #cf9a48; }
 .zm span::after { content: attr(data-t); position: absolute; left: 0; top: 0; color: #f0b04a; -webkit-text-stroke: 0; white-space: nowrap; }
-.zm .rev span { animation-direction: reverse; } .zs-8.act .zm span { animation-play-state: running; }
-@keyframes zmq { to { transform: translateX(-50%); } }
 .zgl .dr { stroke-width: 2.5; } .zs-9.act .dr { animation-duration: 2.6s; }
 .zor { transform-origin: 200px 150px; } .zs-9.act .zo1 { animation: zorb 14s linear infinite; } .zs-9.act .zo2 { animation: zorb 9s linear infinite reverse; } .zs-9.act .zo3 { animation: zorb 11s linear infinite; }
 @keyframes zorb { to { transform: rotate(360deg); } }
@@ -2137,6 +2135,8 @@ body[data-page="policy"] .page-head h1::after, body[data-page="zicard"] .page-he
 /* player bar */
 .zbar { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); bottom: max(14px, env(safe-area-inset-bottom, 0px)); width: min(560px, calc(100% - 28px)); display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 12px; padding: 10px 18px 10px 10px; background: rgba(17, 28, 68, .92); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px; color: #fff; box-shadow: 0 18px 40px rgba(0, 0, 0, .35); }
 .zbar[hidden] { display: none; }
+.zbar { transition: opacity .25s ease, visibility .25s; }
+.zbar.off { opacity: 0; visibility: hidden; }
 .zb-btn { width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--g); color: #111c44; display: grid; place-items: center; cursor: pointer; padding: 0; }
 .zb-btn svg { width: 22px; height: 22px; grid-area: 1 / 1; } .zb-btn .pa { display: none; } .zn.playing .zb-btn .pa { display: block; } .zn.playing .zb-btn .pi { display: none; }
 .zplay .pa { display: none; }

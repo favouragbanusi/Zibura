@@ -354,7 +354,7 @@ async function checkout(request, env) {
       continue;
     }
     const piece = bySlug.get(item.slug);
-    if (!piece || !piece.colors.includes(item.color) || (piece.sizes.length ? !piece.sizes.includes(item.size) : false)) {
+    if (!piece || piece.notOnSale || piece.inStock === false || !(piece.prices[currency] > 0 || piece.prices.USD > 0) || !piece.colors.includes(item.color) || (piece.sizes.length ? !piece.sizes.includes(item.size) : false)) {
       return json({ error: "A product in your cart is no longer available." }, 400);
     }
     const qty = Math.min(Math.max(parseInt(item.qty, 10) || 1, 1), 10);
@@ -423,13 +423,13 @@ async function checkout(request, env) {
   } catch (e) { console.log("Gift card link failed", String(e)); }
   try {
     const user = await currentUser(request, env);
-    if (env.DB && user) {
+    if (env.DB) {
       const cur = result.data.currency ? result.data.currency.toUpperCase() : currency;
       const items = lines.map((l) => l.kind === "gift"
         ? { slug: "gift-card", name: "Zibura Gift Card", color: "", size: "", qty: 1, unit: l.amount }
         : { slug: l.piece.slug, name: l.piece.name, color: l.color, size: l.size, qty: l.qty, unit: l.piece.prices[cur] || l.piece.prices.USD });
       await env.DB.prepare("INSERT OR IGNORE INTO orders (user_id, stripe_session, status, currency, total, items_json, ship_json, created_at) VALUES (?, ?, 'pending', ?, ?, ?, '', ?)")
-        .bind(user.id, result.data.id, cur, Math.round((result.data.amount_total || items.reduce((s, i) => s + i.unit * i.qty * 100, 0))), JSON.stringify(items), new Date().toISOString()).run();
+        .bind(user ? user.id : 0, result.data.id, cur, Math.round((result.data.amount_total || items.reduce((s, i) => s + i.unit * i.qty * 100, 0))), JSON.stringify(items), new Date().toISOString()).run();
     }
   } catch (e) {}
   return json({ url: result.data.url });
@@ -451,13 +451,13 @@ async function confirmOrder(request, env) {
   const ship = sd ? JSON.stringify({ name: sd.name, address: sd.address }) : "";
   const who = await currentUser(request, env);
   if (who) {
-    await env.DB.prepare("UPDATE orders SET status = 'paid', total = ?, currency = ?, ship_json = ?, email = ? WHERE stripe_session = ? AND user_id = ?")
+    await env.DB.prepare("UPDATE orders SET status = 'paid', total = ?, currency = ?, ship_json = ?, email = ? WHERE stripe_session = ? AND user_id IN (?, 0)")
       .bind(s.amount_total || 0, String(s.currency || "usd").toUpperCase(), ship, (s.customer_details && s.customer_details.email) || "", id, who.id).run();
   } else {
     await env.DB.prepare("UPDATE orders SET status = 'paid', total = ?, currency = ?, ship_json = ?, email = ? WHERE stripe_session = ?")
       .bind(s.amount_total || 0, String(s.currency || "usd").toUpperCase(), ship, (s.customer_details && s.customer_details.email) || "", id).run();
   }
-  const row = await (who ? env.DB.prepare("SELECT id FROM orders WHERE stripe_session = ? AND user_id = ?").bind(id, who.id) : env.DB.prepare("SELECT id FROM orders WHERE stripe_session = ?").bind(id)).first();
+  const row = await (who ? env.DB.prepare("SELECT id FROM orders WHERE stripe_session = ? AND user_id IN (?, 0)").bind(id, who.id) : env.DB.prepare("SELECT id FROM orders WHERE stripe_session = ?").bind(id)).first();
   try { await giftCardsPaid(env, s); } catch (e) { console.log("Gift card follow up failed", String(e)); }
   try { await finalizeOrder(env, id); } catch (e) { console.log("Order follow up failed", String(e)); }
   return json({ ok: true, number: row ? orderNo(row.id) : "", total: s.amount_total || 0, currency: String(s.currency || "cad").toUpperCase() });
@@ -475,7 +475,8 @@ async function finalizeOrder(env, id) {
   const cd = s.customer_details || {};
   const email = String(cd.email || "").toLowerCase();
   if (!email) return false;
-  await env.DB.prepare("INSERT INTO submissions (kind, name, email, data, created_at) VALUES ('order', ?, ?, '{}', ?)").bind(id, email, new Date().toISOString()).run();
+  const claim = await env.DB.prepare("INSERT INTO submissions (kind, name, email, data, created_at) SELECT 'order', ?, ?, '{}', ? WHERE NOT EXISTS (SELECT 1 FROM submissions WHERE kind = 'order' AND name = ?)").bind(id, email, new Date().toISOString(), id).run();
+  if (claim && claim.meta && claim.meta.changes === 0) return false;
   const esc = (v) => String(v || "").replace(/[<>&]/g, "");
   const cur = String(s.currency || "usd").toUpperCase();
   const total = ((s.amount_total || 0) / 100).toFixed(2) + " " + cur;
@@ -574,6 +575,7 @@ async function saveProfile(request, env) {
   await env.DB.prepare("INSERT INTO profiles (user_id, province, phone, city, country, bio, style_json, prefs_json, avatar_key, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET province=excluded.province, phone=excluded.phone, city=excluded.city, country=excluded.country, bio=excluded.bio, style_json=excluded.style_json, prefs_json=excluded.prefs_json, updated_at=excluded.updated_at")
     .bind(user.id, next.province, next.phone, next.city, next.country, next.bio, next.style_json, next.prefs_json, cur.avatar_key || "", new Date().toISOString()).run();
   if (b.first !== undefined || b.last !== undefined || b.birth_day !== undefined) {
+    if (parseInt(b.birth_day, 10) > 31 || parseInt(b.birth_month, 10) > 12) return json({ error: "Please check your birthday." }, 400);
     const first = clean(b.first, 60) || user.first, last = clean(b.last, 60) || user.last;
     await env.DB.prepare("UPDATE users SET first = ?, last = ?, birth_day = ?, birth_month = ? WHERE id = ?")
       .bind(first, last, parseInt(b.birth_day, 10) || null, parseInt(b.birth_month, 10) || null, user.id).run();
@@ -791,7 +793,7 @@ async function syncCard(env, appId) {
   } catch (e) { console.log("Card sync error", String(e)); }
 }
 async function brevoBackfill(request, env) {
-  if (!isAdmin(request, env)) return json({ error: "Not allowed." }, 401);
+  const gate = await adminGate(request, env); if (gate) return gate;
   if (!env.DB || !env.BREVO_API_KEY) return json({ error: "The database or the Brevo key is not set." }, 503);
   const out = { waitlist: 0, newsletter: 0, accounts: 0, community: 0, customers: 0, failed: 0 };
   const w = await env.DB.prepare("SELECT email, first, last, country, city, birth_day, birth_month, phone, sms_consent, province, created_at FROM waitlist WHERE email_consent = 1").all();
@@ -908,7 +910,7 @@ async function waitlist(request, env) {
     ).bind(email, first, last, country, city, day, month, phone || null, emailOk, smsOk, province, new Date().toISOString()).run();
   } catch (e) {
     if (String(e).includes("UNIQUE")) {
-      await env.DB.prepare("UPDATE waitlist SET province = COALESCE(?, province), birth_day = COALESCE(?, birth_day), birth_month = COALESCE(?, birth_month), phone = COALESCE(?, phone), sms_consent = MAX(sms_consent, ?) WHERE email = ?")
+      await env.DB.prepare("UPDATE waitlist SET province = COALESCE(?, province), birth_day = COALESCE(?, birth_day), birth_month = COALESCE(?, birth_month), phone = COALESCE(?, phone), sms_consent = MAX(sms_consent, ?), email_consent = 1 WHERE email = ?")
         .bind(province, day, month, phone || null, smsOk, email).run();
       return json({ ok: true, again: true });
     }
@@ -1415,12 +1417,14 @@ async function route(request, env) {
         const text = await request.text();
         if (text.length > 65536) return json({ error: "That request is too large." }, 413);
         request = new Request(request.url, { method: request.method, headers: request.headers, body: text });
-      } else if (parseInt(request.headers.get("content-length") || "0", 10) > 4 * 1024 * 1024) {
+      } else if (parseInt(request.headers.get("content-length") || "0", 10) > 5.5 * 1024 * 1024) {
         return json({ error: "That upload is too large." }, 413);
       }
     }
     if (url.pathname === "/api/the-link-access" && request.method === "POST") return gateSubmit(request, env);
-    if (gatedPath(url.pathname) && (request.method === "GET" || request.method === "HEAD") && !hasGateCookie(request, await gateToken(env))) return gatePage(false, url.pathname);
+    let asked = url.pathname; try { asked = decodeURIComponent(asked); } catch (e) {}
+    asked = asked.replace(/\/{2,}/g, "/").toLowerCase();
+    if (gatedPath(asked) && (request.method === "GET" || request.method === "HEAD") && !hasGateCookie(request, await gateToken(env))) return gatePage(false, asked);
     if (url.pathname === "/api/status" && request.method === "GET") return status(env);
     if (url.pathname === "/api/region" && request.method === "GET") {
       return region(request);

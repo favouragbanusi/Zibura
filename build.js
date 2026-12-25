@@ -19,7 +19,9 @@ function find(...candidates) {
 
 // Content from the Google Sheet (written by sheet.js) wins over the files in this project.
 // CONTENT_SOURCE=sanity reads Sanity (sanity.js falls back to the sheet if it cannot). Anything else reads the sheet.
-const CONTENT_SCRIPT = process.env.CONTENT_SOURCE === "sanity" ? "sanity.js" : "sheet.js";
+// Preview builds read Sanity too, so a preview shows the same words as the live site.
+const PREVIEW = !!process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== "main";
+const CONTENT_SCRIPT = process.env.CONTENT_SOURCE === "sanity" || (PREVIEW && !process.env.CONTENT_SOURCE) ? "sanity.js" : "sheet.js";
 try { require("child_process").execFileSync(process.execPath, [path.join(__dirname, CONTENT_SCRIPT)], { stdio: "inherit" }); } catch (e) { console.log(CONTENT_SCRIPT + " did not run:", e.message); }
 const fromSheet = (name) => { const f = path.join(__dirname, "content", name); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null; };
 const COPY = fromSheet("copy.json") || {};
@@ -1927,7 +1929,7 @@ for (const n of ["hero", "ruova"]) {
   const h = findImage(n);
   if (h) write("assets/" + n + ".jpg", fs.readFileSync(h.file));
 }
-write("catalog.json", JSON.stringify(products.map((p) => ({ ...p, photos: [1, 2].map((n) => { const m = photo(`${p.slug}-${n}`, "").match(/src="([^"]+)"/); return m ? m[1] : null; }).filter(Boolean) }))));
+write("catalog.json", JSON.stringify(products.map((p) => ({ ...p, ...(LAUNCH && !LAUNCH_SALE ? { notOnSale: true } : {}), photos: [1, 2].map((n) => { const m = photo(`${p.slug}-${n}`, "").match(/src="([^"]+)"/); return m ? m[1] : null; }).filter(Boolean) }))));
 write("taxonomy.json", JSON.stringify(TAX));
 write("colors.json", JSON.stringify(COLORS));
 

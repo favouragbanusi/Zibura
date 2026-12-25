@@ -27,7 +27,7 @@
     return fetch("/catalog.json").then(function (r) { return r.json(); }).then(function (data) {
       catalog = data;
       return data;
-    });
+    }).catch(function () { return null; });
   }
 
   function detectCurrency() {
@@ -493,10 +493,10 @@
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var fine = window.matchMedia && window.matchMedia("(hover: hover)").matches;
     var body = document.body, burger = document.getElementById("burger");
-    function menu(open) { body.classList.toggle("menu-open", open); if (burger) { burger.setAttribute("aria-expanded", open); burger.setAttribute("aria-label", open ? "Close menu" : "Open menu"); } var d = document.getElementById("drawer"); if (d) d.setAttribute("aria-hidden", !open); }
+    function menu(open) { body.classList.toggle("menu-open", open); $all("main, .site-footer").forEach(function (el) { if (open) el.setAttribute("inert", ""); else el.removeAttribute("inert"); }); if (burger) { burger.setAttribute("aria-expanded", open); burger.setAttribute("aria-label", open ? "Close menu" : "Open menu"); } var d = document.getElementById("drawer"); if (d) d.setAttribute("aria-hidden", !open); }
     if (burger) burger.addEventListener("click", function () { menu(!body.classList.contains("menu-open")); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") menu(false); });
-    window.addEventListener("resize", function () { if (innerWidth > 1000) menu(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && body.classList.contains("menu-open")) { menu(false); if (burger) burger.focus(); } });
+    window.addEventListener("resize", function () { if (innerWidth >= 1260) menu(false); });
     $all("#drawer a").forEach(function (l) { l.addEventListener("click", function () { menu(false); }); });
     $all(".d-cur button").forEach(function (b) { b.addEventListener("click", function () { var s = document.getElementById("currency"); s.value = b.getAttribute("data-cur"); s.dispatchEvent(new Event("change")); syncCur(); }); });
     var sel = document.getElementById("currency"); if (sel) sel.addEventListener("change", syncCur);
@@ -545,7 +545,7 @@
   }
 
   function bySlug(slug) {
-    for (var i = 0; i < catalog.length; i++) if (catalog[i].slug === slug) return catalog[i];
+    for (var i = 0; catalog && i < catalog.length; i++) if (catalog[i].slug === slug) return catalog[i];
     return null;
   }
 
@@ -1041,8 +1041,11 @@
     }
 
     function render() {
+      if (!catalog) { box.innerHTML = '<p class="empty">Something went wrong on our side. Try again in a moment.</p>'; return; }
+      var saved = getCart(), live = saved.filter(function (l) { return l.slug === "gift-card" || bySlug(l.slug); });
+      if (live.length !== saved.length) setCart(live);
       if (window.ZiGiftCard) { renderGift(); return; }
-      var cart = getCart().filter(function (l) { return bySlug(l.slug); });
+      var cart = live.filter(function (l) { return bySlug(l.slug); });
       if (!cart.length) {
         box.innerHTML = '<p class="empty">Your cart is empty. <a href="/shop/">Take a look around the shop</a>.</p>';
         return;
@@ -1140,12 +1143,13 @@
         if (bad) { msg.textContent = bad.type === "email" ? "Enter a valid email address." : "This field is required."; bad.focus(); return false; }
         return true;
       }
-      next.addEventListener("click", function () { if (stepOk()) showStep(cur + 1); });
-      back.addEventListener("click", function () { showStep(cur - 1); });
+      function focusStep() { var f = steps[cur].querySelector("input, select"); if (f) f.focus({ preventScroll: true }); }
+      next.addEventListener("click", function () { if (stepOk()) { showStep(cur + 1); focusStep(); } });
+      back.addEventListener("click", function () { showStep(cur - 1); focusStep(); });
       showStep(0);
       form.addEventListener("submit", function (e) {
         e.preventDefault();
-        if (cur < steps.length - 1) { if (stepOk()) showStep(cur + 1); return; }
+        if (cur < steps.length - 1) { if (stepOk()) { showStep(cur + 1); focusStep(); } return; }
         if (!stepOk()) return;
         var data = {
           first: form.elements.first.value,
@@ -1663,7 +1667,10 @@
       if (f.id === "f-profile") {
         e.preventDefault(); body = {};
         Array.prototype.forEach.call(f.elements, function (el) { if (el.name) body[el.name] = el.value; });
-        post("/api/profile", body).then(function (d) { msg.textContent = d.ok ? "Profile saved." : (d.error || "Could not save."); if (d.ok) refresh(); });
+        post("/api/profile", body).then(function (d) {
+          if (!d.ok) { msg.textContent = d.error || "Could not save."; return; }
+          refresh().then(function () { var m = document.querySelector("#f-profile .msg"); if (m) m.textContent = "Profile saved."; });
+        });
       } else if (f.id === "f-prefs") {
         e.preventDefault();
         var prefs = { notes: f.elements.notes.value, colors: $all("[data-fav].on", f).map(function (b) { return b.getAttribute("data-fav"); }) };
@@ -1688,6 +1695,7 @@
         $all(".tab[data-tab]").forEach(function (x) { x.classList.toggle("on", x === t); });
         document.getElementById("f-signup").hidden = t.getAttribute("data-tab") !== "signup";
         document.getElementById("f-login").hidden = t.getAttribute("data-tab") !== "login";
+        var forgot = document.getElementById("f-forgot"); if (forgot) forgot.hidden = true;
       });
     });
 
@@ -2043,7 +2051,7 @@
         '<section><h3>Where and how</h3><p class="prose"><b>Moments.</b> ' + esc(best.moments) + '</p><p class="prose"><b>Shopping.</b> ' + esc(best.shopper) + "</p></section></div>" +
         '<div class="r-cols"><section><h3>Your palette</h3><div class="r-sws">' + swatches + '</div></section><section><h3>You probably love</h3><ul class="r-list">' + best.loves.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + '</ul></section></div>' +
         '<section class="r-stretch"><h3>Try something different</h3><p class="prose">' + esc(best.stretch) + "</p></section>" +
-        '<section><h3>Matching products</h3><div class="r-picks" id="r-picks">' + picks.concat(sPick ? [sPick] : []).map(cardHtml).join("") + '</div></section>' +
+        (picks.length || sPick ? '<section><h3>Matching products</h3><div class="r-picks" id="r-picks">' + picks.concat(sPick ? [sPick] : []).map(cardHtml).join("") + '</div></section>' : "") +
         '<p class="small">A Style Compass describes your preferences. It does not affect your Zi Card or Zitizenship, and you can retake it at any time.</p>' +
         '<div class="r-actions"><a class="btn" href="/shop/">Shop the collection</a><a class="btn line" href="/account/#style">Save to my account</a><button type="button" class="btn line" id="retake">Retake the Style Compass</button></div>';
       function paint() { Array.prototype.forEach.call(res.querySelectorAll(".r-sw"), function (el) { var c = window.__colors && window.__colors[el.getAttribute("data-c")]; if (c) el.firstChild.style.background = c; }); }
@@ -2092,6 +2100,9 @@
     initFx();
     initUx(); initMinistries(); initCalendar(); initHeroSlides(); initScrollFx(); initSignalScenes(); initFounderReel();
     initSampleCards();
+    // The sign-up forms work straight away, without waiting for prices or currency.
+    initWaitlist();
+    initSubscribe();
     var select = $("#currency");
 
     Promise.all([detectCurrency(), loadCatalog()]).then(function (res) {
@@ -2115,8 +2126,6 @@
       if (page !== "shop") loadRatings();
       if (page === "cart") rerender = initCart();
       if (page === "thanks") { confirmThanks(); }
-      initWaitlist();
-      initSubscribe();
       applyPrices();
 
       if (select) {

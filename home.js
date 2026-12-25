@@ -124,7 +124,7 @@
   function t(e) { if (e) { e.preventDefault(); } var on = !env.classList.contains("open"); env.classList.toggle("open", on); env.setAttribute("aria-expanded", on); env.setAttribute("aria-label", on ? "Close the envelope" : "Open the envelope"); }
   env.addEventListener("click", t);
   env.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") t(e); });
-  new MutationObserver(function () { env.setAttribute("aria-expanded", env.classList.contains("open")); }).observe(env, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(function () { var on = env.classList.contains("open"); env.setAttribute("aria-expanded", on); env.setAttribute("aria-label", on ? "Close the envelope" : "Open the envelope"); }).observe(env, { attributes: true, attributeFilter: ["class"] });
 })();
 // The box gets bigger as you scroll through the closing
 (function () {

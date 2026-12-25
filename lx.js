@@ -709,15 +709,16 @@
     function stop() { if (timer) { clearInterval(timer); timer = null; } }
     $all("[data-deck-step]", sec).forEach(function (b) { b.addEventListener("click", function () { step(parseInt(b.getAttribute("data-deck-step"), 10)); start(); }); });
     dots.forEach(function (d, i) { d.addEventListener("click", function () { top = i; place(); start(); }); });
-    cards.forEach(function (c) { c.addEventListener("click", function () { if (c.getAttribute("data-p") !== "0") { top = cards.indexOf(c); place(); start(); } else { step(1); start(); } }); });
+    cards.forEach(function (c) { c.addEventListener("click", function () { if (swiped) { swiped = false; return; } if (c.getAttribute("data-p") !== "0") { top = cards.indexOf(c); place(); start(); } else { step(1); start(); } }); });
     stack.addEventListener("mouseenter", function () { paused = true; stop(); });
     stack.addEventListener("mouseleave", function () { paused = false; start(); });
     stack.addEventListener("focusin", function () { paused = true; stop(); });
     stack.addEventListener("focusout", function () { paused = false; start(); });
     stack.addEventListener("keydown", function (e) { if (e.key === "ArrowRight") { step(1); start(); } else if (e.key === "ArrowLeft") { step(-1); start(); } });
-    var sx = null;
-    stack.addEventListener("pointerdown", function (e) { sx = e.clientX; });
-    stack.addEventListener("pointerup", function (e) { if (sx === null) return; var d = e.clientX - sx; sx = null; if (Math.abs(d) > 40) { step(d < 0 ? 1 : -1); start(); } });
+    var sx = null, swiped = false;
+    stack.setAttribute("tabindex", "0");
+    stack.addEventListener("pointerdown", function (e) { sx = e.clientX; swiped = false; });
+    stack.addEventListener("pointerup", function (e) { if (sx === null) return; var d = e.clientX - sx; sx = null; if (Math.abs(d) > 40) { swiped = e.pointerType === "mouse"; step(d < 0 ? 1 : -1); start(); } });
     if (!reduce && window.matchMedia("(hover: hover)").matches) {
       sec.addEventListener("pointermove", function (e) {
         var r = sec.getBoundingClientRect(); var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
@@ -818,7 +819,7 @@
   if (!boxes.length) return;
   boxes.forEach(function (b) { b.classList.add("shut"); b.addEventListener("click", function () { b.classList.add("tapped"); }); });
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce) return;
+  if (reduce) { boxes.forEach(function (b) { b.addEventListener("click", function () { b.classList.toggle("shut"); }); }); return; }
   boxes.forEach(function (box) {
     box.classList.add("js3d");
     var ry = -34, rx = -24, ty = -34, tx = -24, drag = false, lastX = 0, lastY = 0, hover = false, visible = false, raf = 0, idle = 0;
@@ -1012,6 +1013,7 @@
     b.addEventListener("click", function () {
       Array.prototype.forEach.call(s1.querySelectorAll("[data-cat]"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
       cat.value = b.getAttribute("data-cat");
+      if (/^the one who /i.test(type.value)) { type.value = ""; prev.hidden = true; s3.hidden = true; }
       var list = []; try { list = JSON.parse(b.getAttribute("data-sugg")); } catch (e) {}
       sugg.innerHTML = "";
       list.forEach(function (t) {
@@ -1160,6 +1162,8 @@
   audio.addEventListener("ended", function () { root.classList.remove("playing"); showChip(); tick(); });
   audio.addEventListener("seeked", function () { tick(); });
   function ok() { if (ready) return; ready = true; if (bar) bar.hidden = false; root.classList.add("has-audio"); }
+  var foot = document.querySelector(".site-footer");
+  if (bar && foot && window.IntersectionObserver) new IntersectionObserver(function (es) { bar.classList.toggle("off", es[0].isIntersecting); }).observe(foot);
   audio.addEventListener("loadedmetadata", function () { if (audio.duration > 20) { dur = audio.duration; ok(); } });
   audio.addEventListener("error", function () { ready = false; if (bar) bar.hidden = true; var pl = root.querySelector(".zs-cover .zplay"); if (pl) pl.hidden = true; var h = root.querySelector(".zhint"); if (h) h.textContent = "Scroll to read"; });
   if (audio.readyState >= 1 && audio.duration > 20) ok();
