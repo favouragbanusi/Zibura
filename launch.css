@@ -647,18 +647,17 @@ html:not(.js) .qa .sel, html:not(.js) .qa .tick { stroke-dashoffset: 0; }
 .pc-b::before { content: ""; position: absolute; left: 63%; top: 18%; bottom: 14%; width: 1px; background: rgba(255,255,255,.28); }
 .pc-lines { position: absolute; left: 68%; right: 7%; bottom: 16%; display: grid; gap: 14px; }
 .pc-lines i { display: block; height: 1px; background: rgba(255,255,255,.4); }
-.lx-flags { overflow: hidden; margin: clamp(20px, 3vw, 36px) 0 clamp(24px, 4vw, 48px); -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-.lx-flags-in { display: flex; gap: clamp(28px, 4vw, 56px); width: max-content; animation: flagsrun 38s linear infinite; }
+.lx-flags { margin: clamp(20px, 3vw, 36px) 0 clamp(24px, 4vw, 48px); }
+.lx-flags-in { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px clamp(28px, 4vw, 56px); }
 .lx-flags span { display: inline-flex; align-items: center; gap: 12px; font-family: var(--serif); font-size: clamp(18px, 2vw, 24px); color: var(--navy); font-variation-settings: "wght" 400; }
 .lx-flags .fg { width: 42px; height: 28px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(17, 28, 68,.18), 0 6px 12px -6px rgba(17, 28, 68,.4); animation: flagwave 3.4s ease-in-out infinite; transform-origin: left center; }
 .lx-flags span:nth-child(2n) .fg { animation-delay: -1.1s; }
 .lx-flags span:nth-child(3n) .fg { animation-delay: -2.2s; }
-@keyframes flagsrun { to { transform: translateX(-50%); } }
 @keyframes flagwave { 0%, 100% { transform: perspective(200px) rotateY(0deg) skewY(0deg); } 50% { transform: perspective(200px) rotateY(-14deg) skewY(2deg); } }
 .lx-cards { row-gap: clamp(28px, 4vw, 56px); }
 .lx-cards .pc:nth-child(4) { --r: 1.2deg; } .lx-cards .pc:nth-child(5) { --r: -1.6deg; } .lx-cards .pc:nth-child(6) { --r: .8deg; }
 .lx-cards .pc:nth-child(4) { transition-delay: .06s; } .lx-cards .pc:nth-child(5) { transition-delay: .18s; } .lx-cards .pc:nth-child(6) { transition-delay: .3s; }
-@media (prefers-reduced-motion: reduce) { .lx-flags-in, .lx-flags .fg, .lx-cards.in .pc-route { animation: none; } .lx-flags-in { flex-wrap: wrap; width: auto; } }
+@media (prefers-reduced-motion: reduce) { .lx-flags .fg, .lx-cards.in .pc-route { animation: none; } }
 
 /* ---------- realistic phone ---------- */
 .rp { position: relative; width: min(100%, 280px); margin-inline: auto; aspect-ratio: 9 / 19.2; transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform .25s ease-out; --ink: var(--navy); }

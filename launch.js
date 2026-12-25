@@ -278,7 +278,7 @@ function install(ctx) {
     </svg>`;
     return `<button type="button" class="pc" aria-pressed="false" aria-label="${esc(T("launch.pc-front" + (i + 1), c[0]))}. ${esc(TR("launch.pc-flip", "Tap to flip the postcard"))}"><span class="pc-in"><span class="pc-f">${front}</span><span class="pc-b"><span class="pc-stamp" aria-hidden="true">${flag(c[1])}</span><span class="pc-msg">${T("launch.pcw" + (i + 1), c[3])}</span><span class="pc-lines" aria-hidden="true"><i></i><i></i><i></i></span></span></span></button>`;
   }).join("")}</div><div class="lx-pcctl"><button type="button" class="lm-arr" data-pcarr="-1" aria-label="${esc(T("hp.lm-prev", "Previous"))}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="lm-arr" data-pcarr="1" aria-label="${esc(T("hp.lm-next", "Next"))}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`;
-  const flagRibbon = () => `<div class="lx-flags" aria-hidden="true"><div class="lx-flags-in">${[0, 1].map(() => SAMPLES.map(c => `<span>${flag(c[1])}<b>${c[0]}</b></span>`).join("")).join("")}</div></div>`;
+  const flagRibbon = () => `<div class="lx-flags" aria-hidden="true"><div class="lx-flags-in">${SAMPLES.map(c => `<span>${flag(c[1])}<b>${c[0]}</b></span>`).join("")}</div></div>`;
 
   // ---------- Launch home: three date phases ----------
   // Phase 1 (March 1 to 7, 2027): bLink teaser, bag hidden. Phase 2 (March 8 to 14): Love at first link, bag shown.
