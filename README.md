@@ -34,7 +34,7 @@ IMAGES AND BRAND FILES
 logo-wordmark-navy.png, logo-wordmark-sky.png, logo-icon-navy.png, logo-icon-sky.png: logos.
 favicon.png, favicon-dark.png, favicon.ico, apple-touch-icon.png, icon-192.png, icon-512.png: browser and phone icons.
 share.png: link preview image (1200 by 630).
-hero.jpg, ruova.jpg: home page images.
+ruova.jpg: founder photo. The home page image comes from the content library.
 zi-card-*.png: Zi Card artwork.
 Product photos (name-1.jpg, name-2.jpg): one pair per product.
 

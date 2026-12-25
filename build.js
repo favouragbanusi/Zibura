@@ -337,7 +337,7 @@ function layout(args) {
     .replace(/<a class="btn nav-cta"[^>]*>[\s\S]*?<\/a>/, () => c.cta)
     .replace(/<div class="drawer-in">[\s\S]*?\n  <\/div>\n<\/div>/, () => c.drawer + "\n</div>")
     .replace(/<div class="f-hero">[\s\S]*?(?=\n    <div class="legal-row">)/, () => c.footer)
-    .replace(/(<link rel="stylesheet" href="\/assets\/styles\.css\?v=[^"]*">)/, (m) => m + `\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300&display=swap">\n<link rel="stylesheet" href="/assets/launch.css?v=${BUILD_V}">\n<script src="/assets/phase.js?v=${BUILD_V}"></script>`);
+    .replace(/(<link rel="stylesheet" href="\/assets\/styles\.css\?v=[^"]*">)/, (m) => m + `\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,300..500&family=Public+Sans:wght@300&display=swap">\n<link rel="stylesheet" href="/assets/launch.css?v=${BUILD_V}">\n<script src="/assets/phase.js?v=${BUILD_V}"></script>`);
 }
 function layoutFull({ title, description, page, body }) {
   return `<!doctype html>
@@ -1908,7 +1908,6 @@ for (const f of [
   "icon-512.png",
   "share.png",
   "ruova.jpg",
-  "hero.jpg",
   "zi-card-seal.png","zi-emblem-navy.png",
   "zi-emblem-light.png",
   "zi-card-bg.png",

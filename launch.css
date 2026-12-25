@@ -1189,7 +1189,8 @@ html:not(.js) .rb-boxart .bx { stroke-dashoffset: 0; }
 /* Serif accent across the brand */
 /* .lx-lede, .lx .lx-lede now core font */
 .lx-how .lx-lede, .lx-who .lx-lede { max-width: 22em; }
-.lx .lx-sign .sign-it, .lx .lx-sign .sign-it .kl { font-style: normal; font-weight: 400; letter-spacing: -.01em; font-size: 1.12em; }
+/* The one italic accent: "when we link." keeps its soft serif. */
+.lx .lx-sign .sign-it, .lx .lx-sign .sign-it .kl { font-family: "Fraunces", Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -.01em; font-size: 1.12em; font-variation-settings: "SOFT" 100, "opsz" 72; }
 /* .rb-lede, .rb .rb-lede now core font */
 /* .rb-days .dy now core font */
 /* .rb-it-row .nm em, .rb-cal-k b, .rb-prin .n, .rb-tier .n now core font */
