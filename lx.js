@@ -275,8 +275,10 @@
     heads.forEach(function (h) {
       if (h.querySelector("*")) return;
       var words = h.textContent.trim().split(/\s+/);
-      h.setAttribute("aria-label", h.textContent.trim());
-      h.innerHTML = words.map(function (w, i) { return '<span class="w" aria-hidden="true"><span style="--i:' + i + '">' + w.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</span></span>"; }).join(" ");
+      var full = h.textContent.trim(), isH = /^H[1-6]$/.test(h.tagName);
+      if (isH) h.setAttribute("aria-label", full);
+      // A paragraph or list item cannot carry a label, so screen readers get the whole sentence from a hidden copy.
+      h.innerHTML = (isH ? "" : '<span class="vh">' + full.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</span>") + words.map(function (w, i) { return '<span class="w" aria-hidden="true"><span style="--i:' + i + '">' + w.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</span></span>"; }).join(" ");
       h.classList.add("rise");
       hio.observe(h);
     });
@@ -346,7 +348,7 @@
       fetch("/api/submit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) })
         .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (x) {
-          if (x.ok) { f.reset(); ok.hidden = false; btn.hidden = true; }
+          if (x.ok) { f.reset(); f.classList.remove("tried"); ok.hidden = false; btn.hidden = true; }
           else { err.textContent = (x.j && x.j.error) || "Something went wrong. Try again in a moment."; err.hidden = false; btn.disabled = false; }
         })
         .catch(function () { err.textContent = "Something went wrong. Try again in a moment."; err.hidden = false; btn.disabled = false; });
@@ -370,7 +372,7 @@
       fetch("/api/postcard", { method: "POST", body: new FormData(f) })
         .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (x) {
-          if (x.ok) { f.reset(); ok.hidden = false; btn.hidden = true; }
+          if (x.ok) { f.reset(); f.classList.remove("tried"); ok.hidden = false; btn.hidden = true; }
           else { err.textContent = (x.j && x.j.error) || "Something went wrong. Try again in a moment."; err.hidden = false; btn.disabled = false; }
         })
         .catch(function () { err.textContent = "Something went wrong. Try again in a moment."; err.hidden = false; btn.disabled = false; });

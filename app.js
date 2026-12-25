@@ -1534,7 +1534,7 @@
       try { history.replaceState(null, "", "#" + name); } catch (e) {}
     }
     function loadDash(me) {
-      Promise.all([api("/api/account"), taxCache ? Promise.resolve(taxCache) : fetch("/taxonomy.json").then(function (r) { return r.json(); }).catch(function () { return []; })]).then(function (r) {
+      return Promise.all([api("/api/account"), taxCache ? Promise.resolve(taxCache) : fetch("/taxonomy.json").then(function (r) { return r.json(); }).catch(function () { return []; })]).then(function (r) {
         acct = r[0]; taxCache = r[1]; acct.orders = (acct.orders || []).filter(function (o) { return o.status === "paid" || o.status === "refunded" || o.status === "part_refunded"; });
         if (!acct.user) return;
         // A quiz taken before signing in is kept and saved to the account.
@@ -1673,7 +1673,7 @@
       if (e.target.id !== "p-file" || !e.target.files[0]) return;
       var msg = document.getElementById("p-fmsg"); msg.textContent = "Uploading.";
       var fd = new FormData(); fd.append("photo", e.target.files[0]);
-      api("/api/avatar", { method: "POST", body: fd }).then(function (d) { if (d.ok) { msg.textContent = "Photo saved."; refresh(); } else msg.textContent = d.error || "The photo could not be saved."; });
+      api("/api/avatar", { method: "POST", body: fd }).then(function (d) { if (d.ok) refresh().then(function () { var m = document.getElementById("p-fmsg"); if (m) m.textContent = "Photo saved."; }); else msg.textContent = d.error || "The photo could not be saved."; });
     });
     dashEl.addEventListener("submit", function (e) {
       var f = e.target; if (f.id === "f-apply") return;
@@ -1706,7 +1706,7 @@
 
     $all(".tab[data-tab]").forEach(function (t) {
       t.addEventListener("click", function () {
-        $all(".tab[data-tab]").forEach(function (x) { x.classList.toggle("on", x === t); });
+        $all(".tab[data-tab]").forEach(function (x) { x.classList.toggle("on", x === t); x.setAttribute("aria-pressed", x === t ? "true" : "false"); });
         document.getElementById("f-signup").hidden = t.getAttribute("data-tab") !== "signup";
         document.getElementById("f-login").hidden = t.getAttribute("data-tab") !== "login";
         var forgot = document.getElementById("f-forgot"); if (forgot) forgot.hidden = true;

@@ -226,7 +226,7 @@ function install(ctx) {
   const lmBlock = () => {
     const card = (c, i, dup) => `<article class="lm-card${i % 2 ? " alt" : ""}"${dup ? ' aria-hidden="true"' : ""}>${c.art()}<div class="lm-foot"><h3 class="lm-t">${c.t}</h3><p class="lm-d">${c.d}</p></div></article>`;
     const arrow = (d, label, path) => `<button type="button" class="lm-arr ${d < 0 ? "prev" : "next"}" data-lm="${d}" aria-label="${label}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="${path}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
-    return `<div class="zq lm" data-draw data-lm-root><div class="lm-view"><div class="lm-track" role="list" aria-label="${esc(TR("hp.q-h", "Which Link are you?"))}">${LM.map((c, i) => card(c, i, false)).join("")}${LM.map((c, i) => card(c, i, true)).join("")}</div></div><div class="lm-ctl">${arrow(-1, T("hp.lm-prev", "Previous"), "M15 5l-7 7 7 7")}${arrow(1, T("hp.lm-next", "Next"), "M9 5l7 7-7 7")}</div></div>`;
+    return `<div class="zq lm" data-draw data-lm-root><div class="lm-view"><div class="lm-track" role="group" aria-label="${esc(TR("hp.q-h", "Which Link are you?"))}">${LM.map((c, i) => card(c, i, false)).join("")}${LM.map((c, i) => card(c, i, true)).join("")}</div></div><div class="lm-ctl">${arrow(-1, T("hp.lm-prev", "Previous"), "M15 5l-7 7 7 7")}${arrow(1, T("hp.lm-next", "Next"), "M9 5l7 7-7 7")}</div></div>`;
   };
   const LMR = [
     [T("launch.q-ra", "You’re the one with the plan."), T("launch.q-rna", "Every group needs someone who turns “we should do something” into Saturday at 7. That’s you. Your people show up because you made it easy to say yes, and the best nights start with a message from you.")],
