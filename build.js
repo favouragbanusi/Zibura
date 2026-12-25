@@ -304,7 +304,7 @@ function flipCard() {
     <div class="face front">${zcard()}</div>
     <div class="face back"><img src="/assets/zi-card-back.webp" alt="" width="1011" height="637"></div>
   </div>
-  <span class="hint">${T("forms.turn-card-over", "Click to turn it over")}</span>
+  <span class="hint">${T("forms.turn-card-over", "Tap to turn it over")}</span>
 </div>`;
 }
 
