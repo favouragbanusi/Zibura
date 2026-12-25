@@ -2403,3 +2403,10 @@ body[data-page="zicard"] main > .page-head > *, body[data-page="zicard"] main > 
 .lx-daystrip figure[aria-hidden="true"] { display: none; }
 /* Proposal: "Which Link are you?" cards wait for the arrows or a swipe. */
 .lm-view { touch-action: pan-y; cursor: grab; } .lm-view:active { cursor: grabbing; }
+/* Proposal: "when we link." stands upright, like the same line on the waitlist page. */
+.lx .lx-sign .sign-it, .lx .lx-sign .sign-it .kl { font-family: var(--serif); font-style: normal; font-variation-settings: normal; font-size: 1em; font-weight: 300; }
+/* Proposal: no white strip between the navy page and the navy footer on the quiz, story and share pages. */
+.lx-pcpage > .lx-hd:last-child { margin-bottom: 0; }
+/* Proposal: on wide screens the waitlist photo shows her whole head, and less of the bag. */
+@media (min-aspect-ratio: 11/10) { .mu-sky img { object-position: 50% 18%; transform: scale(calc(1.42 + var(--h, 0) * 1.1)); transform-origin: 62% 0%; } }
+@media (max-width: 640px) { .lx-daystrip { --ds-w: 38vw; } }
