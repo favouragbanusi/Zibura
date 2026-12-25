@@ -2395,3 +2395,11 @@ body[data-page="zicard"] main > .page-head > *, body[data-page="zicard"] main > 
 /* Zi-in-Chief opening on a phone held sideways: the greeting and Press play fit above the player. */
 @media (max-height: 480px) { .zs-cover { align-content: start; padding-top: 22px; padding-bottom: 90px; gap: 10px; } .zs-cover .zh { font-size: 60px; } }
 @media (min-width: 1101px) { .zq-card .zb-ban { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 8px; padding: 9px 11px; border-radius: 16px; } .zq-card .zb-ban i { width: 30px; height: 30px; } .zq-card .zb-ban em { font-size: 12.5px; letter-spacing: -.01em; } .zq-card .zb-ban.b2 { top: 36%; } }
+/* Proposal: photo strip on the bag page moves only when the visitor swipes or scrolls it. */
+.lx-ds-track { animation: none; }
+.lx-daystrip { overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.lx-daystrip::-webkit-scrollbar { display: none; }
+.lx-daystrip figure { scroll-snap-align: start; }
+.lx-daystrip figure[aria-hidden="true"] { display: none; }
+/* Proposal: "Which Link are you?" cards wait for the arrows or a swipe. */
+.lm-view { touch-action: pan-y; cursor: grab; } .lm-view:active { cursor: grabbing; }

@@ -884,13 +884,13 @@
   run();
 })();
 
-// ---------- Link types: drifting cards with arrows that move them faster ----------
+// ---------- Link types: cards that move with the arrows or a swipe ----------
 (function () {
   var root = document.querySelector("[data-lm-root]");
   if (!root) return;
   var track = root.querySelector(".lm-track");
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var x = 0, target = null, last = 0, vis = false, hover = false, raf = 0, BASE = 34;
+  var x = 0, target = null, last = 0, vis = false, hover = false, raf = 0, BASE = 0;
   function half() { return track.scrollWidth / 2 + (parseFloat(getComputedStyle(track).columnGap) || 0) / 2; }
   function step() { var c = track.querySelector(".lm-card"); return c ? c.getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 0) : 300; }
   function frame(t) {
@@ -908,6 +908,13 @@
   new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (vis) { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); } }, { threshold: 0.01 }).observe(root);
   root.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") hover = true; });
   root.addEventListener("pointerleave", function () { hover = false; });
+  // Open with a slice of the last card on the left, so the row reads as something you can move both ways.
+  x = Math.min(0, root.getBoundingClientRect().width * 0.08 - half()); track.style.transform = "translateX(" + x.toFixed(2) + "px)";
+  var view = root.querySelector(".lm-view"), from = null;
+  view.addEventListener("pointerdown", function (e) { from = { p: e.clientX, x: x }; target = null; });
+  window.addEventListener("pointermove", function (e) { if (from) target = from.x + (e.clientX - from.p) * 1.4; });
+  function drop() { from = null; }
+  window.addEventListener("pointerup", drop); window.addEventListener("pointercancel", drop);
   var hold = 0;
   Array.prototype.forEach.call(root.querySelectorAll("[data-lm]"), function (b) {
     b.addEventListener("click", function () {

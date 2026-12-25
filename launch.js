@@ -112,7 +112,7 @@ function install(ctx) {
     ["bag2.d3", "The Link is made for days like that. The everyday errands, the planned outings and the spontaneous additions."],
     ["bag2.d4", "One bag to take along, whatever the day has in store."]
   ]), "lk-handle", T("launch.alt-handle", "A hand holding the folded handle of The Link"), "50% 30%")}
-  <div class="lx-daystrip" data-reveal aria-label="${esc(TR("launch.strip-label", "The Link, styled nine ways"))}">${(() => {
+  <div class="lx-daystrip" data-reveal role="group" tabindex="0" aria-label="${esc(TR("launch.strip-label", "The Link, styled nine ways"))}">${(() => {
     const STRIP = [
       ["lk-cobalt-chair", "50% 50%", T("launch.alt-n5", "A woman in a blue fringe dress, sitting on a chair with The Link beside her")],
       ["lk-rust-floor", "50% 80%", T("launch.alt-n4", "A woman in a rust fringe dress, sitting on the floor with The Link in front of her")],
