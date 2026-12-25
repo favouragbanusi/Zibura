@@ -423,12 +423,12 @@ html:not(.js) .lx-wire path { stroke-dashoffset: 0; }
 }
 
 
-/* ===================== Type: lighter display weights, one italic serif accent ===================== */
+/* ===================== Type: lighter display weights, upright brand fonts ===================== */
 .lx-h1 { font-weight: 300; letter-spacing: -.03em; line-height: 1; font-variation-settings: "wght" 300, "opsz" 40; }
 .lx-h2 { font-weight: 350; letter-spacing: -.026em; line-height: 1.06; font-variation-settings: "wght" 350, "opsz" 40; }
 .lx-h3 { font-weight: 400; letter-spacing: -.02em; line-height: 1.12; font-variation-settings: "wght" 400, "opsz" 28; }
 .lx-lede { font-weight: 300; line-height: 1.55; }
-.lx-it { font-family: "Fraunces", Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -.005em; }
+.lx-it { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; }
 
 /* ===================== Hero story ===================== */
 .lx-story { position: relative; background: var(--navy); color: var(--white); }
@@ -1119,21 +1119,21 @@ html:not(.js) .rb-boxart .bx { stroke-dashoffset: 0; }
 
 /* ===================== Round 14: hero, quiz scenes, serif accents ===================== */
 .lx-top.lx-deck { --sw: clamp(300px, min(32vw, 50svh), 480px); }
-.lx-deck .dk-w.b { font-family: "Fraunces", Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -.02em; font-size: 1.14em; line-height: .8; }
+.lx-deck .dk-w.b { font-family: var(--serif); font-weight: 300; letter-spacing: -.035em; }
 .lx-deck .dk-w.c { font-family: inherit; font-style: normal; font-weight: 600; letter-spacing: -.045em; }
 .lx-deck .dk-dot-end { color: var(--honey); }
 .lx-deck .dk-frame { position: absolute; inset: -3.5% -5%; z-index: 0; border: 1px solid rgba(255, 255, 255, .32); border-radius: 18px 52px 52px 52px; transform: rotate(-3.5deg); pointer-events: none; }
 .lx-deck .dk-badge { position: absolute; z-index: 7; right: -17%; top: -6%; width: clamp(92px, 10.5vw, 150px); height: auto; overflow: visible; pointer-events: none; }
-.lx-deck .dk-badge text { font-family: "Fraunces", Georgia, serif; font-style: italic; font-size: 19px; letter-spacing: .02em; fill: var(--white); }
+.lx-deck .dk-badge text { font-family: var(--serif); font-size: 19px; letter-spacing: .02em; fill: var(--white); }
 .lx-deck .dk-spin { transform-origin: 100px 100px; animation: dkspin 26s linear infinite; }
 .lx-deck .dk-bc { fill: var(--navy); stroke: rgba(255, 255, 255, .6); stroke-width: 1.2; }
 .lx-deck .dk-ba { fill: none; stroke: var(--white); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes dkspin { to { transform: rotate(360deg); } }
-.lx-deck .dk-num { position: absolute; z-index: 7; left: -2px; top: -40px; margin: 0; display: flex; align-items: baseline; gap: 6px; color: var(--white); font-family: "Fraunces", Georgia, serif; font-style: italic; }
+.lx-deck .dk-num { position: absolute; z-index: 7; left: -2px; top: -40px; margin: 0; display: flex; align-items: baseline; gap: 6px; color: var(--white); font-family: var(--serif); }
 .lx-deck .dk-num b { font-weight: 400; font-size: 34px; line-height: 1; } .lx-deck .dk-num span { font-size: 18px; opacity: .75; }
 .lx-deck .dk-foot .st-sub { font-size: clamp(26px, min(2.9vw, 4.6svh), 46px); }
 @media (max-width: 960px) {
-  .lx-deck .dk-w.b { font-size: 1.1em; line-height: .9; }
+  .lx-deck .dk-w.b { font-size: 1em; }
   .lx-deck .dk-badge { width: 88px; right: -6%; top: -10%; }
   .lx-deck .dk-num { top: -36px; }
   .lx-deck .dk-frame { inset: -2.5% -4%; }
@@ -1189,13 +1189,13 @@ html:not(.js) .rb-boxart .bx { stroke-dashoffset: 0; }
 /* Serif accent across the brand */
 /* .lx-lede, .lx .lx-lede now core font */
 .lx-how .lx-lede, .lx-who .lx-lede { max-width: 22em; }
-.lx .lx-sign .sign-it, .lx .lx-sign .sign-it .kl { font-style: italic; font-weight: 400; letter-spacing: -.01em; font-size: 1.12em; }
+.lx .lx-sign .sign-it, .lx .lx-sign .sign-it .kl { font-style: normal; font-weight: 400; letter-spacing: -.01em; font-size: 1.12em; }
 /* .rb-lede, .rb .rb-lede now core font */
 /* .rb-days .dy now core font */
 /* .rb-it-row .nm em, .rb-cal-k b, .rb-prin .n, .rb-tier .n now core font */
 /* .rb-it-row .nm em now core font */
 /* .rb-film-t now core font */
-.zc-first { font-family: "Fraunces", Georgia, serif !important; font-style: italic; }
+.zc-first { font-family: var(--serif) !important; }
 /* .lx-price, .lx-buy-price now core font */
 /* .zq-rb, .lx-h3 now core font */
 /* .rb-sec .rb-h2 .it, .lx-h2 .it now core font */
@@ -1271,8 +1271,6 @@ html:not(.js) .rb-boxart .bx { stroke-dashoffset: 0; }
   .lx-deck .dk-badge { display: none; }
 }
 
-/* Fraunces sits at a lighter weight with soft shapes */
-.lx-it, .lx-deck .dk-w.b, .zc-first, .lx .lx-sign .sign-it { font-variation-settings: "SOFT" 100, "opsz" 72; font-weight: 400; }
 .lx-lede, .lx .lx-lede { font-size: clamp(18px, 1.5vw, 22px); line-height: 1.4; }
 
 /* Zi Republic merge: original sections with the new charter, ministries and calendar */
@@ -1764,7 +1762,7 @@ html:not(.js) .bk-t .w { opacity: 1; filter: none; color: var(--navy); }
 .bk-pg.bk-text.big .bk-t { font-size: 6.2cqw; letter-spacing: -.03em; }
 .bk-pg.bk-text.giant .bk-t { font-size: 13.5cqw; line-height: calc(var(--lh) * 2); letter-spacing: -.045em; }
 .bk-top { position: absolute; top: 4.6cqw; left: 50%; width: 15cqw; margin-left: -7.5cqw; z-index: 1; color: var(--ink); opacity: .6; }
-.bk-num { position: absolute; bottom: 4.4cqw; left: 0; right: 0; text-align: center; font-family: "Fraunces", Georgia, serif; font-style: italic; font-size: 4.4cqw; color: var(--ink); opacity: .65; z-index: 1; }
+.bk-num { position: absolute; bottom: 4.4cqw; left: 0; right: 0; text-align: center; font-family: var(--serif); font-size: 4.4cqw; color: var(--ink); opacity: .65; z-index: 1; }
 .bk-dec { position: absolute; z-index: 1; color: var(--ink); pointer-events: none; }
 .bk-dec.d1 { right: 5.5cqw; bottom: 9cqw; width: 11cqw; transform: rotate(8deg); }
 .bk-dec.d2 { right: 6cqw; top: 4.5cqw; width: 14cqw; transform: rotate(-6deg); }
@@ -1779,7 +1777,7 @@ html:not(.js) .bk-dec path, html:not(.js) .bk-top path { stroke-dashoffset: 0; }
 .bk-photo .bk-snap { position: relative; z-index: 1; width: 66cqw; margin-top: -4cqw; padding: 3.4cqw 3.4cqw 2cqw; background: #fff; transform: rotate(-2.5deg); box-shadow: 0 1.2cqw 3cqw rgba(60, 40, 15, .28); }
 .bk-photo .bk-snap img { position: static; display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 22%; }
 .bk-photo .bk-cap { position: static; background: none; padding: 0; margin: 1.4cqw 0 0; border-radius: 0; text-align: center; font-family: "Mrs Saint Delafield", cursive; font-size: 12cqw; line-height: .9; color: var(--navy); }
-.bk-photo .bk-role { position: relative; z-index: 1; margin: 0; font-family: "Fraunces", Georgia, serif; font-style: italic; font-size: 5.4cqw; color: var(--navy); opacity: .85; }
+.bk-photo .bk-role { position: relative; z-index: 1; margin: 0; font-family: var(--serif); font-size: 5.4cqw; color: var(--navy); opacity: .85; }
 .bk-tape { position: absolute; z-index: 2; width: 20cqw; height: 6.4cqw; background: rgba(238, 222, 170, .78); box-shadow: 0 .4cqw 1cqw rgba(60, 40, 15, .15); }
 .bk-tape.t1 { left: 14cqw; top: 15cqw; transform: rotate(-38deg); }
 .bk-tape.t2 { right: 14cqw; top: 15cqw; transform: rotate(36deg); }
@@ -1794,8 +1792,8 @@ html:not(.js) .bk-dec path, html:not(.js) .bk-top path { stroke-dashoffset: 0; }
 .bk-frame::before { content: ""; position: absolute; inset: 1.7cqw; border: 1px solid rgba(240, 206, 120, .42); }
 .bk-cover > *, .bk-end > * { position: relative; z-index: 2; }
 .bk-cover > .bk-frame, .bk-end > .bk-frame { position: absolute; z-index: 1; }
-.bk-from { margin: 0; font-family: "Fraunces", Georgia, serif; font-style: italic; font-size: 5.2cqw; color: #efd58a; }
-.bk-pg .bk-title { font-family: "Fraunces", Georgia, serif; font-style: italic; font-weight: 400; font-size: 13cqw; line-height: 1; letter-spacing: -.02em; max-width: none; white-space: nowrap; background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .35)); }
+.bk-from { margin: 0; font-family: var(--serif); font-size: 5.2cqw; color: #efd58a; }
+.bk-pg .bk-title { font-family: var(--serif); font-weight: 400; font-size: 13cqw; line-height: 1; letter-spacing: -.02em; max-width: none; white-space: nowrap; background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .35)); }
 .bk-cwave { display: block; width: 22cqw; color: #efd58a; }
 .bk-pg .bk-by { font-family: "Mrs Saint Delafield", cursive; font-size: 16cqw; line-height: .9; color: #f3dc8e; margin: 0; }
 .bk-cd { position: absolute !important; color: #efd58a; opacity: .9; }
@@ -1809,7 +1807,7 @@ html:not(.js) .bk-dec path, html:not(.js) .bk-top path { stroke-dashoffset: 0; }
 .bk-open svg { width: 4.4cqw; height: 4.4cqw; animation: bknudge 1.6s ease-in-out infinite; }
 @keyframes bknudge { 50% { transform: translateX(1.2cqw); } }
 .bk-pg.bk-end { padding: 0; }
-.bk-pg .bk-mark { margin: 0; font-family: "Fraunces", Georgia, serif; font-style: italic; font-size: 12cqw; background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent; max-width: none; }
+.bk-pg .bk-mark { margin: 0; font-family: var(--serif); font-size: 12cqw; background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent; max-width: none; }
 .bk-book[data-spread="0"]:hover .bk-leaf:first-child { transform: translateZ(var(--z, 0px)) rotateY(-17deg); }
 .bk-book[data-spread="0"] .bk-leaf:first-child .bk-front { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .bk-open svg, .bk-cd path { animation: none; } }
@@ -1871,7 +1869,7 @@ html, body { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { .bx-tap, .bx-tap svg { animation: none; } }
 
 /* cover button */
-.bk-open { background: linear-gradient(135deg, #e9c46a, #f7e1a0 45%, #d9a940); color: var(--navy); border: 0; font-family: "Fraunces", Georgia, serif; font-style: italic; font-weight: 600; font-size: 5.2cqw; letter-spacing: 0; padding: 2.6cqw 6cqw; box-shadow: 0 1.2cqw 3cqw rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .55); }
+.bk-open { background: linear-gradient(135deg, #e9c46a, #f7e1a0 45%, #d9a940); color: var(--navy); border: 0; font-family: var(--serif); font-weight: 600; font-size: 5.2cqw; letter-spacing: 0; padding: 2.6cqw 6cqw; box-shadow: 0 1.2cqw 3cqw rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .55); }
 .bk-open svg { width: 4.6cqw; height: 4.6cqw; }
 .bk-cover { gap: 3.6cqw; }
 
@@ -2252,7 +2250,7 @@ body[data-page="brand"] .zr-hero .btn.line:hover { background: #fff; color: #111
 .tk-main::before { content: ""; position: absolute; inset: calc(var(--s) * .026); border: 1px solid rgba(17, 28, 68, .35); outline: 1px solid rgba(17, 28, 68, .18); outline-offset: 2px; border-radius: 1px; pointer-events: none; }
 .rb-box .bx3 .bo .tk-wm { position: absolute; right: -18%; top: 50%; width: 70%; height: auto; translate: 0 -50%; opacity: .55; mix-blend-mode: multiply; filter: saturate(1.4) brightness(.8); object-fit: contain; }
 .tk-k { font: 600 calc(var(--s) * .03) / 1 "Public Sans", sans-serif; letter-spacing: .34em; text-transform: uppercase; opacity: .8; }
-.tk-h { font: italic 400 calc(var(--s) * .16) / .9 "Fraunces", Georgia, serif; font-variation-settings: "opsz" 144; letter-spacing: -.02em; margin-top: calc(var(--s) * .01); }
+.tk-h { font: 400 calc(var(--s) * .16) / .9 var(--serif); letter-spacing: -.02em; margin-top: calc(var(--s) * .01); }
 .tk-a { display: flex; align-items: center; gap: 6px; font: 600 calc(var(--s) * .026) / 1 "Public Sans", sans-serif; letter-spacing: .3em; text-transform: uppercase; opacity: .7; }
 .tk-a::after { content: ""; flex: 1; max-width: 34%; height: 1px; background: currentColor; opacity: .5; }
 .tk-row { display: flex; gap: calc(var(--s) * .07); margin-top: calc(var(--s) * .012); font: 500 calc(var(--s) * .034) / 1.2 "Public Sans", sans-serif; letter-spacing: .1em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
@@ -2383,3 +2381,9 @@ body[data-page="zicard"] main > .page-head > *, body[data-page="zicard"] main > 
 
 /* Get the Link. slides: no dark overlay over the photos */
 .lx .hs-card::after, .lx .hs-card:not(.text)::after { content: none !important; display: none !important; }
+
+/* A visitor's postcard: their words can run to 400 letters, so they get the whole back and scroll if they need to. */
+.pc-real .pc-b::before { display: none; }
+.pc-real .pc-b .pc-msg { left: 6%; top: 7%; transform: none; width: 88%; max-height: 70%; overflow: auto; font-size: clamp(17px, 1.45vw, 22px); line-height: 1.15; overflow-wrap: anywhere; }
+.pc-real .pc-b .pc-msg.long { font-size: clamp(13.5px, 1.15vw, 18px); line-height: 1.08; max-height: 74%; top: 6%; }
+.pc-real .pc-b .pc-tag { background: var(--white); border-color: var(--white); }

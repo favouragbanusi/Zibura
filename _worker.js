@@ -408,13 +408,12 @@ async function checkout(request, env) {
     opts.expiresAt = expiresAt;
   }
 
-  let result = await createSession(env, origin, lines, currency, opts);
-  if (!result.ok && currency !== "USD" && !card && !gifts.length) {
-    result = await createSession(env, origin, lines, "USD", opts);
-  }
+  const result = await createSession(env, origin, lines, currency, opts);
   if (!result.ok || !result.data.url) {
     if (holdKey) await gcRelease(env, holdKey);
     await dropPending();
+    const why = (result.data && result.data.error) || {};
+    if (currency !== "USD" && /currency/i.test(String(why.param || "") + " " + String(why.message || ""))) return json({ error: "We can't take payment in " + currency + " right now. Choose USD at the top of the page and try again." }, 400);
     return json({ error: "Something went wrong on our side. Try again in a moment." }, 502);
   }
   try {
@@ -432,7 +431,22 @@ async function checkout(request, env) {
         .bind(user ? user.id : 0, result.data.id, cur, Math.round((result.data.amount_total || items.reduce((s, i) => s + i.unit * i.qty * 100, 0))), JSON.stringify(items), new Date().toISOString()).run();
     }
   } catch (e) {}
-  return json({ url: result.data.url });
+  return json(holdKey || giftIds.length ? { url: result.data.url, hold: result.data.id } : { url: result.data.url });
+}
+// The buyer came back to the cart without paying. Stripe closes that payment page first, so the money can never be spent twice.
+async function releaseCheckout(request, env) {
+  const off = needDb(env); if (off) return off;
+  const limited = await tooMany(env, request, "release", 30, 600); if (limited) return limited;
+  let b; try { b = await request.json(); } catch (e) { return json({ error: "The request could not be read." }, 400); }
+  const id = clean(b.session_id, 200);
+  if (!id || !env.STRIPE_SECRET_KEY) return json({ ok: false });
+  const waiting = (await env.DB.prepare("SELECT id FROM gift_card_tx WHERE session = ? AND state = 'held'").bind(id).first()) ||
+    (await env.DB.prepare("SELECT id FROM gift_cards WHERE stripe_session = ? AND status = 'pending'").bind(id).first());
+  if (!waiting) return json({ ok: false });
+  const res = await fetch("https://api.stripe.com/v1/checkout/sessions/" + encodeURIComponent(id) + "/expire", { method: "POST", headers: { authorization: "Bearer " + env.STRIPE_SECRET_KEY } });
+  if (!res.ok) return json({ ok: false });
+  await giftCardsExpired(env, { id });
+  return json({ ok: true });
 }
 
 // ---------- Account extras: orders, profile, addresses, saved, security ----------
@@ -451,10 +465,10 @@ async function confirmOrder(request, env) {
   const ship = sd ? JSON.stringify({ name: sd.name, address: sd.address }) : "";
   const who = await currentUser(request, env);
   if (who) {
-    await env.DB.prepare("UPDATE orders SET status = 'paid', total = ?, currency = ?, ship_json = ?, email = ? WHERE stripe_session = ? AND user_id IN (?, 0)")
+    await env.DB.prepare("UPDATE orders SET status = CASE WHEN status IN ('refunded', 'part_refunded') THEN status ELSE 'paid' END, total = ?, currency = ?, ship_json = ?, email = ? WHERE stripe_session = ? AND user_id IN (?, 0)")
       .bind(s.amount_total || 0, String(s.currency || "usd").toUpperCase(), ship, (s.customer_details && s.customer_details.email) || "", id, who.id).run();
   } else {
-    await env.DB.prepare("UPDATE orders SET status = 'paid', total = ?, currency = ?, ship_json = ?, email = ? WHERE stripe_session = ?")
+    await env.DB.prepare("UPDATE orders SET status = CASE WHEN status IN ('refunded', 'part_refunded') THEN status ELSE 'paid' END, total = ?, currency = ?, ship_json = ?, email = ? WHERE stripe_session = ?")
       .bind(s.amount_total || 0, String(s.currency || "usd").toUpperCase(), ship, (s.customer_details && s.customer_details.email) || "", id).run();
   }
   const row = await (who ? env.DB.prepare("SELECT id FROM orders WHERE stripe_session = ? AND user_id IN (?, 0)").bind(id, who.id) : env.DB.prepare("SELECT id FROM orders WHERE stripe_session = ?").bind(id)).first();
@@ -516,19 +530,29 @@ async function stripeWebhook(request, env) {
     try { await giftCardsExpired(env, o); } catch (e) { console.log("Gift card release failed", String(e)); return json({ error: "Try again." }, 500); }
   }
   if (ev.type === "charge.refunded" && o && o.id) {
-    try { await giftCardsRefunded(env, o); } catch (e) { console.log("Gift card refund failed", String(e)); return json({ error: "Try again." }, 500); }
+    try { await giftCardsRefunded(env, o); await orderRefunded(env, o); } catch (e) { console.log("Refund follow up failed", String(e)); return json({ error: "Try again." }, 500); }
   }
   if ((ev.type === "checkout.session.completed" || ev.type === "checkout.session.async_payment_succeeded") && o && o.id && isPaid(o)) {
     const sd = o.shipping_details || (o.collected_information && o.collected_information.shipping_details) || null;
     const ship = sd ? JSON.stringify({ name: sd.name, address: sd.address }) : "";
     try {
-      await env.DB.prepare("UPDATE orders SET status = 'paid', total = ?, currency = ?, ship_json = ?, email = ? WHERE stripe_session = ?")
+      await env.DB.prepare("UPDATE orders SET status = CASE WHEN status IN ('refunded', 'part_refunded') THEN status ELSE 'paid' END, total = ?, currency = ?, ship_json = ?, email = ? WHERE stripe_session = ?")
         .bind(o.amount_total || 0, String(o.currency || "usd").toUpperCase(), ship, (o.customer_details && o.customer_details.email) || "", o.id).run();
       await giftCardsPaid(env, o);
       await finalizeOrder(env, o.id);
     } catch (e) { console.log("Webhook order failed", String(e)); return json({ error: "Try again." }, 500); }
   }
   return json({ ok: true });
+}
+// Stripe says money went back: the order shows Refunded, or Part refunded.
+async function orderRefunded(env, ch) {
+  const pi = typeof ch.payment_intent === "string" ? ch.payment_intent : "";
+  if (!env.DB || !env.STRIPE_SECRET_KEY || !pi) return;
+  const res = await fetch("https://api.stripe.com/v1/checkout/sessions?limit=1&payment_intent=" + encodeURIComponent(pi), { headers: { authorization: "Bearer " + env.STRIPE_SECRET_KEY } });
+  if (!res.ok) throw new Error("Stripe session lookup " + res.status);
+  const s = ((await res.json()).data || [])[0];
+  if (!s) return;
+  await env.DB.prepare("UPDATE orders SET status = ? WHERE stripe_session = ? AND status != 'refunded'").bind(ch.refunded ? "refunded" : "part_refunded", s.id).run();
 }
 const isPaid = (s) => s && (s.payment_status === "paid" || s.payment_status === "no_payment_required");
 const orderNo = (id) => "ZR-" + String(1000 + id);
@@ -541,7 +565,7 @@ async function account(request, env) {
   const full = await db.prepare("SELECT birth_day, birth_month, created_at FROM users WHERE id = ?").bind(user.id).first();
   const prof = (await db.prepare("SELECT * FROM profiles WHERE user_id = ?").bind(user.id).first()) || {};
   try { await db.prepare("DELETE FROM orders WHERE user_id = ? AND status = 'pending' AND created_at < ?").bind(user.id, new Date(Date.now() - 36e5 * 24).toISOString()).run(); } catch (e) {}
-  const orders = (await db.prepare("SELECT id, status, currency, total, items_json, ship_json, created_at FROM orders WHERE user_id = ? AND status = 'paid' ORDER BY id DESC LIMIT 100").bind(user.id).all()).results || [];
+  const orders = (await db.prepare("SELECT id, status, currency, total, items_json, ship_json, created_at FROM orders WHERE user_id = ? AND status IN ('paid', 'refunded', 'part_refunded') ORDER BY id DESC LIMIT 100").bind(user.id).all()).results || [];
   const addresses = (await db.prepare("SELECT * FROM addresses WHERE user_id = ? ORDER BY is_default DESC, id DESC").bind(user.id).all()).results || [];
   const saved = ((await db.prepare("SELECT slug FROM saved WHERE user_id = ? ORDER BY created_at DESC").bind(user.id).all()).results || []).map((r) => r.slug);
   let style = null, prefs = {};
@@ -691,9 +715,25 @@ async function sendTemplate(env, to, templateId, params, scheduledAt) {
     const body = { templateId, to: [{ email: to }], params: params || {} };
     if (scheduledAt) body.scheduledAt = scheduledAt;
     const res = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" }, body: JSON.stringify(body) });
-    if (!res.ok) console.log("Brevo template " + templateId + " failed", res.status, (await res.text()).slice(0, 200));
-    return res.ok;
+    if (!res.ok) { console.log("Brevo template " + templateId + " failed", res.status, (await res.text()).slice(0, 200)); return false; }
+    const sent = await res.json().catch(() => ({}));
+    return sent.messageId || true;
   } catch (e) { console.log("Brevo template error", String(e)); return false; }
+}
+
+// The Zi Card Ready email waits in Brevo until the card appears. Its id is kept so a decline can stop it.
+async function keepCardMail(env, id, mailId) {
+  const save = () => env.DB.prepare("UPDATE applications SET card_mail_id = ? WHERE id = ?").bind(mailId, id).run();
+  try { await save(); }
+  catch (e) { try { await env.DB.prepare("ALTER TABLE applications ADD COLUMN card_mail_id TEXT").run(); await save(); } catch (e2) { console.log("Card email id not saved", String(e2)); } }
+}
+async function cancelCardMail(env, id) {
+  try {
+    const row = await env.DB.prepare("SELECT card_mail_id FROM applications WHERE id = ?").bind(id).first();
+    if (!row || !row.card_mail_id || !env.BREVO_API_KEY) return;
+    await fetch(BREVO + "/smtp/email/" + encodeURIComponent(row.card_mail_id), { method: "DELETE", headers: brevoHeaders(env) });
+    await env.DB.prepare("UPDATE applications SET card_mail_id = NULL WHERE id = ?").bind(id).run();
+  } catch (e) { /* no email is waiting */ }
 }
 
 // ---------- Brevo as the CRM: every sign up becomes a contact with its details, on a named list ----------
@@ -980,6 +1020,20 @@ async function postcardPost(request, env) {
   await notifyOwner(env, "New postcard from " + sign, [where, story]);
   return json({ ok: true });
 }
+// The wall: postcards a person has approved, newest first.
+async function postcardWall(env) {
+  let rows = [];
+  if (env.DB) { try { rows = (await env.DB.prepare("SELECT id, place, story, signed FROM postcards WHERE status = 'approved' AND consent = 1 ORDER BY id DESC LIMIT 12").all()).results || []; } catch (e) {} }
+  return json({ postcards: rows }, 200, { "cache-control": "no-store" });
+}
+async function postcardImage(url, env) {
+  const id = parseInt(url.searchParams.get("id"), 10);
+  if (!env.DB || !env.PHOTOS || !(id > 0)) return new Response("Not found", { status: 404 });
+  const row = await env.DB.prepare("SELECT photo_key FROM postcards WHERE id = ? AND status = 'approved' AND consent = 1").bind(id).first();
+  const obj = row && (await env.PHOTOS.get(row.photo_key));
+  if (!obj) return new Response("Not found", { status: 404 });
+  return new Response(obj.body, { headers: { "content-type": obj.httpMetadata?.contentType || "image/jpeg", "cache-control": "public, max-age=300", ...IMAGE_HEADERS } });
+}
 async function subscribe(request, env) {
   if (!env.DB) return json({ error: "Sign up is being set up. Please check back soon." }, 503);
   const limited = await tooMany(env, request, "subscribe", 10, 3600); if (limited) return limited;
@@ -1196,13 +1250,18 @@ async function apply(request, env) {
       .bind(user.id, name.toUpperCase(), key, now).run();
   }
   { const ap = await env.DB.prepare("SELECT id FROM applications WHERE user_id = ?").bind(user.id).first(); if (ap) await syncCard(env, ap.id); }
-  if (env.AUTO_APPROVE !== "false") {
+  // Someone who was declined and applies again waits for a person to approve them.
+  const review = existing && (existing.status === "declined" || existing.status === "pending");
+  if (env.AUTO_APPROVE !== "false" && !review) {
     const row = await env.DB.prepare("SELECT id FROM applications WHERE user_id = ?").bind(user.id).first();
     const hours = env.CARD_DELAY_HOURS !== undefined && env.CARD_DELAY_HOURS !== "" ? parseFloat(env.CARD_DELAY_HOURS) : 48;
     const readyAt = new Date(Date.now() + (isNaN(hours) ? 48 : hours) * 3600 * 1000);
     await approveApplication(env, row.id, readyAt);
     // Brevo can hold an email for up to 72 hours, so the Zi Card Ready email goes out when the card appears.
-    if (readyAt.getTime() - Date.now() <= 71 * 3600 * 1000) await sendTemplate(env, user.email, TPL.cardReady, { FIRSTNAME: user.first }, readyAt.toISOString());
+    if (readyAt.getTime() - Date.now() <= 71 * 3600 * 1000) {
+      const mailId = await sendTemplate(env, user.email, TPL.cardReady, { FIRSTNAME: user.first }, readyAt.toISOString());
+      if (typeof mailId === "string" && readyAt.getTime() > Date.now()) await keepCardMail(env, row.id, mailId);
+    }
   }
   await sendTemplate(env, user.email, TPL.applicationReceived, { FIRSTNAME: user.first });
   return json({ ok: true });
@@ -1245,7 +1304,7 @@ const ADMIN_SQL = {
   accounts: ["", "SELECT u.email, u.first, u.last, u.birth_day AS day, u.birth_month AS month, p.city, p.country, p.phone, a.status AS zi_card, a.card_id, u.created_at AS joined FROM users u LEFT JOIN profiles p ON p.user_id = u.id LEFT JOIN applications a ON a.user_id = u.id ORDER BY u.id DESC LIMIT 2000"],
   newsletter: ["", "SELECT email, first, province AS style, created_at AS joined FROM subscribers ORDER BY id DESC LIMIT 2000"],
   community: ["", "SELECT kind, name, email, data, created_at AS sent FROM submissions ORDER BY id DESC LIMIT 2000"],
-  orders: ["", "SELECT id AS number, email, status, currency, ROUND(total / 100.0, 2) AS total, items_json AS items, created_at AS ordered FROM orders WHERE status = 'paid' ORDER BY id DESC LIMIT 2000"],
+  orders: ["", "SELECT id AS number, email, status, currency, ROUND(total / 100.0, 2) AS total, items_json AS items, created_at AS ordered FROM orders WHERE status IN ('paid', 'refunded', 'part_refunded') ORDER BY id DESC LIMIT 2000"],
   giftcards: ["", "SELECT c.id, c.status, c.currency, ROUND(c.amount / 100.0, 2) AS value, ROUND((SELECT COALESCE(SUM(t.amount), 0) FROM gift_card_tx t WHERE t.card_id = c.id AND (t.state = 'final' OR (t.state = 'held' AND t.expires_at > strftime('%s', 'now') * 1000))) / 100.0, 2) AS balance, c.code, c.buyer_email, c.recipient_name, c.recipient_email, c.created_at AS bought FROM gift_cards c WHERE c.status != 'pending' ORDER BY c.id DESC LIMIT 2000"],
   postcards: ["", "SELECT id, place, story, signed, status, created_at AS sent FROM postcards ORDER BY id DESC LIMIT 500"]
 };
@@ -1297,6 +1356,7 @@ async function adminDecide(request, env) {
   const now = new Date();
   if (b.decision === "decline") {
     await env.DB.prepare("UPDATE applications SET status = 'declined', decided_at = ? WHERE id = ?").bind(now.toISOString(), id).run();
+    await cancelCardMail(env, id);
     await syncCard(env, id);
     try { const u = await env.DB.prepare("SELECT u.email, u.first FROM applications a JOIN users u ON u.id = a.user_id WHERE a.id = ?").bind(id).first(); if (u) await sendTemplate(env, u.email, TPL.applicationUpdate, { FIRSTNAME: u.first }); } catch (e) {}
     return json({ ok: true });
@@ -1433,6 +1493,7 @@ async function route(request, env) {
       return checkout(request, env);
     }
     if (url.pathname === "/api/giftcard/check" && request.method === "POST") return giftCardCheck(request, env);
+    if (url.pathname === "/api/checkout/release" && request.method === "POST") return releaseCheckout(request, env);
     if (url.pathname === "/api/admin/giftcard" && request.method === "POST") return adminGiftCard(request, env);
     if (url.pathname === "/api/reviews" && request.method === "GET") return reviewsGet(url, env);
     if (url.pathname === "/api/reviews" && request.method === "POST") return reviewPost(request, env);
@@ -1465,6 +1526,8 @@ async function route(request, env) {
     if (url.pathname === "/api/brevo/webhook" && request.method === "POST") return brevoWebhook(request, env);
     if (url.pathname === "/api/admin/brevo-sync" && request.method === "POST") return brevoBackfill(request, env);
     if (url.pathname === "/api/postcard" && request.method === "POST") return postcardPost(request, env);
+    if (url.pathname === "/api/postcards" && request.method === "GET") return postcardWall(env);
+    if (url.pathname === "/api/postcard-image" && request.method === "GET") return postcardImage(url, env);
     if (url.pathname === "/api/submit" && request.method === "POST") return submitPost(request, env);
     if (url.pathname === "/api/subscribe" && request.method === "POST") return subscribe(request, env);
     if (url.pathname === "/api/waitlist" && request.method === "POST") {

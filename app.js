@@ -1102,7 +1102,10 @@
         })
           .then(function (r) { return r.json(); })
           .then(function (d) {
-            if (d.url) { window.location = d.url; return; }
+            if (d.url) {
+              try { if (d.hold) sessionStorage.setItem("zibura_hold", d.hold); } catch (x) {}
+              window.location = d.url; return;
+            }
             msg.textContent = d.error || "Checkout could not start.";
             t.disabled = false;
           })
@@ -1114,7 +1117,18 @@
     });
 
     render();
+    releaseHold();
+    // Coming back with the Back button can bring up the old page, so load it fresh.
+    window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); });
     return render;
+  }
+
+  // Back in the cart without paying: close that payment page so the gift card money is free to use again.
+  function releaseHold() {
+    var id = "";
+    try { id = sessionStorage.getItem("zibura_hold") || ""; sessionStorage.removeItem("zibura_hold"); } catch (x) {}
+    if (!id) return;
+    fetch("/api/checkout/release", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ session_id: id }) }).catch(function () {});
   }
 
   function initWaitlist() {
@@ -1210,7 +1224,7 @@
             if (d.ok) {
               form.reset();
               try { localStorage.setItem("zibura_joined", "1"); } catch (x) {}
-              msg.textContent = "Received. A confirmation is on its way to your inbox.";
+              msg.textContent = d.again ? "You’re already on the list." : "Received. A confirmation is on its way to your inbox.";
             } else { msg.textContent = d.error || "Something went wrong on our side. Try again in a moment."; btn.disabled = false; }
           })
           .catch(function () { msg.textContent = "Something went wrong on our side. Try again in a moment."; btn.disabled = false; });
@@ -1521,7 +1535,7 @@
     }
     function loadDash(me) {
       Promise.all([api("/api/account"), taxCache ? Promise.resolve(taxCache) : fetch("/taxonomy.json").then(function (r) { return r.json(); }).catch(function () { return []; })]).then(function (r) {
-        acct = r[0]; taxCache = r[1]; acct.orders = (acct.orders || []).filter(function (o) { return o.status === "paid"; });
+        acct = r[0]; taxCache = r[1]; acct.orders = (acct.orders || []).filter(function (o) { return o.status === "paid" || o.status === "refunded" || o.status === "part_refunded"; });
         if (!acct.user) return;
         // A quiz taken before signing in is kept and saved to the account.
         var localStyle = null;
@@ -1579,7 +1593,7 @@
           return '<li><a href="/product/' + esc(it.slug) + '/" class="thumb">' + (p && p.photos && p.photos[0] ? '<img src="' + esc(p.photos[0]) + '" alt="">' : "") + '</a><div><b>' + esc(it.name) + '</b><span>' + esc(it.color) + (it.size ? ", " + esc(it.size) : "") + ", quantity " + it.qty + '</span></div><em>' + fmtMoney(Math.round(it.unit * 100) * it.qty, o.currency) + "</em></li>";
         }).join("");
         var ship = o.ship && o.ship.address ? '<p class="small">Ships to ' + esc(o.ship.name || "") + ", " + [o.ship.address.line1, o.ship.address.city, o.ship.address.postal_code, o.ship.address.country].filter(Boolean).map(esc).join(", ") + ".</p>" : "";
-        return '<details class="order"><summary><span><b>' + o.number + "</b> " + fmtDate(o.at) + '</span><span class="badge ' + o.status + '">' + (o.status === "paid" ? "Paid" : "Awaiting payment") + "</span><em>" + fmtMoney(o.total, o.currency) + "</em></summary><ul>" + rows + "</ul>" + ship + '<p class="small">' + (o.status === "paid" ? "The Ministry of Commerce and Trade is preparing your order. Tracking appears here when it is available." : "This order has not been paid. Return to your cart to complete it.") + "</p></details>";
+        return '<details class="order"><summary><span><b>' + o.number + "</b> " + fmtDate(o.at) + '</span><span class="badge ' + o.status + '">' + ({ paid: "Paid", refunded: "Refunded", part_refunded: "Part refunded" }[o.status] || "Awaiting payment") + "</span><em>" + fmtMoney(o.total, o.currency) + "</em></summary><ul>" + rows + "</ul>" + ship + '<p class="small">' + ({ paid: "The Ministry of Commerce and Trade is preparing your order. Tracking appears here when it is available.", refunded: "This order has been refunded.", part_refunded: "Part of this order has been refunded." }[o.status] || "This order has not been paid. Return to your cart to complete it.") + "</p></details>";
       }).join("") : empty("No orders yet. Paid orders appear here.", "/shop/", "Go to the shop");
       panel("orders").innerHTML = '<h2 class="display h2">Orders</h2>' + ord;
 
@@ -1825,6 +1839,7 @@
       return;
     }
     setCart([]);
+    try { sessionStorage.removeItem("zibura_hold"); } catch (x) {}
     fetch("/api/orders/confirm", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ session_id: id }) }).then(function (r) { return r.json(); }).then(function (d) {
       var el = document.getElementById("order-no");
       if (el && d.ok && d.number) { el.textContent = "Your order number is " + d.number + ". It is filed in your account."; el.hidden = false; }
@@ -1887,9 +1902,12 @@
             ok.onclick = function () { decide(a.id, "approve"); };
             act.appendChild(ok);
           }
-          if (a.status === "pending") {
+          if (a.status !== "declined") {
             var no = document.createElement("button"); no.className = "btn line"; no.textContent = "Decline";
-            no.onclick = function () { decide(a.id, "decline"); };
+            no.onclick = function () {
+              if (a.status === "approved" && !confirm("Decline " + a.name + "’s approved Zi Card? They lose the card and get the application update email.")) return;
+              decide(a.id, "decline");
+            };
             act.appendChild(no);
           }
           list.appendChild(row);
@@ -1913,7 +1931,7 @@
     function showPane(k) {
       cur = k;
       $all(".adm-main .tab").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-k") === k); });
-      over.hidden = k !== "overview"; cardsBox.hidden = k !== "cards"; pcBox.hidden = k !== "postcards"; dataBox.hidden = ["overview", "cards", "postcards"].indexOf(k) > -1;
+      over.hidden = k !== "overview"; cardsBox.hidden = k !== "cards"; pcBox.hidden = k !== "postcards"; document.getElementById("adm-gift").hidden = k !== "giftcards"; dataBox.hidden = ["overview", "cards", "postcards"].indexOf(k) > -1;
       if (k === "cards") { load(); return; }
       fetch("/api/admin/data?kind=" + k, { headers: h() }).then(function (r) { return r.json(); }).then(function (d) {
         if (k === "overview") {
@@ -1958,6 +1976,25 @@
       try { sessionStorage.setItem("zibura_adm", key); } catch (x) {}
       load(); showPane("overview");
     });
+    var gf = document.getElementById("adm-gift");
+    gf.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-gift]"); if (!b) return;
+      var act = b.getAttribute("data-gift"), m = $(".msg", gf);
+      var code = gf.elements.code.value.trim(), amount = gf.elements.amount.value.trim();
+      if (!code) { m.textContent = "Add the gift card code."; return; }
+      if (act === "adjust" && !Number(amount)) { m.textContent = "Add the amount to put on or take off. Use a minus sign to take off."; return; }
+      if (act === "cancel" && !confirm("Cancel this gift card? Its balance goes to zero.")) return;
+      m.textContent = "Working.";
+      fetch("/api/admin/giftcard", { method: "POST", headers: { "content-type": "application/json", "x-admin-key": key }, body: JSON.stringify({ action: act, code: code, amount: amount, note: gf.elements.note.value }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d.ok) { m.textContent = d.error || "Something went wrong."; return; }
+          m.textContent = { adjust: "Balance changed.", cancel: "Gift card cancelled.", resend: "Email sent again." }[act];
+          showPane("giftcards");
+        })
+        .catch(function () { m.textContent = "Something went wrong."; });
+    });
+    gf.addEventListener("submit", function (e) { e.preventDefault(); });
     $all(".tab[data-st]").forEach(function (t) {
       t.addEventListener("click", function () {
         status = t.getAttribute("data-st");

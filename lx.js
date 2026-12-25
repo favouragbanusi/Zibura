@@ -938,6 +938,35 @@
   });
 })();
 
+// ---------- Postcards: approved ones from visitors go on the wall ----------
+(function () {
+  var rows = Array.prototype.slice.call(document.querySelectorAll("[data-pcwrap] .lx-cards"));
+  if (!rows.length || !window.fetch) return;
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
+  function card(p) {
+    var b = el("button", "pc pc-real"), inner = el("span", "pc-in"), front = el("span", "pc-f"), back = el("span", "pc-b"), img = el("img");
+    b.type = "button"; b.setAttribute("aria-pressed", "false");
+    b.setAttribute("aria-label", "Postcard from " + p.place + ". Tap to flip the postcard");
+    img.src = "/api/postcard-image?id=" + p.id; img.alt = ""; img.loading = "lazy";
+    front.appendChild(img); front.appendChild(el("span", "pc-cap", p.place));
+    back.appendChild(el("span", "pc-msg" + (p.story.length > 170 ? " long" : ""), p.story)); back.appendChild(el("span", "pc-tag", p.signed));
+    inner.appendChild(front); inner.appendChild(back); b.appendChild(inner);
+    b.addEventListener("click", function () { b.setAttribute("aria-pressed", b.classList.toggle("flip") ? "true" : "false"); });
+    return b;
+  }
+  fetch("/api/postcards").then(function (r) { return r.json(); }).then(function (d) {
+    var list = (d && d.postcards) || [];
+    if (!list.length) return;
+    rows.forEach(function (row) {
+      var samples = Array.prototype.slice.call(row.querySelectorAll(".pc"));
+      var first = row.firstChild;
+      list.forEach(function (p) { row.insertBefore(card(p), first); });
+      // Each real postcard takes the place of a sample one.
+      samples.slice(Math.max(0, samples.length - list.length)).forEach(function (s) { s.remove(); });
+    });
+  }).catch(function () {});
+})();
+
 // ---------- Letter book: pages turn, ink writes itself in on the pages you can see ----------
 (function () {
   var bk = document.querySelector("[data-book]");

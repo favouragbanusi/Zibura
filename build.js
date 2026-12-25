@@ -337,7 +337,7 @@ function layout(args) {
     .replace(/<a class="btn nav-cta"[^>]*>[\s\S]*?<\/a>/, () => c.cta)
     .replace(/<div class="drawer-in">[\s\S]*?\n  <\/div>\n<\/div>/, () => c.drawer + "\n</div>")
     .replace(/<div class="f-hero">[\s\S]*?(?=\n    <div class="legal-row">)/, () => c.footer)
-    .replace(/(<link rel="stylesheet" href="\/assets\/styles\.css\?v=[^"]*">)/, (m) => m + `\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,300..500&family=Public+Sans:wght@300&display=swap">\n<link rel="stylesheet" href="/assets/launch.css?v=${BUILD_V}">\n<script src="/assets/phase.js?v=${BUILD_V}"></script>`);
+    .replace(/(<link rel="stylesheet" href="\/assets\/styles\.css\?v=[^"]*">)/, (m) => m + `\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300&display=swap">\n<link rel="stylesheet" href="/assets/launch.css?v=${BUILD_V}">\n<script src="/assets/phase.js?v=${BUILD_V}"></script>`);
 }
 function layoutFull({ title, description, page, body }) {
   return `<!doctype html>
@@ -1478,7 +1478,7 @@ write(
 <section class="section" style="padding-top:16px"><div class="wrap">
   <form id="adm-key" class="form-card"><div class="form-grid"><div class="full"><label for="adm-k">Admin key</label><input id="adm-k" type="password" autocomplete="off"></div></div><button class="btn" type="submit" style="margin-top:20px">Open desk</button><div class="msg" role="status"></div></form>
   <div id="adm-desk" hidden>
-    <div class="tabs adm-main"><button class="tab on" data-k="overview">Overview</button><button class="tab" data-k="cards">Zi Cards</button><button class="tab" data-k="waitlist">Waitlist</button><button class="tab" data-k="accounts">Accounts</button><button class="tab" data-k="newsletter">Newsletter</button><button class="tab" data-k="community">Community</button><button class="tab" data-k="postcards">Postcards</button><button class="tab" data-k="orders">Orders</button></div>
+    <div class="tabs adm-main"><button class="tab on" data-k="overview">Overview</button><button class="tab" data-k="cards">Zi Cards</button><button class="tab" data-k="waitlist">Waitlist</button><button class="tab" data-k="accounts">Accounts</button><button class="tab" data-k="newsletter">Newsletter</button><button class="tab" data-k="community">Community</button><button class="tab" data-k="postcards">Postcards</button><button class="tab" data-k="orders">Orders</button><button class="tab" data-k="giftcards">Gift cards</button></div>
     <div id="adm-over" class="adm-over"></div>
     <div id="adm-data" hidden><div class="adm-bar"><input type="search" id="adm-q" placeholder="Search this list" aria-label="Search this list"><button class="btn line" type="button" id="adm-csv">Download CSV</button><span class="small" id="adm-count"></span></div><div class="adm-tablewrap"><table class="adm-table"><thead></thead><tbody></tbody></table></div></div>
     <div id="adm-cards" hidden>
@@ -1486,6 +1486,7 @@ write(
     <div id="adm-list" class="adm-list"></div>
     </div>
     <div id="adm-pc" class="adm-list" hidden></div>
+    <form id="adm-gift" class="form-card" style="margin-top:32px" hidden><h2 class="display" style="font-size:28px;margin-bottom:16px">Change a gift card</h2><div class="form-grid"><div class="full"><label for="g-code">Gift card code</label><input id="g-code" name="code" type="text" autocomplete="off"></div><div><label for="g-amount">Amount to add or take off</label><input id="g-amount" name="amount" type="number" step="0.01" placeholder="-20"></div><div><label for="g-note">Note</label><input id="g-note" name="note" type="text" maxlength="200"></div></div><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px"><button class="btn" type="button" data-gift="adjust">Change balance</button><button class="btn line" type="button" data-gift="resend">Send email again</button><button class="btn line" type="button" data-gift="cancel">Cancel card</button></div><div class="msg" role="status"></div></form>
     <div class="form-card" style="margin-top:56px"><h2 class="display" style="font-size:28px;margin-bottom:16px">Send everyone to Brevo</h2><p class="small" style="margin-bottom:16px">Sends the waitlist, email list, accounts, community posts and buyers saved here to your Brevo contacts. It is safe to press more than once.</p><button class="btn" type="button" id="adm-brevo">Send contacts to Brevo</button> <p class="msg" id="adm-brevo-msg" role="status"></p></div>
     <form id="adm-reset" class="form-card" style="margin-top:56px"><h2 class="display" style="font-size:28px;margin-bottom:16px">Reset a member's password</h2><div class="form-grid"><div class="full"><label for="r-e">Member email</label><input id="r-e" name="email" type="email" required></div><div class="full"><label for="r-p">New password (8 characters or more)</label><input id="r-p" name="password" type="text" minlength="8" required></div></div><button class="btn" type="submit" style="margin-top:20px">Set new password</button><div class="msg" role="status"></div></form>
   </div>
@@ -1938,7 +1939,7 @@ if (LAUNCH) {
   const L = require("./launch.js");
   // The launch home page is The Link landing page, published at /the-link/.
   const launchWrite = (rel, content) => write(rel === "index.html" ? LINK_HOME.slice(1) + "index.html" : rel, content);
-  const LCTX = { T, TR, esc, write: launchWrite, layout, photo, waitlistForm, subscribeForm, flipCard, crumbs, media, film, words, dist, find, BUILD_V, sale: LAUNCH_SALE, gift: GIFT_SALE, giftLine: GIFT_SALE ? require("./giftcard-build.js").giftLine({ T }) : "", bag: products[0], priceText: "" };
+  const LCTX = { T, TR, esc, write: launchWrite, layout, photo, waitlistForm, subscribeForm, flipCard, crumbs, media, film, words, dist, find, BUILD_V, sale: LAUNCH_SALE, gift: GIFT_SALE, giftLine: GIFT_SALE ? require("./giftcard-build.js").giftLine({ T }) : "", bag: products[0], priceText: LAUNCH_SALE && products[0].prices.CAD > 0 ? `<span data-price-for="${esc(products[0].slug)}"></span>` : "" };
   L.install(LCTX);
   fs.rmSync(path.join(dist, "index.html"), { force: true });
   // Built in wording that mentioned the capsule collection now names the bag.

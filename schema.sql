@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS applications (
   photo_key TEXT NOT NULL,
   submitted_at TEXT NOT NULL,
   decided_at TEXT,
+  card_mail_id TEXT,
   card_seq INTEGER UNIQUE,
   card_id TEXT UNIQUE,
   title TEXT
