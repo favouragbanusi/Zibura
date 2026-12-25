@@ -2532,3 +2532,23 @@ dialog#wl-modal.memo .memo-body { padding-top: 88px; }
   .brand img.brand-word { height: 17px; }
   .site-footer .foot-logo { width: 88px; }
 }
+
+/* QA, December 25, 2026 */
+/* Text that only screen readers get. */
+.vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Footer: the first column heading lines up with the other columns. */
+.site-footer .top h2.foot-h { margin: 0 0 6px; line-height: normal; }
+/* Waitlist: the growing logo stays inside the gap between the two side tiles, so it never runs over them on a phone. */
+.mu-core { --mw: min(calc(clamp(100px, 9vw, 144px) * (1 + 2.1 * min(var(--p) * 2, 1))), calc(var(--u) * (1.28 + 2.98 * var(--p)) - 24px)); }
+/* Style Compass result: room for the dot at both ends of the line, and long labels stay inside the page on a phone. */
+.r-bi .l { padding-right: 6px; } .r-bi .r { padding-left: 6px; }
+@media (max-width: 520px) { .r-bi { grid-template-columns: 88px minmax(0, 1fr) 88px; } }
+/* Account profile: the photo circle shows before a photo is added, and the note under the button has room. */
+#dash .av-row .dash-avatar { background: var(--sky); }
+.av-row .btn + input + .small { margin-top: 12px; }
+/* Account page: the footer stays below the fold while the page checks whether you are signed in. */
+body[data-page="account"] main { min-height: 100vh; }
+/* Breadcrumb words sit on one line on touch screens on every page. */
+.crumbs { align-items: center; }
+/* Waitlist: the email row stays between the side tiles on a phone held sideways. */
+.mu-core { width: min(620px, calc(100vw - 40px), calc(var(--u) * 4.26 - 28px)); }

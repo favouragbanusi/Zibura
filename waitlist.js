@@ -46,7 +46,12 @@
       try { history.replaceState(null, "", "#waitlist"); } catch (x) {}
     });
   });
-  if (location.hash === "#waitlist") { window.scrollTo(0, endTop()); onScroll(); }
+  // A link that ends in #waitlist opens on the email field. The browser makes its own jump to the top of the section while the page loads, so this runs again once loading is done.
+  if (location.hash === "#waitlist") {
+    var jump = function () { window.scrollTo({ top: endTop(), behavior: "instant" }); onScroll(); };
+    jump();
+    window.addEventListener("load", function () { setTimeout(jump, 80); });
+  }
 
 
   // Depth and touch for the designed tiles. The mouse (or the scroll, on touch) shifts the objects by different amounts. Tap a tile to play its hover moment.
