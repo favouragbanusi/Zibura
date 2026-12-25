@@ -1338,9 +1338,9 @@ write(
 
   <script type="application/json" id="quiz-data">${JSON.stringify({ axes: AXES, questions: PLACEMENT.map((q) => [q[0], q[1]]), profiles: PROFILES })}</script>
   <div id="v-auth" class="form-card" hidden>
-    <div class="tabs" role="tablist">
-      <button type="button" class="tab on" data-tab="signup">${T("account.create-account", "Create account")}</button>
-      <button type="button" class="tab" data-tab="login">${T("account.sign-in", "Sign in")}</button>
+    <div class="tabs" role="group" aria-label="${T("acct.tabs-label", "Create an account or sign in")}">
+      <button type="button" class="tab on" data-tab="signup" aria-pressed="true">${T("account.create-account", "Create account")}</button>
+      <button type="button" class="tab" data-tab="login" aria-pressed="false">${T("account.sign-in", "Sign in")}</button>
     </div>
     <form id="f-signup" class="acct-form">
       <div class="form-grid">
@@ -1929,7 +1929,14 @@ for (const n of ["hero", "ruova"]) {
   const h = findImage(n);
   if (h) write("assets/" + n + ".jpg", fs.readFileSync(h.file));
 }
-write("catalog.json", JSON.stringify(products.map((p) => ({ ...p, ...(LAUNCH && !LAUNCH_SALE ? { notOnSale: true } : {}), photos: [1, 2].map((n) => { const m = photo(`${p.slug}-${n}`, "").match(/src="([^"]+)"/); return m ? m[1] : null; }).filter(Boolean) }))));
+// The bag uses its front photo in the cart and orders once it is on sale, until the-link-1 and the-link-2 are added.
+function photosFor(p) {
+  const list = [1, 2].map((n) => { const m = photo(`${p.slug}-${n}`, "").match(/src="([^"]+)"/); return m ? m[1] : null; }).filter(Boolean);
+  if (list.length || !(LAUNCH && LAUNCH_SALE) || p.slug !== "the-link") return list;
+  const m = photo("lk-front", "").match(/src="([^"]+)"/);
+  return m ? [m[1]] : [];
+}
+write("catalog.json", JSON.stringify(products.map((p) => ({ ...p, ...(LAUNCH && !LAUNCH_SALE ? { notOnSale: true } : {}), photos: photosFor(p) }))));
 write("taxonomy.json", JSON.stringify(TAX));
 write("colors.json", JSON.stringify(COLORS));
 

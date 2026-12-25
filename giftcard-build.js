@@ -86,7 +86,7 @@ ${crumbs([[T("site.shop", "Shop"), launch ? "/shop/" : "/"], [T("gift.name", "Zi
 
   // Shop page with The Link and the gift card, used while the site is in launch mode.
   if (launch) {
-    const img = photo("the-link-1", "The Link") || photo("link-01", "The Link") || '<span class="gx-noimg"></span>';
+    const img = photo("the-link-1", "The Link") || photo("link-01", "The Link") || photo("lk-front", "The Link") || '<span class="gx-noimg"></span>';
     page("shop/index.html", {
       title: TR("giftshop.meta-title", "Shop | Zibura"),
       description: TR("giftshop.meta-desc", "Shop The Link and the Zibura Gift Card."),
