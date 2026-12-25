@@ -2388,3 +2388,10 @@ body[data-page="zicard"] main > .page-head > *, body[data-page="zicard"] main > 
 .pc-real .pc-b .pc-msg { left: 6%; top: 7%; transform: none; width: 88%; max-height: 70%; overflow: auto; font-size: clamp(17px, 1.45vw, 22px); line-height: 1.15; overflow-wrap: anywhere; }
 .pc-real .pc-b .pc-msg.long { font-size: clamp(13.5px, 1.15vw, 18px); line-height: 1.08; max-height: 74%; top: 6%; }
 .pc-real .pc-b .pc-tag { background: var(--white); border-color: var(--white); }
+/* QA, December 25, 2026 */
+/* Link type cards: the two messages sit one under the other, and both can be read in full. */
+.zq-card .zb-ban.b2 { top: 37%; }
+.zq-card .zb-ban em { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+/* Zi-in-Chief opening on a phone held sideways: the greeting and Press play fit above the player. */
+@media (max-height: 480px) { .zs-cover { align-content: start; padding-top: 22px; padding-bottom: 90px; gap: 10px; } .zs-cover .zh { font-size: 60px; } }
+@media (min-width: 1101px) { .zq-card .zb-ban { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 8px; padding: 9px 11px; border-radius: 16px; } .zq-card .zb-ban i { width: 30px; height: 30px; } .zq-card .zb-ban em { font-size: 12.5px; letter-spacing: -.01em; } .zq-card .zb-ban.b2 { top: 36%; } }
