@@ -1278,3 +1278,5 @@
 @media (min-width: 1025px) { .zh-print { right: -19% !important; } .zh-memo-copy { padding-left: 5%; } }
 /* Founder note: the PERSONAL mark drops under the greeting on the narrowest phones instead of leaving the paper. */
 @media (max-width: 360px) { .zh-lt-to { flex-wrap: wrap; gap: 8px; } }
+/* Proposal: the P.S. on the founder note stands upright. */
+.zh-lt-ps { font-style: normal; }
